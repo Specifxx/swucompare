@@ -196,6 +196,12 @@ export function sealedRailAds(limit = 10): CardAds {
   return { ebay: {}, tcgplayer: railMemo.slice(0, limit) };
 }
 
+/** 0 = a booster box's case, 1 = a booster box, 2 = everything else (the takeover's order). */
+export function takeoverTier(p: { sealedType?: string | null; name: string }): number {
+  if (p.sealedType === "Case" && /booster (box |display )?case$/i.test(p.name.trim())) return 0;
+  return p.sealedType === "Booster Box" ? 1 : 2;
+}
+
 /** "See all" destinations: the game (or one set) on eBay and on TCGplayer.
  *  On a multi-game site, a set's own game ("set" given) or one game ("line"). */
 export function adSearch(setName?: string | null, set?: Pick<SetInfo, "line"> | null): { ebayQuery: string; tcgplayerUrl: string } {
@@ -252,7 +258,9 @@ export function takeoverPool(
   opts: { product?: string | null; viewed?: boolean; set?: string | null; limit?: number } = {},
 ): { ebay: TakeoverPoolTile[]; tcg: TakeoverPoolTile[] } {
   const limit = opts.limit ?? 8;
-  const all = popularSealed();
+  // Sealed only, cases first, then booster boxes, then the rest, popularity inside each (boxes-and-cases plan, 18 Dec; the shared
+  // lib/sealed-rank.ts S0 order replaces this once it lands in TCG Prices). A stable sort keeps popularity order inside a tier.
+  const all = [...popularSealed()].sort((a, b) => takeoverTier(a.p) - takeoverTier(b.p));
   const byId = new Map(rows().map((r) => [r.p.id, r]));
   const prod = opts.product ? productBySlug(opts.product) : null;
   const setId = prod?.setId ?? (opts.set ? setBySlug(opts.set)?.id ?? null : null);

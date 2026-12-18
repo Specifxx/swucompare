@@ -31,3 +31,11 @@ test("Star Wars: Unlimited case names: the display's own case, never the Carboni
   assert.ok(isBoxCase({ sealedType: "Case", name: "Homeworlds - Booster Case" }));
   assert.ok(!isBoxCase({ sealedType: "Case", name: "Homeworlds - Prerelease Kit Case" }));
 });
+
+test("the takeover's tiles: booster box cases first, then boxes, then the rest", async () => {
+  const { takeoverTier } = await import("../src/lib/card-ads");
+  assert.equal(takeoverTier({ sealedType: "Case", name: "Homeworlds - Booster Case" }), 0);
+  assert.equal(takeoverTier({ sealedType: "Booster Box", name: "Homeworlds - Booster Display" }), 1);
+  assert.equal(takeoverTier({ sealedType: "Case", name: "Homeworlds - Prerelease Kit Case" }), 2);
+  assert.equal(takeoverTier({ sealedType: "Starter Deck", name: "Homeworlds - Spotlight Deck: Chewbacca" }), 2);
+});
