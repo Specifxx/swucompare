@@ -19,7 +19,14 @@
 //
 // Pure: no window, no fetch. The fetching lives in components/vault/useCardPrices.ts.
 
-export const SINGLES_API = (process.env.NEXT_PUBLIC_SINGLES_API || "/singles/api/open").replace(/\/$/, "");
+// SWUCompare has no /singles zone of its own (2026-12-18 QA: the same-origin path 404'd on every set, product, search and
+// collection page). TCG Prices' open route is CORS-open (access-control-allow-origin: *) and CDN-cached, and carries
+// Star Wars: Unlimited, so the browser reads it there. Nothing links to a /singles page on this site (HAS_SINGLES_PAGES).
+export const SINGLES_API = (process.env.NEXT_PUBLIC_SINGLES_API || "https://tcgprices.app/singles/api/open").replace(/\/$/, "");
+/** False here: a single card has no page on this site, so its links go to TCGplayer through /go. */
+export const HAS_SINGLES_PAGES = false;
+/** This site's own game in the singles API. */
+export const OWN_GAME = "star-wars-unlimited";
 export const SINGLES_SITE = "TCG Singles DB";
 export const CARD_PREFIX = "card:";
 /** The open API's history day numbers count from this day (tcgsinglesdb lib/cards.ts HISTORY_EPOCH). */
@@ -30,6 +37,7 @@ export const MAX_SETS = 80;
 
 /** The games a member can pick, in this order; search with no game looks across all of Singles DB's games. */
 export const CARD_GAMES: { slug: string; name: string }[] = [
+  { slug: "star-wars-unlimited", name: "Star Wars: Unlimited" },
   { slug: "pokemon", name: "Pokémon" },
   { slug: "pokemon-japan", name: "Pokémon Japan" },
   { slug: "magic", name: "Magic" },

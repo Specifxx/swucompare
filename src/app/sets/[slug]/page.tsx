@@ -117,7 +117,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
       {/* The minimal look (2026-11-13): the headline, one line and the way to the set's pre-order page, then the products: the buy
           block first (the page's earner), the grid under it. The set's guides are folded under the grid. */}
       <div>
-        <Breadcrumbs items={[line ? { name: line.short, href: gameHubOfLine(line.id) ?? "/" } : { name: "Sets", href: "/sets" }, { name: s.name }]} />
+        <Breadcrumbs items={[line && (gameHubOfLine(line.id) ?? "/") !== "/" ? { name: line.short, href: gameHubOfLine(line.id)! } : { name: "Sets", href: "/sets" }, { name: s.name }]} />
         <header>
           <p className="eyebrow">{isPreorder(s) ? "Upcoming" : "Released"} {s.releasedOn ? shortDate(s.releasedOn) : ""}{seo.code ? ` · ${seo.code}` : ""}</p>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-5xl">{seo.game ? `${seo.game} ` : ""}{seo.name} booster box &amp; sealed prices</h1>

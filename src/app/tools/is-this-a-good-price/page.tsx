@@ -8,7 +8,7 @@ import { LinkChecker } from "@/components/LinkChecker";
 // are in the server HTML; the checker is a client island that asks /api/check/<host> (CDN-cached). No data read at render.
 export const revalidate = 86400;
 
-const things = SITE.sealedOnly ? "booster box, tin or deck" : "card or booster box";
+const things = SITE.sealedOnly ? "booster box, case or deck" : "card or booster box";
 
 export const metadata: Metadata = {
   title: `Is this a good price? ${SITE.gameShort} price checker`,

@@ -15,7 +15,7 @@ export const revalidate = 86400;
 export const metadata: Metadata = {
   // "sets in order" is how people ask for this list (Rift Compare's /blog/riftbound-sets-in-order ranks for it).
   title: fitTitle([`${SITE.gameShort} Sets in Order — Booster Box & Sealed Prices`, `${SITE.gameShort} Sets in Order`]),
-  description: `Every ${SITE.game} set with sealed product, in release order, newest first: each set's booster boxes, packs, tins and decks compared across stores.`,
+  description: `Every ${SITE.game} set with sealed product, in release order, newest first: each set's booster boxes, cases, packs and decks compared across stores.`,
   ...canon("/sets"),
 };
 

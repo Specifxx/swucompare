@@ -14,7 +14,7 @@ const LINES: GameLine[] = [
     id: "swu",
     tcgcsvCategoryId: 79,
     name: "Star Wars: Unlimited",
-    short: "Star Wars",
+    short: "Star Wars Unlimited",
     slug: "star-wars-unlimited",
     tcgplayerSlug: "star-wars-unlimited",
     ebayQuery: "star wars unlimited",
@@ -119,7 +119,7 @@ export const SITE: SiteConfig = {
   stores: STORES,
   // Same side of the network (lib/family-network.ts): TCG Prices carries every other game's sealed.
   sisterSites: [
-    { name: "TCG Prices", url: "https://tcgprices.app", game: "Every TCG", anchor: "Sealed prices for every trading card game", search: "https://tcgprices.app/search?q={q}" },
+    { name: "TCG Prices", url: "https://tcgprices.app", game: "Every TCG", anchor: "Sealed prices for every trading card game" },
   ],
   family: { id: "sealed", merged: [] },
   social: {},

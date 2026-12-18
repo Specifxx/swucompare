@@ -192,7 +192,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
         />
       )}
       {/* Game, then set, then product (Cardmarket's hierarchy, DECISIONS.md 2026-11-18): each crumb is a real hub. */}
-      <Breadcrumbs items={[(set && lineOfSet(set)) ? { name: lineOfSet(set)!.short, href: gameHubOfLine(lineOfSet(set)!.id) ?? "/" } : { name: "Sealed", href: "/sealed" }, ...(set ? [{ name: set.name, href: `/sets/${set.slug}` }] : []), { name }]} />
+      <Breadcrumbs items={[(set && lineOfSet(set) && (gameHubOfLine(lineOfSet(set)!.id) ?? "/") !== "/") ? { name: lineOfSet(set)!.short, href: gameHubOfLine(lineOfSet(set)!.id)! } : { name: "Sealed", href: "/sealed" }, ...(set ? [{ name: set.name, href: `/sets/${set.slug}` }] : []), { name }]} />
       {/* Sticky jump links (owner's UX review, P1 13: the page was ~9,500px tall). */}
       <JumpLinks links={[{ id: "prices", label: "Prices" }, { id: "history", label: "History" }, { id: "facts", label: "Facts" }, { id: "faq", label: "Is it worth it?" }]} />
       {/* Phones: the two columns are `contents`, so their parts interleave by `order`: the name and price, the prices, the price

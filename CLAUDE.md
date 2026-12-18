@@ -24,7 +24,7 @@ empty with one line, so the home page uses its one-game branch, and set breadcru
 - The sitemap lists only strong pages (`src/app/sitemap.ts`): indexable products and sets, the hubs, guides, about,
   methodology. Weak pages are `noindex, follow` (`cardIndexable`). No templated mass pages.
 - Guides (`src/content/blog/`) are SWUCompare's own, each answering one buyer question with live price tokens. Never copy
-  a TCG Prices guide. Never invent a pack count, MSRP, release date or deck content: take them from Legend Story Studios or
+  a TCG Prices guide. Never invent a pack count, MSRP, release date or deck content: take them from Fantasy Flight Games or
   its distributor and say so.
 - **Every guide shows a real product photo (owner, 2026-12-18):** 1-3 TCGplayer product ids per post in
   `src/content/blog/photos.ts` (`BLOG_PHOTOS`), drawn as its thumbnail and into its link preview
