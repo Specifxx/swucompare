@@ -244,7 +244,9 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
   const amazonUrl = typeof amazonCell === "string" ? amazonCell : amazonCell?.url;
   const amazonLive = typeof amazonCell === "object" ? amazonCell.live : undefined;
   const amazonCart = amazonUrl && amazonLive?.cents ? { href: tagged(amazonUrl, subId(market, `${page}_cart`, productId)), productUrl: amazonUrl, storeName: "Amazon", title: product ?? "", priceCents: amazonLive.cents, currency: amazonLive.currency ?? cur, image } : null;
-  const amazonRow = amazonUrl && amazonLive ? (
+  // Owner, 2026-12-18 (SWUCompare): "for amazon make sure theres a row anyway". With no live API price the row is the tagged
+  // search with NO number (standing rule: never a non-API number on an Amazon row), "See price" and Check Amazon.
+  const amazonRow = amazonUrl ? (
     <tr data-amazon-row className={`border-t border-line ${PIN_OUTLINE.amazon}`}>
       <td className="px-2 py-2.5 sm:px-3">
         <span className="font-medium text-ink [overflow-wrap:anywhere]">Amazon</span>
@@ -252,14 +254,18 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
         {amazonCart && <span className="block sm:hidden"><CartAddButton {...amazonCart} inline className="text-xs" /></span>}
         <span className="ad-pill ml-2">Ad</span>
       </td>
-      <td className="hidden px-3 py-2.5 text-xs text-muted sm:table-cell">New, in stock on Amazon</td>
-      <td className="px-2 py-2.5 sm:px-3 text-right font-semibold tabular-nums"><AmazonPrice {...amazonLive} /></td>
+      <td className="hidden px-3 py-2.5 text-xs text-muted sm:table-cell">{amazonLive ? "New, in stock on Amazon" : "Search results on Amazon"}</td>
+      {amazonLive ? (
+        <td className="px-2 py-2.5 sm:px-3 text-right font-semibold tabular-nums"><AmazonPrice {...amazonLive} /></td>
+      ) : (
+        <td className="px-2 py-2.5 sm:px-3 text-right text-xs text-muted" data-amazon-search>See price</td>
+      )}
       <td className="px-2 py-2.5 sm:px-3 text-right">
         <span className="inline-flex items-center justify-end gap-2">
           {amazonCart && <CartAddButton {...amazonCart} className="hidden text-muted sm:inline-flex" />}
           {/* The Amazon row uses the site's own buy button, like every other row (mobile fixes 2026-12-02, DexCompare BUG-02): no amber. */}
           <a href={goHref({ url: amazonUrl, source: "amazon", market }, productId, `${page}_pinned`)} rel="sponsored nofollow noopener" target="_blank" className="btn-primary min-h-11 whitespace-nowrap px-2.5 py-1.5 sm:px-3">
-            View deal <span aria-hidden="true" className="hidden sm:inline">↗</span>
+            {amazonLive ? "View deal" : "Check Amazon"} <span aria-hidden="true" className="hidden sm:inline">↗</span>
           </a>
         </span>
       </td>

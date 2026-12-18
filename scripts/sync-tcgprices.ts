@@ -2,8 +2,9 @@
 // row comes from TCG Prices' published Star Wars: Unlimited data (Specifxx/tcgcompare data/), joined by TCGplayer product id
 // because both sites run the same engine and the same catalogue ids. What is kept:
 //   - the Star Wars: Unlimited sets (catalog line "swu") and their sealed products
-//   - every store and TCGplayer row of those products; NEVER TCG Prices' eBay listings (its own pass, its own customid) or
-//     Amazon rows: eBay here is a tagged search with our labelled estimate until this site has a keyset share of its own
+//   - every store and TCGplayer row of those products, and TCG Prices' eBay listings (owner, 2026-12-18: "we can get the prices
+//     for ebay from tcgprices"), re-tagged with this site's customid (swu-<id>); never its Amazon rows. A product TCG Prices' pass
+//     found nothing for keeps the tagged search with our labelled estimate (lib/estimate.ts).
 //   - the stores that have a row here, each store's import status, the day's exchange rates
 //   - price history, store lows, restocks and culled products of those sets (so an old URL still redirects)
 // Run: TCGP_DIR=<checkout of Specifxx/tcgcompare> npx tsx scripts/sync-tcgprices.ts
@@ -13,7 +14,7 @@ import type { SummaryEntry } from "../src/lib/price-store";
 import type { OfferTuple } from "../src/lib/offer-codec";
 
 const LINE = "swu";
-const DROP_SOURCES = new Set(["ebay", "amazon"]);
+const DROP_SOURCES = new Set(["amazon"]);
 
 const SRC = path.resolve(process.env.TCGP_DIR ?? "../tcgcompare");
 const OUT = path.resolve("data");
@@ -38,6 +39,15 @@ export function keepOffer(o: OfferTuple): boolean {
   return Array.isArray(o) && typeof o[0] === "string" && !DROP_SOURCES.has(o[0]);
 }
 
+/** An eBay listing from TCG Prices' pass, with EPN's customid switched from `tcgprices-…` to this site's own (`swu-…`). */
+export function retagEbay(o: OfferTuple): OfferTuple {
+  if (o[0] !== "ebay" || typeof o[3] !== "string") return o;
+  const url = (o[3] as string).replace(/([?&]customid=)tcgprices(?=[-&]|$)/, "$1swu");
+  const out = [...o] as unknown[];
+  out[3] = url;
+  return out as unknown as OfferTuple;
+}
+
 async function main() {
   const catalog = readJson<{ generatedAt: string; sets: SetRow[]; products: ProductRow[] } | null>(path.join(SRC, "data/public/catalog.json"), null);
   if (!catalog) throw new Error(`No TCG Prices catalogue at ${SRC}/data/public/catalog.json`);
@@ -53,7 +63,7 @@ async function main() {
   for (const s of sets) {
     const raw = readJson<Record<string, Stored>>(path.join(SRC, `data/public/prices/${s.id}.json`), {});
     rawBySet.set(s.id, raw);
-    for (const [pid, e] of Object.entries(raw)) if (productIds.has(pid)) for (const t of (e.o ?? []).filter(keepOffer)) usedStores.add(t[0] as string);
+    for (const [pid, e] of Object.entries(raw)) if (productIds.has(pid)) for (const t of (e.o ?? []).filter(keepOffer)) if (t[0] !== "ebay" && t[0] !== "tcgplayer") usedStores.add(t[0] as string);
   }
   const stores = readJson<{ key: string }[]>(path.join(SRC, "data/public/stores.json"), []).filter((s) => usedStores.has(s.key));
   writeJson(path.join(OUT, "public/stores.json"), stores);
@@ -70,7 +80,7 @@ async function main() {
     const kept: Record<string, Stored> = {};
     for (const [pid, e] of Object.entries(raw)) {
       if (!productIds.has(pid)) continue;
-      const o = (e.o ?? []).filter(keepOffer);
+      const o = (e.o ?? []).filter(keepOffer).map(retagEbay);
       offers += o.length;
       kept[pid] = { ...e, o };
       summary[pid] = summarize(decodeEntry(kept[pid] as Parameters<typeof decodeEntry>[0]));
@@ -88,7 +98,8 @@ async function main() {
     updatedAt: meta.updatedAt ?? new Date().toISOString(),
     fx: meta.fx ?? {},
     stores: metaStores,
-    ebay: null,
+    // TCG Prices' eBay pass (its keyset, its cap): the eBay rows above are its listings, so the ops check reads its pass.
+    ebay: (meta as { ebay?: unknown }).ebay ?? null,
     counts: { cards: 0, sealed: products.length, offers, sets: sets.length },
     sealedFocused: true,
     source: { site: "tcgprices.app", at: meta.updatedAt ?? null, line: LINE },

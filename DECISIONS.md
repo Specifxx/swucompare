@@ -3393,3 +3393,14 @@ line (`fab`). Everything above this entry is TCG Prices' history and still expla
 The copy in `src/lib/advertise/` follows RiftCompare (TCGEmpire DECISIONS.md, same date): Bronze US$1.50 per 1,000 monthly
 visits, ending in 9, min US$19 (Silver 2x+1, Gold 3x+2, all nine 40% off); single listing US$19 a week; Store spotlight US$49;
 shops may pay on results through their own affiliate programme. Prices only change in RiftCompare first, then here byte-for-byte.
+
+## 2026-12-18: eBay prices from TCG Prices, an Amazon row on every product (owner)
+
+Bill, 18 Dec: "we can get the prices for ebay from tcgprices and make sure there are tcgplayer prices and for amazon make sure
+theres a row anyway"; "if there is no price just have an estimated price for ebay ... thats lower than the cheapest price".
+- The daily sync now keeps TCG Prices' eBay listings (its own pass on its keyset, at most 26 hours old, postage stated),
+  re-tagged with this site's EPN customid (`swu-<id>`, `retagEbay`), and copies its `meta.ebay` so the ops check judges that pass.
+  On 18 Dec: 66 of 101 products have a listing; the other 35 keep the tagged search with our labelled estimate (2.5% under the
+  cheapest in-stock store, `lib/estimate.ts`). Every product has a TCGplayer price (101 of 101).
+- Every sealed product's table has an Amazon row (the tagged search). It shows a number ONLY from the Creators API (standing
+  rule: never a non-API number on an Amazon row); without one it says "See price" and "Check Amazon". `tests/paid-rows.test.ts`.
