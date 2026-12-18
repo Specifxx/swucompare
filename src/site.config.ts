@@ -109,8 +109,9 @@ export const SITE: SiteConfig = {
     inkDark: ["#08090c", "#0f1116", "#151820", "#1d212b", "#2c3240", "#434a5c"],
     wordmarkGradient: "none",
     displayFont: "Plus Jakarta Sans",
-    // Light by default since 2026-11-28 (owner: "it should look more like a store, similar to … TCG Player"); dark stays one tap away.
-    defaultMode: "light",
+    // Dark by default (owner, 2026-12-18: "the default theme for a lot of our compare sites except TCG Prices should be dark").
+    // A visitor's saved choice still wins (lib/theme.ts boot script, before first paint).
+    defaultMode: "dark",
     pageLight: "#f5f6f8",
   },
   halloween: { headline: "Spooky season pulls", blurb: "Find the cheapest booster boxes before the next drop." },
