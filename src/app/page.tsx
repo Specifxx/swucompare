@@ -200,15 +200,16 @@ export default function Home() {
         </div>
       )}
 
-      {popular.length > 0 && (
-        <Row id="best-h" kicker="Best sellers" title="What shoppers are buying" href="/sealed" linkLabel="All sealed products">
-          <SealedShelf items={popular} strip />
+      {/* Boxes and cases first (owner, 2026-12-18, TCG Prices #429: "cases are important"): each box followed by its set's case. */}
+      {hero.featured.length > 0 && (
+        <Row id="boxes-h" kicker={boxes ? "Booster boxes and cases" : "Sealed"} title={boxes ? "The most in-demand booster boxes and cases" : `The newest ${SITE.gameShort} sealed products`} href={boxes ? "/sealed/booster-box" : "/sealed"} linkLabel={boxes ? "All booster boxes" : "All sealed products"}>
+          <SealedShelf items={hero.featured} strip />
         </Row>
       )}
 
-      {hero.featured.length > 0 && (
-        <Row id="boxes-h" kicker={boxes ? "Booster boxes" : "Sealed"} title={boxes ? "The most in-demand booster boxes" : `The newest ${SITE.gameShort} sealed products`} href={boxes ? "/sealed/booster-box" : "/sealed"} linkLabel={boxes ? "All booster boxes" : "All sealed products"}>
-          <SealedShelf items={hero.featured} strip />
+      {popular.length > 0 && (
+        <Row id="best-h" kicker="Best sellers" title="What shoppers are buying" href="/sealed" linkLabel="All sealed products">
+          <SealedShelf items={popular} strip />
         </Row>
       )}
 
