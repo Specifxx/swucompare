@@ -17,10 +17,10 @@
   --ink: 17 18 22;
   --muted: 88 91 101;
   --faint: 104 107 117; /* 5.2:1 on --bg, 5.6:1 on --surface (WCAG AA for small text) */
-  --brand: 36 87 224; /* the logo's blue, #9e2235 (2026-11-28); white on it is 5.9:1 */
+  --brand: 200 55 45; /* SWUCompare red #c8372d (2026-12-18); white on it is 4.9:1 */
   --brand-ink: 255 255 255;
-  --brand-soft: 230 237 255;
-  --brand-strong: 28 66 176; /* brand as TEXT on --brand-soft and on --surface: chips and .btn-soft */
+  --brand-soft: 252 233 231;
+  --brand-strong: 150 38 30; /* brand as TEXT on --brand-soft and on --surface: chips and .btn-soft */
   --accent: 229 48 63; /* the red of the mobile suit's chest: highlights only */
   --spark: 229 48 63;
   --open: 20 118 56; /* 5.0:1 on --open-soft, 5.7:1 on --surface: the 12px stock pill is AA */
@@ -56,10 +56,10 @@
   --ink: 237 237 239;
   --muted: 156 159 168;
   --faint: 128 131 141; /* 6.0:1 on --bg, 5.6:1 on --surface */
-  --brand: 125 160 255;
-  --brand-ink: 10 16 40;
-  --brand-soft: 28 36 70;
-  --brand-strong: 178 198 255; /* on --brand-soft and on --surface */
+  --brand: 240 122 112;
+  --brand-ink: 30 8 6;
+  --brand-soft: 70 26 22;
+  --brand-strong: 255 190 182; /* on --brand-soft and on --surface */
   --accent: 255 102 118;
   --spark: 255 102 118;
   --open: 92 214 140;
