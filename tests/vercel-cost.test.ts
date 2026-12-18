@@ -22,11 +22,7 @@ const CDN_PAGES: [string, string][] = [
   ["src/app/card/[slug]/page.tsx", "/card/:slug"],
   ["src/app/sets/[slug]/page.tsx", "/sets/:slug"],
   ["src/app/sealed/[type]/page.tsx", "/sealed/:type"],
-  ["src/app/games/[slug]/page.tsx", "/games/:slug"],
-  // A path pattern matches one segment per parameter: "/games/:slug" does not cover a game's type hub.
-  ["src/app/games/[slug]/[type]/page.tsx", "/games/:slug/:type"],
   ["src/app/preorders/[slug]/page.tsx", "/preorders/:slug"],
-  ["src/app/data/reports/[id]/page.tsx", "/data/reports/:id"],
 ];
 
 test("pages with one URL per product or set are one CDN copy a day each, never ISR and never prerendered", () => {

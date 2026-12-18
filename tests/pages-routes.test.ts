@@ -25,14 +25,6 @@ test("Enter in the search box goes to a search page that exists, is one static c
   assert.ok(!sitemap().some((e) => new URL(e.url).pathname.startsWith("/search")), "a results page is never in the sitemap");
 });
 
-test("/sets shows only games with sets, and every game it links has a hub", () => {
-  const listed = sealedSets();
-  const withSets = LINES.filter((l) => listed.some((s) => s.line === l.id));
-  const hubs = new Set(gameViews().map((v) => v.line.id));
-  for (const l of withSets) assert.ok(hubs.has(l.id), `${l.slug} has sets but no /games page`);
-  assert.match(fs.readFileSync("src/app/sets/page.tsx", "utf8"), /\.filter\(\(\{ list \}\) => list\.length > 0\)/);
-});
-
 test("the cart credits this site, not the site the engine was copied from", () => {
   assert.equal(CART_SITE, SITE.domain);
   assert.equal(CART_SITE, "swucompare.com");

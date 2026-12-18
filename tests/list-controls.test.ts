@@ -26,12 +26,6 @@ test("the bar only hides and orders tiles: no fetch, no navigation, no query str
   assert.doesNotMatch(bar, /sponsored|ebay|amazon|tcgplayer/i, "no ad in the bar");
 });
 
-test("the type pages use the bar; the sealed hub shows ten of each type, most popular first", () => {
-  assert.match(src("app/sealed/[type]/page.tsx"), /<FilterGrid items=\{items\} games /);
-  assert.match(src("app/games/[slug]/[type]/page.tsx"), /<FilterGrid items=\{items\} /);
-  assert.match(src("app/sealed/page.tsx"), /<TileGrid items=\{rankProducts\(g\.items\)\.slice\(0, 10\)\} \/>/);
-});
-
 test("the sets and stores directories keep every link in the HTML, folded, with a finder", () => {
   for (const [file, link] of [["app/sets/page.tsx", "href={`/sets/${s.slug}`}"], ["app/stores/page.tsx", 'href={s.base} rel="noopener nofollow"']] as const) {
     const page = src(file);

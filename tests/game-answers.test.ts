@@ -74,9 +74,3 @@ test("no starter deck answer when the game has no starter deck", () => {
   assert.equal(gameAnswers(base()).some((x) => x.q.includes("starter deck")), false);
 });
 
-test("a type hub shows the dated in-stock sentence under its h1 (AEO, 2026-12-16)", async () => {
-  const { readFileSync } = await import("node:fs");
-  const src = readFileSync("src/app/games/[slug]/[type]/page.tsx", "utf8");
-  assert.ok(src.indexOf("data-answer") > src.indexOf("<h1") && src.indexOf("data-answer") < src.indexOf("<FilterGrid"), "above the grid, under the h1");
-  assert.match(src, /Prices checked \$\{checked\}/);
-});

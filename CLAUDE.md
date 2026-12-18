@@ -1,166 +1,52 @@
 # Working in this repo
 
-Read `README.md` first. This is TCG Prices (tcgprices.app): **sealed product only, for every trading card game with a
-real market**, on one site (`SITE.lines`, 31 games). It began on 2026-11-14 as a copy of YGO Compare's engine with
-BandaiCompare's multi-game parts. It is a copy, not a synced sister: change this repo on its own and port fixes by hand.
-Game facts live in `src/site.config.ts`; engine code never names a game.
+SWUCompare (swucompare.com): **Star Wars: Unlimited sealed product only** (owner, 2026-12-18: "create a swucompare as well …
+make sure we have good content"). A copy of TCG Prices' engine (`Specifxx/tcgcompare`) with one line
+in `SITE.lines` (`swu`, TCGplayer category 79). It is a copy, not a synced sister: port fixes by hand. Read `README.md`,
+then the newest entries of `DECISIONS.md` (entries before 2026-12-18 are TCG Prices' and its engine's history).
 
-## What gets a page (owner, 2026-11-14)
+## Data: TCG Prices' files, by TCGplayer id, never a store
 
-- Sealed only, and only products with demand today (`lib/import/focus.ts`, `SITE.catalogFocus`): TCGplayer has a
-  market price of US$5 or more AND the set is recent (36 months for boxes, cases, trainer boxes, bundles, tins,
-  collections and decks; 18 months for packs and the rest), OR one store has it in stock (owner's tap, 2026-11-17: as
-  many listings as possible; `minStores` 1; a product with no TCGplayer price and fewer than two offers is noindex and out
-  of the sitemap, `cardIndexable`). Inserts and
-  accessories never; Search Console demand always. Never widen it to "everything TCGplayer lists": a dead set's packs
-  are thin pages.
-- A game needs a market of roughly US$1M a year or more (owner). Add one as a line in `SITE.lines` with its TCGplayer
-  category id; a game with no product today has no page, menu entry or sitemap URL.
-- New games: `new-games.yml` reads TCGplayer's category list weekly and the ops check "New games on TCGplayer" is amber while a
-  category we do not list waits (`lib/new-games.ts`). Decide it: a line in `SITE.lines`, or `src/content/new-games-ignored.ts` with why.
-- A product the focus drops after it had a page goes to `data/public/culled.json` and must 301 to its set or game
-  hub, never 404.
+- `scripts/sync-tcgprices.ts` (run daily by `.github/workflows/sync.yml`) copies the `swu` line from TCG Prices' public
+  data: catalogue, store offers, history, store lows, culled and restock files. It never visits a store and never matches by
+  title. TCG Prices' eBay and Amazon rows are dropped. Never edit `data/` by hand; never write anything private to it.
+- `data/demand.json` is borrowed from TCG Prices until this site has its own visitors (`borrowed: true`).
+- The import, crawl, AI-match, new-games and sniper machinery of TCG Prices is not used here; its files may remain in
+  `src/lib/import/` but no workflow runs them.
 
-## Store prices come from the sister sites, by TCGplayer product id only
+## One game, so no game hubs
 
-BandaiCompare is merged here (owner, 2026-11-26; DECISIONS.md): bandaicompare.com 301s every page to its twin here
-(`SITE.family.merged`), and its import stays only as the price feed for Union Arena, Fusion World and Digimon. YGO Compare
-merged here the same way (owner, 2026-12-09): ygocompare.com 301s to its twins, its import is the Yu-Gi-Oh! feed, and every
-group it has in stock is read here whatever its age (`mergedSisterGroups`).
+`/games`, `/games/<slug>` 301 to `/` and `/games/<slug>/<type>` to `/sealed/<type>` (`next.config.js`). `gameViews()` is
+empty with one line, so the home page uses its one-game branch, and set breadcrumbs go to `/`. Never link `/games`.
 
+## Core update rules (owner, 2026-12-18: "respect the core update and make sure we have good content")
 
-`lib/import/sisters.ts` reads each sister's published data from a sparse checkout (`SISTER_DIR`); no store is visited
-for a game a sister covers (our own crawl, below, reads only the games none covers; the one exception is the Sealed
-Sniper's single live check of a product before it is posted to Discord, `scripts/sniper.ts`, DECISIONS.md 2026-11-19). OP Compare is read from its
-`snapshot` branch (its sealed ids are TCGplayer's), its store list from its `main`. Rift Compare (Riftbound) is read
-from `data/public/sealed-listings.json` on its `main`: a group's TCGplayer id is the one in its own TCGplayer row's
-url, one id per group and one group per id, or nothing. Never match a sister's offer by title. A sister whose data is
-over 72 hours old is skipped and reported in `meta.json`, and so is every store the sister's own import has not read
-for 72 hours (its `meta.json` `seen` time). eBay, TCGplayer, Amazon and Cardmarket rows of a sister are left behind, the sister's own eBay listing too
-(eBay prices here come only from this site's own pass, below).
+- The sitemap lists only strong pages (`src/app/sitemap.ts`): indexable products and sets, the hubs, guides, about,
+  methodology. Weak pages are `noindex, follow` (`cardIndexable`). No templated mass pages.
+- Guides (`src/content/blog/`) are SWUCompare's own, each answering one buyer question with live price tokens. Never copy
+  a TCG Prices guide. Never invent a pack count, MSRP, release date or deck content: take them from Legend Story Studios or
+  its distributor and say so.
+- **Every guide shows a real product photo (owner, 2026-12-18):** 1-3 TCGplayer product ids per post in
+  `src/content/blog/photos.ts` (`BLOG_PHOTOS`), drawn as its thumbnail and into its link preview
+  (`blog/[slug]/opengraph-image.tsx`). Never a drawn cover or AI art. `tests/blog-photos.test.ts` fails a post without one.
 
-## Our own crawl (games no sister covers)
+## Money
 
-For the games no sister prices (the `crawl` words in `site.config.ts`; never a game in a sister's `lines` in
-`sisters.ts`, `tests/crawl.test.ts`), this repo reads the stores it already knows itself (owner, 2026-11-14):
-
-- `scripts/crawl-probe.ts` (`crawl-probe.yml`, weekly, its commit never carries a deploy marker) reads robots.txt and
-  `/collections.json` (3 pages at most) of each Shopify store in `data/public/stores.json` (platform from the sisters'
-  store lists; never a refused or blocked store) and writes `data/crawl/stores.json`: per store and game, at most four
-  collections whose handle or title names that game alone, never a singles or accessories collection, and at most
-  eight a store in all (so one full read fits the per-store cap). A shop listed in two markets is asked once.
-- **Gap games** (`GameLine.gapCrawl`: Union Arena, Fusion World, Digimon; 2026-11-18): BandaiCompare lists few stores, so the
-  probe also reads those games' `ownCrawl` words at a directory store BandaiCompare's own list does NOT name, only in the
-  slots the uncovered games leave (`capWithGap`), never stealing their collections. A store the sister lists is never read
-  for its game, and a sister's row for the same store and product always wins in the import (`addCrawlOffers`).
-  Fusion World also sits in a shop's plain "Dragon Ball Super" collection, which DBS Masters' words claim (`GameLine.alsoIn`,
-  2026-11-20): a listing there is taken for Fusion World ONLY by its own TCGplayer id with every `pickId` check, and only at a
-  store BandaiCompare does not list (`alsoTake` in `scripts/import-all.ts`). Never by title, never another pair without a test.
-- `scripts/crawl-uncovered.ts` runs before the import in `refresh-prices.yml` and `trial-import.yml` (never fatal, a
-  no-op while the list is empty), reads those collections' `products.json` (4 pages each) and leaves the listings in
-  the git-ignored `data/crawl/listings.json`. The import takes a listing ONLY by the TCGplayer id the listing carries
-  (`pickId`, `lib/import/crawl.ts`): exactly one catalogue id across its handle, SKUs and photo filenames, of a game it
-  was crawled for, no other TCGplayer-shaped id in its handle, SKUs or photos (in the catalogue or not), not foreign,
-  unfit (also opened, open box, pre-owned, resealed, empty, a break spot, a repack, missing packs, or a single card's code in the title or handle such as "(ST02-002)", unless TCGplayer's photo proves the id) or another quantity
-  ("(6 Boxes)", "Display of 6", "Half"), the title's and a lone variant's product type the same as the id's, and
-  `matchSealed` on that game alone agreeing or saying nothing; an id from the handle or a SKU alone (no TCGplayer
-  photo of it) also needs the matcher to land on it or the title to name its set. The matcher only refuses; never
-  take a crawl listing by its title, EXCEPT an AI placement from the shadow-pass cache (`pickByAi`, owner's yes 2026-11-16,
-  light checks and a 40-250% price band; roll back with the repository variable `AI_SHADOW_LIVE=0`) and the shops of `data/crawl/own-stores.json` (owner's yes, 2026-11-15, DECISIONS.md):
-  there a listing with no id at all is taken by `pickByTitle`, for EVERY crawled shop since 2026-11-16 (owner: as many
-  listings as possible; in stock, one product across the games, its own type, quantity one, price 40-250% of TCGplayer's
-  market, never a placeholder price like 99999 or 999900 cents). A listing whose variants are different products is refused whole.
-- The offers then go through the same vetting, offer floor and 4x band as a sister's. A store not read this run
-  keeps its crawled rows for 72 hours after its last good read (`meta.json` `crawl.seen`), never longer. A collection
-  page that fails (5xx, timeout, bad JSON) makes the store not read; a store stopped part way (a failed collection,
-  its cap, the budget, the deadline) is `partial`: the collections it read to the end are taken, its other rows
-  carried. A 404 or a robots-disallowed path is an honest "nothing here". Stores go least recently tried first
-  (`crawl.tried`).
-- `lib/import/polite-http.ts` is the only code that visits a store: robots.txt obeyed (RFC 9309 wildcards; missing
-  allows, unreadable allows nothing), an honest User-Agent naming tcgprices.app, one request at a time per store a
-  second apart (a store is its host: a shop in two markets is one session, its cap counted once for both markets'
-  allowance), two stores at a time, 20 s timeouts, a run budget (`CRAWL_BUDGET`, 6,000) and a per-store cap. A
-  401/403/429, captcha or challenge page stops that store for the run: never retry it or work around it. The store's
-  own currency (`/meta.json`) must be its market's, or the store is skipped.
-- `meta.json` `crawl` records each run (stores read and stopped by reason, requests, listings, taken, refused by
-  reason); the ops monitor's "Own store crawl" check is red when the list is non-empty and the crawl is stale or read
-  no store.
-
-## Store vetting (owner, 2026-11-14: remove scam and suspicious shops)
-
-`lib/import/vet.ts` judges every store on every import: blocked (`data/store-blocklist.json`, one host per line with
-why; a shop on a platform's free address is NOT refused since 2026-11-16, owner: loose vetting), or too cheap to be true (median under 70% of TCGplayer's
-market across five or more in-stock products). A single in-stock price under half of market is left out. Rules may
-only refuse; never loosen one to keep a store. A refused store is simply absent: never call a named store a scam on a
-page. `data/public/store-vetting.json` lists who was refused and why. `tests/vet.test.ts`.
-
-## eBay: our own pass on the second account's keyset (owner, 2026-12-09)
-
-From 2026-11-14 this site had no eBay keyset. On 2026-12-09 the owner gave it FigureCompare's spare calls ("give tcgprices the
-spare quota from figurecompare ... make tcgprices hold the account deletion thing"): the second account's keyset ("API4"), shared
-ONLY with WargameCompare's weekly Monday run. Never point this site at any other keyset, and never use a sister's eBay listing
-(`lib/import/sisters.ts` still leaves them behind).
-
-- The pass is `scripts/import-all.ts` step 3 (`lib/import/ebay.ts` `planSealedCoverage`, the US first), run by `refresh-prices.yml`.
-  It is off until the secrets `EBAY_CLIENT_ID` / `EBAY_CLIENT_SECRET` and the variable `TCGPRICES_EBAY_DAILY_CAP` exist (the owner's
-  `set-tcgprices-ebay-keys.ps1`). Budget (`lib/import/ebay-budget.ts`, `tests/ebay-budget.test.ts`): a PACIFIC day count in
-  `data/state/ebay-usage.json`, at most 4,600; eBay's live remaining never below 300; on a Pacific Monday or Tuesday, until
-  WargameCompare's `data/ebay.json` shows a day this week, 2,800 more are left for it; at most 35% of the day per run. Never raise
-  the ceiling without the owner. What gets a call first: buy clicks and page views from `data/demand.json` (`lib/import/ebay-demand.ts`).
-- A search carries the game's own eBay words (`queryFor`); a listing is kept only by `listingMatches` (type and name), Buy It Now, a seller in the visitor's country with
-  stated postage, within 60-300% of TCGplayer's market and the `ebayTrusted` band; it is shown for 26 hours after the search, then
-  the row falls back to the tagged search with our labelled estimate (`lib/estimate.ts`).
-- The eBay row is pinned first, labelled Ad, campaign 5339155912, customid prefix `tcgprices`. It is never "the cheapest", never a
-  store, never in a "Cheapest in" box, an alert, the feed or JSON-LD (`price-rows.ts`, `product-page.ts` `jsonLdOffers`,
-  `alert-feed.ts`). The ops check "eBay prices" (`lib/ebay-prices.ts`, `tests/ebay-prices.test.ts`) is red for an eBay row with no
-  pass of ours, without postage or past 26 hours, or a pass over its cap.
-- eBay's Marketplace Account Deletion endpoint for this keyset is this site's `/api/ebay/account-deletion` (moved from
-  FigureCompare 2026-12-09): it must stay deployed while the keyset exists. Never change its path or host or remove
-  `EBAY_VERIFICATION_TOKEN` from Vercel Production: eBay disables a keyset whose endpoint stops answering (WargameCompare's
-  import too). Ops check "eBay account-deletion endpoint" is red when it does.
-
-## Amazon's price on the Amazon row (not live yet: no credentials)
-
-`scripts/amazon-asins.ts` (in `refresh-prices.yml`, after the import) finds each sealed product's ASIN on each market's own
-Amazon with the Creators API's searchItems and keeps it only when `lib/import/amazon-match.ts` reads the title as THAT
-product: the title names the product's own game (`amazon` words per line in `site.config.ts`) and no other, it is read
-against that game's products only, set names lose their "ME06: " code, other kinds of pack (Double Pack Set, release
-event, empty box) are refused, then `matchSealed` decides. Pokémon Japan and foreign-named products are never searched
-(every Japanese title is refused). ASINs and misses are committed in `data/amazon/` (prices never);
-`scripts/fetch-amazon-prices.ts` runs first in every build into the git-ignored `data/amazon-live/`, and the product page
-shows the row only with a live price under 24 hours old (`lib/amazon-live.ts`). Never a sort, cheapest, deal, feed or
-quick-view price. Credentials `AMAZON_CREATORS_AU_*` (and optionally `_US_*`) are **not set yet** in this repo's GitHub
-secrets or Vercel: until the owner adds them every run writes `{"state":"off"}` and no row shows.
-`tests/amazon-api.test.ts`, `tests/amazon-match.test.ts`.
+- Paid rows (eBay, TCGplayer) sit at the top of every price table as ordinary rows with a small Ad tag; never "the cheapest".
+- eBay: campaign 5339155912, customid prefix `swu` (`SITE.key`). No eBay Browse calls unless the owner gives a keyset share.
+- No Amazon in pop-ups. The takeover shows sealed only, cases and boxes first; Premium members get no pop-ups.
+- Premium and passes come from RiftCompare's shared account (`premium-member.ts`, key `swu`).
 
 ## Deploys are gated: never add `[deploy]` to a commit subject
 
-One production build per 12 hours, production only (owner, 2026-11-02: Vercel spend capped at $5 to $6 a day).
-Production builds only a commit whose SUBJECT carries `[deploy]` (`scripts/vercel-ignore-build.sh`); `[urgent]`
-overrides the 12-hour gap only when the owner says so. `refresh-prices.yml` runs twice a day, 12 h 10 min apart, and
-its data commit carries the marker: that is the most the cap allows, never schedule a third. "Push to prod" means land
-on `main` and ride the next import. Previews are off.
+Production builds only a commit whose SUBJECT carries `[deploy]` (`scripts/vercel-ignore-build.sh`). The daily data
+commit carries it and always builds (owner, 2026-12-04: daily price releases ignore the limits). Code rides the next data
+release. Previews are off; `claude/*` branches never deploy.
 
 ## Cost rules
 
-1. Public data stays in committed files under `data/`; no database, no accounts, no mail key.
-2. No `generateStaticParams` that prerenders data-heavy pages. No page or route revalidates under 21600 seconds.
-3. Never write anything private to `data/`.
-4. Measure `data/` before adding a game with a large catalogue: every server function bundles it.
-
-## Design
-
-**A shop window, light by default (owner, 2026-11-28: "it should look more like a store, similar to how TCG Player structures
-their homepage"; DECISIONS.md).** The logo is the hand of cards (`public/icon.svg`: three flat outlined cards, red, yellow and
-blue, a small price tag in the front one; the owner picked it from six options), never TCGplayer's own mark. Under the header a dark
-game bar (`GameBar.tsx`, md up; chips under the hero on a phone). The home page: a dark banner hero with the headline, the search
-and Penny, and today's three most-opened products beside them from lg up (`home/Store.tsx`, `home/Showcase.tsx`); two feature
-banners (the release on pre-order, today's deals); rows of products (best sellers first, booster boxes, pre-orders, deals, the
-newest set), each a kicker, a title and "See all"; every game; one ad block (never in the hero); the guides folded; the questions.
-Type: Archivo for words, IBM Plex Mono for figures (no Geist). Brand blue `#2457e0`, the logo's red and yellow only as accents.
-The `store` block at the end of `globals.css` draws it; `tests/minimal-look.test.ts` pins the order. Keep the earlier rules that
-still hold: no glows, glass or gradient words, no layout shift, nothing that blurs or rises in on scroll, no row ever marked the
-cheapest, one prompt per visit, and check every change at phone width.
+No database, no accounts table, no mail key. No `generateStaticParams` on data-heavy pages; no page revalidates under
+21600 seconds; plain `<a>` with `prefetch={false}`; image optimisation off (`tests/cost-rules.test.ts`, `tests/vercel-cost.test.ts`).
 
 ## Guides: every post shows real product photos (owner, 2026-12-18)
 
@@ -171,26 +57,14 @@ post without one. Product pages share `/og/p/<slug>`: the product's own photo an
 
 ## The site watches itself
 
-`ops-monitor.yml` runs every three hours (on since go-live, 2026-11-14). A new scheduled job, external
-API or limit gets a check in `scripts/ops-monitor.ts`.
+`ops-monitor.yml` runs `scripts/ops-monitor.ts` every three hours (live pages, alert feed, sitemap, sync age, catalogue
+size) and publishes to the `ops-status` branch for Empire HQ. A new scheduled job or limit gets a check there.
 
-## URL freeze, and no surprise navigation (owner, 2026-11-17; Grok growth report, items 5 and 9)
+## URL freeze, and no surprise navigation (owner, 2026-11-17)
 
-- **Public URLs are frozen.** No mass path change (renaming a path pattern, moving a folder of pages, a new slug scheme) ships
-  without a redirect map that 301s every old URL to its new one, and a test that pins it. An old URL never 404s.
-- **Hosts never change.** An agent never flips a site's host or domain. The one change in force is DexCompare's move to
-  dexcompare.io (owner); every other host stays as it is.
-- **No pop-unders, no `window.open` on load, no cross-host redirects, no interstitials, no ad-network pop scripts.** The only
-  automatic navigation is a same-host market choice, and a click never opens anything but what it names.
-- **Two sides, one footer link.** The trading-card and wargame sites (tcgprices, Rift, OP, MTG, Dex, Gundam, Lorcana, YGO, Cyberpunk,
-  Bandai, Wargame) are one side of the network; Scent, KaeYoung, Motor, Cam, Figure, Sports cards and Compare Empire are the other.
-  A site never lists, tiles, searches or links a site on the other side (`sameSide` in `lib/family-network.ts`, the same file in every
-  repo). A page carries at most ONE link to another site of ours, in the footer, to `/our-sites` (brand names, one URL each).
-  **The one exception (owner, 2026-12-17: "our flagship website should have some really, really strong links to each other"):** the
-  flagship card sites (DexCompare, MTG Compare, RiftCompare, OP Compare, TCG Prices) carry ONE thin row of 2-4 sister links under the
-  home page's hero (`FlagshipSisters`, `tests/flagship-sisters.test.ts`): home pages only, card side only, plain followed links,
-  event `cross_site_click` {from, to}. Never on product, set, browse or guide pages.
-  A contextual link from a guide to another game is allowed when it is natural; a block repeated on every page is not.
+- Public URLs are frozen: no mass path change without a 301 map and a test. Hosts never change.
+- No pop-unders, no `window.open` on load, no cross-host redirects, no interstitials.
+- Trading-card side of the network: at most ONE link to another Compare Empire site, in the footer (`/our-sites`).
 
 ## Checks
 

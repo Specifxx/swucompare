@@ -3367,3 +3367,23 @@ checkout would refuse never gets a checkout button: their plan reads "Your curre
 (an in-place Stripe update through the same route, never a second subscription), anything else opens billing. A pass holder,
 whom checkout accepts, keeps the ordinary buttons and the price-rise note; nobody already paying sees that note. Passes a member
 cannot buy show as prices only. `tests/premium-member-plans.test.ts`; RiftCompare DECISIONS.md, 2026-12-17.
+
+## 2026-12-18: FabCompare starts as a one-game copy of TCG Prices
+
+Owner, 18 Dec: "make a new website for fleshandblood and call it fabcompare? And follow our entire playbook", then "for our
+new sites we need to respect the core update and make sure we have good content". This repo is TCG Prices' engine with one
+line (`fab`). Everything above this entry is TCG Prices' history and still explains the engine.
+
+- **Data from TCG Prices, not stores.** TCG Prices already prices Flesh and Blood across 280 stores (149 products, 17 Dec),
+  so a second crawl would only repeat its reads. `scripts/sync-tcgprices.ts` copies the `fab` rows by TCGplayer id once a day
+  (`sync.yml`, 23:53 UTC, after TCG Prices' 21:37 import) and drops its eBay and Amazon rows: this site has no eBay keyset,
+  so its eBay row is the tagged search with our labelled estimate.
+- **Domain fabcompare.app.** fabcompare.com was registered; .app was US$9.99 on Vercel (renews US$15), auto-renew off.
+- **One game.** The game hubs 301 to the home page and the sealed type hubs; the home page uses its one-game branch.
+- **Good content only.** The TCG Prices posts were all removed (none could stay without duplicating TCG Prices). The site
+  starts with three original guides in the shapes that earned impressions on our other sites (a pre-order buyer page,
+  "A vs B", "which to buy"). The sitemap lists only the hubs, indexable products and sets, the guides and the trust pages.
+- **Retired machinery.** Singles, the Spread, drops, giveaways, data API, extension, black-friday pages and the multi-game
+  pages were deleted with their tests; the crawl, AI-match, new-games and freshness workflows are gone. `ops-monitor.ts`
+  checks only what this site runs.
+- Accounts, alerts and Premium are RiftCompare's (TCGEmpire PR 1100 registers `fab`).

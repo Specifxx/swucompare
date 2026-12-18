@@ -5,16 +5,9 @@
 // "one Monday email", amber only on the dashboard). Only a FAIL fails the run,
 // and a failed run is GitHub's email to the owner: red is the only thing that
 // mails. Add a check here for every new scheduled job, API or limit.
-import { FAMILY_DIR, FEED_FILE, familyFeeds } from "@/lib/family";
 import fs from "node:fs";
 import path from "node:path";
-import { SITE } from "@/site.config";
-import type { Meta } from "@/lib/site-types";
 import { SITE_HOST } from "@/lib/site";
-import { readKitFile } from "@/lib/kit-store";
-import { crawlVerdict } from "@/lib/import/crawl";
-import { feedVerdict, type FeedStore } from "@/lib/import/feed";
-import { ebayPriceVerdict } from "@/lib/ebay-prices";
 
 type Result = { name: string; status: "ok" | "warn" | "fail"; detail: string };
 const site = (process.env.NEXT_PUBLIC_SITE_URL || `https://${SITE_HOST}`).replace(/\/$/, "");
@@ -30,181 +23,34 @@ async function check(name: string, fn: () => Promise<Omit<Result, "name">>): Pro
   }
 }
 
+const page = (p: string) => async (): Promise<Omit<Result, "name">> => {
+  if (!live) return { status: "warn", detail: "SITE_URL repository variable not set — live checks skipped" };
+  const r = await fetch(`${site}${p}`, { signal: AbortSignal.timeout(20000) });
+  return r.ok ? { status: "ok", detail: `${r.status}` } : { status: "fail", detail: `HTTP ${r.status}` };
+};
+
 async function main() {
-  const meta = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/public/meta.json"), "utf8")) as Meta;
-  const ageH = (Date.now() - new Date(meta.updatedAt).getTime()) / 3_600_000;
+  const meta = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/public/meta.json"), "utf8")) as {
+    updatedAt: string;
+    counts?: { sealed?: number; offers?: number; sets?: number };
+    source?: { at?: string };
+  };
   const results = await Promise.all([
-    check("Live site", async () => {
-      if (!live) return { status: "warn", detail: "SITE_URL repository variable not set — live checks skipped" };
-      const r = await fetch(site, { signal: AbortSignal.timeout(20000) });
-      return r.ok ? { status: "ok", detail: `${r.status}` } : { status: "fail", detail: `HTTP ${r.status}` };
+    check("Live site", page("/")),
+    check("The sealed hub", page("/sealed")),
+    check("Alert feed", page("/alert-feed.json")),
+    check("Sitemap", page("/sitemap.xml")),
+    // SWUCompare visits no store: sync.yml copies TCG Prices' Star Wars: Unlimited rows once a day (DECISIONS.md, 2026-12-18).
+    check("Daily price sync", async () => {
+      const ageH = (Date.now() - new Date(meta.source?.at ?? meta.updatedAt).getTime()) / 3_600_000;
+      if (ageH > 50) return { status: "fail", detail: `prices are ${ageH.toFixed(0)}h old (TCG Prices' data or sync.yml stopped)` };
+      return { status: ageH > 30 ? "warn" : "ok", detail: `${ageH.toFixed(1)}h old` };
     }),
-    check("The sealed hub", async () => {
-      if (!live) return { status: "warn", detail: "SITE_URL repository variable not set — live checks skipped" };
-      const r = await fetch(`${site}/sealed`, { signal: AbortSignal.timeout(20000) });
-      return r.ok ? { status: "ok", detail: `${r.status}` } : { status: "fail", detail: `HTTP ${r.status}` };
+    check("Catalogue size", async () => {
+      const n = meta.counts?.sealed ?? 0;
+      if (n < 20) return { status: "fail", detail: `only ${n} products` };
+      return { status: n < 80 ? "warn" : "ok", detail: `${n} products, ${meta.counts?.offers ?? 0} offers, ${meta.counts?.sets ?? 0} sets` };
     }),
-    // Sealed only (2026-11-06): every old single-card URL must keep redirecting to its set, never 404.
-    check("Retired card URLs redirect", async () => {
-      if (!live) return { status: "warn", detail: "SITE_URL repository variable not set — live checks skipped" };
-      const map = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/redirects/cards.json"), "utf8")) as { bySet: Record<string, string[]> };
-      const [, slugs] = Object.entries(map.bySet).find(([s, l]) => s && l.length)!;
-      const r = await fetch(`${site}/card/${slugs[0]}`, { redirect: "manual", signal: AbortSignal.timeout(20000) });
-      const to = r.headers.get("location") ?? "";
-      return (r.status === 301 || r.status === 308) && /\/(sets\/|sealed)/.test(to)
-        ? { status: "ok", detail: `${r.status} → ${to.replace(site, "")}` }
-        : { status: "fail", detail: `/card/${slugs[0]} answered HTTP ${r.status}${to ? ` → ${to}` : ""}, not a permanent redirect to its set` };
-    }),
-    // eBay's Marketplace Account Deletion notices for the API4 keyset (WargameCompare's; FigureCompare's until it was paused)
-    // come HERE since 2026-12-09 (owner). eBay disables the keyset when the endpoint stops answering, so red, not amber:
-    // the challenge needs EBAY_VERIFICATION_TOKEN in Vercel Production (a 400 means it is gone) and a notice needs a 200.
-    check("eBay account-deletion endpoint", async () => {
-      if (!live) return { status: "warn", detail: "SITE_URL repository variable not set — live checks skipped" };
-      const url = `${site}/api/ebay/account-deletion`;
-      const g = await fetch(`${url}?challenge_code=opsmonitor`, { signal: AbortSignal.timeout(20000) });
-      const body = g.ok ? ((await g.json().catch(() => null)) as { challengeResponse?: string } | null) : null;
-      if (!g.ok || !/^[0-9a-f]{64}$/.test(body?.challengeResponse ?? ""))
-        return { status: "fail", detail: `challenge answered HTTP ${g.status}${g.status === 400 ? ": EBAY_VERIFICATION_TOKEN is missing in Vercel Production" : ""}; eBay will disable the API4 keyset (WargameCompare's eBay prices) if this stays down` };
-      const p = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: "{}", signal: AbortSignal.timeout(20000) });
-      return p.status === 200
-        ? { status: "ok", detail: "challenge answered, a notice gets 200" }
-        : { status: "fail", detail: `a deletion notice got HTTP ${p.status}, not 200; eBay will disable the API4 keyset if this stays down` };
-    }),
-    // Twice a day, timed to the build gate (freshness.yml; owner's UX review 2026-11-23: "an alert when data is over 12 hours old").
-    // Best Basket's borrowed store shipping (scripts/borrow-shipping.ts, 2026-11-25): stale or thin means baskets leave stores out.
-    check("Best Basket shipping", async () => {
-      try {
-        const f = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/shipping/borrowed.json"), "utf8")) as { generatedAt: string; stores: Record<string, unknown> };
-        const age = (Date.now() - new Date(f.generatedAt).getTime()) / 3_600_000;
-        const n = Object.keys(f.stores).length;
-        if (age > 24 * 9) return { status: "fail", detail: `borrowed.json is ${(age / 24).toFixed(0)} days old — check the Refresh prices workflow's "Borrow measured shipping" step` };
-        return { status: age > 72 || n < SITE.stores.length / 2 ? "warn" : "ok", detail: `${n} of ${SITE.stores.length} stores measured, ${age.toFixed(0)}h old` };
-      } catch {
-        return { status: "warn", detail: "data/shipping/borrowed.json missing — Best Basket has no store shipping" };
-      }
-    }),
-    // New games on TCGplayer (new-games.yml, weekly; lib/new-games.ts): amber while a game waits for a decision, red when the read stops.
-    check("New games on TCGplayer", async () => {
-      const { newGamesVerdict } = await import("@/lib/new-games");
-      const f = path.join(process.cwd(), "data/state/tcg-categories.json");
-      return newGamesVerdict(fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null, new Date());
-    }),
-    check("Daily price import", async () =>
-      ageH < 14 ? { status: "ok", detail: `${ageH.toFixed(1)}h old` } : { status: ageH < 20 ? "warn" : "fail", detail: `data is ${ageH.toFixed(0)}h old — check the Price freshness and Refresh prices workflows` },
-    ),
-    // Back in stock (scripts/restocks.ts, after every import): amber if the file is missing or stale, never red (display only).
-    check("Restock tracker", async () => {
-      const { readRestocks } = await import("@/lib/restocks");
-      const f = readRestocks();
-      if (!f) return { status: "warn", detail: "data/public/restocks.json missing: check the Restocks step of the Refresh prices workflow" };
-      const h = (Date.now() - new Date(f.updatedAt).getTime()) / 3_600_000;
-      return h < 30 ? { status: "ok", detail: `${f.events.length} restocks kept, ${h.toFixed(1)}h old` } : { status: "warn", detail: `restocks.json is ${h.toFixed(0)}h old: check the Restocks step of the Refresh prices workflow` };
-    }),
-    // Sealed Sniper (scripts/sniper.ts): amber when the webhook is set but no run has written its state for 30 hours, or
-    // every candidate of the last run failed the store check (a broken check posts nothing, it never posts wrongly).
-    check("Sealed Sniper", async () => {
-      let st: { lastRun?: { at: string; candidates: number; fresh: number; posted: number; skipped: Record<string, number> } } | null = null;
-      try {
-        st = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/state/sniper.json"), "utf8"));
-      } catch {
-        st = null;
-      }
-      if (!st?.lastRun) return { status: "warn", detail: "no Sealed Sniper run yet: is DISCORD_SNIPER_WEBHOOK set on the repository?" };
-      const h = (Date.now() - Date.parse(st.lastRun.at)) / 3_600_000;
-      const r = st.lastRun;
-      if (h >= 30) return { status: "warn", detail: `last Sealed Sniper run ${h.toFixed(0)}h ago: check the Sealed Sniper step of Refresh prices` };
-      if (r.fresh >= 5 && r.posted === 0) return { status: "warn", detail: `${r.fresh} new candidates, none passed the store check: ${JSON.stringify(r.skipped)}` };
-      return { status: "ok", detail: `${r.posted} posted of ${r.fresh} new candidates, ${h.toFixed(1)}h ago` };
-    }),
-    check("Store imports", async () => {
-      const bad = Object.entries(meta.stores).filter(([, s]) => !s.ok || s.matched === 0);
-      return bad.length ? { status: bad.length > SITE.stores.length / 3 ? "fail" : "warn", detail: bad.map(([k, s]) => `${k}: ${s.error ?? "0 matched"}`).join("; ") } : { status: "ok", detail: `${SITE.stores.length} stores` };
-    }),
-    // eBay prices only from this site's own pass (owner, 2026-12-09; lib/ebay-prices.ts): red for an eBay row with no pass of ours,
-    // without postage or past 26 hours, or a pass over its daily cap.
-    check("eBay prices", async () => ({ ...ebayPriceVerdict(path.join(process.cwd(), "data/public"), meta) })),
-    // Our own crawl of the games no sister covers (scripts/crawl-uncovered.ts, before every import; lib/import/crawl.ts).
-    check("Own store crawl", async () => {
-      let listed: unknown[] = [];
-      try {
-        listed = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/crawl/stores.json"), "utf8")) as unknown[];
-      } catch {}
-      if (!Array.isArray(listed) || !listed.length) return { status: "ok", detail: "no stores probed yet (data/crawl/stores.json empty): run the Crawl probe workflow" };
-      return crawlVerdict(meta, listed.length, Date.now());
-    }),
-    // Shops that sent a Google Shopping feed (data/crawl/feeds.json, lib/import/feed.ts): each read within 54 hours.
-    check("Feed shops", async () => {
-      let feeds: FeedStore[] = [];
-      try {
-        feeds = JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/crawl/feeds.json"), "utf8")) as FeedStore[];
-      } catch {}
-      return feedVerdict(meta.crawl?.seen, Array.isArray(feeds) ? feeds : [], Date.now());
-    }),
-    // Search Console index-diet tracking (scripts/gsc-weekly.ts, Mondays): a missing credential or a stale week is amber, never red.
-    check("Search Console weekly", async () => {
-      let last: { date: string; impressions28d: number } | null = null;
-      try {
-        const lines = fs.readFileSync(path.join(process.cwd(), "data/gsc/weekly.jsonl"), "utf8").trim().split("\n").filter(Boolean);
-        last = lines.length ? JSON.parse(lines[lines.length - 1]) : null;
-      } catch {}
-      if (!last) return { status: "warn", detail: "no week recorded yet: needs Bill's Search Console sign-in (GSC_SERVICE_ACCOUNT_JSON secret, GSC_PROPERTY variable)" };
-      const age = (Date.now() - new Date(last.date).getTime()) / 86_400_000;
-      return age <= 10 ? { status: "ok", detail: `last week recorded ${last.date}, ${last.impressions28d} impressions in 28 days` } : { status: "warn", detail: `last week recorded ${last.date} (${age.toFixed(0)} days ago): check the Search Console weekly workflow` };
-    }),
-    // The index gate (lib/indexing.ts): how many product pages ask to be indexed. None means the data is stale or the gate broke.
-    check("Index gate", async () => {
-      const { products, indexSignals, setById } = await import("@/lib/data");
-      const { cardIndexable } = await import("@/lib/indexing");
-      const sealed = products().filter((p) => p.kind === "sealed");
-      const n = sealed.filter((p) => cardIndexable(p, indexSignals(p), setById(p.setId))).length;
-      return n > 0 ? { status: "ok", detail: `${n} of ${sealed.length} sealed product pages qualify for the index and sitemap` } : { status: "fail", detail: `0 of ${sealed.length} sealed product pages qualify for the index: the data is older than 14 days or the gate is broken` };
-    }),
-    // The Compare Empire network feed (scripts/family-sync.ts): sisters' "Also in this cluster"
-    // blocks read it from GitHub, so a stale one silently empties their tiles for this site.
-    check("Family feed", async () => {
-      try {
-        const f = JSON.parse(fs.readFileSync(path.join(FAMILY_DIR, FEED_FILE), "utf8")) as { generatedAt: string; items: unknown[] };
-        const age = (Date.now() - new Date(f.generatedAt).getTime()) / 3_600_000;
-        const sisters = familyFeeds().map((x) => x.site);
-        if (age > 54) return { status: "fail", detail: `family-feed.json is ${age.toFixed(0)}h old — check the Refresh prices workflow's family step` };
-        return { status: age > 30 ? "warn" : "ok", detail: `${f.items.length} items, ${age.toFixed(1)}h old; ${sisters.length} sister feeds (${sisters.join(", ") || "none yet"})` };
-      } catch {
-        return { status: "fail", detail: "data/public/family/family-feed.json missing — check the Refresh prices workflow's family step" };
-      }
-    }),
-    // Amazon's Creators API (scripts/amazon-asins.ts, daily): informational until Amazon grants access ("off" without
-    // secrets, "refused" until the store's account qualifies), then a warning if a market's finder stops running.
-    check("Amazon ASIN finder", async () => {
-      const dir = path.join(process.cwd(), "data/amazon");
-      const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^status-[A-Z]+\.json$/.test(f)) : [];
-      if (!files.length) return { status: "ok", detail: "not run yet (no AMAZON_CREATORS_* secrets, or no sealed products)" };
-      const parts: string[] = [];
-      let stale = 0;
-      for (const f of files) {
-        const s = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")) as { at: string; state: string; known?: number; found?: number };
-        const age = (Date.now() - new Date(s.at).getTime()) / 3_600_000;
-        if (s.state === "ok" && age > 54) stale++;
-        parts.push(`${f.slice(7, -5)}: ${s.state}${s.known != null ? `, ${s.known} ASINs` : ""}, ${age.toFixed(0)}h ago`);
-      }
-      return { status: stale ? "warn" : "ok", detail: parts.join("; ") };
-    }),
-    // The model-kit import (SITE.kits, scripts/import-kits.ts): its own file,
-    // its own stores.
-    ...(SITE.kits
-      ? [
-          check("Model kit import", async () => {
-            const f = readKitFile();
-            if (!f.generatedAt) return { status: "fail", detail: "data/public/kits.json missing — check the Refresh prices workflow's kit step" };
-            const age = (Date.now() - new Date(f.generatedAt).getTime()) / 3_600_000;
-            const bad = Object.entries(f.stores).filter(([, s]) => !s.ok || s.matched === 0);
-            const total = SITE.kits!.stores.length;
-            if (age > 54) return { status: "fail", detail: `kit data is ${age.toFixed(0)}h old` };
-            if (f.kits.length < 100) return { status: "fail", detail: `only ${f.kits.length} kits` };
-            if (bad.length) return { status: bad.length > total / 3 ? "fail" : "warn", detail: bad.map(([k, s]) => `${k}: ${s.error ?? "0 matched"}`).join("; ") };
-            return { status: age > 30 ? "warn" : "ok", detail: `${f.kits.length} kits from ${total} stores, ${age.toFixed(1)}h old` };
-          }),
-        ]
-      : []),
   ]);
   for (const r of results) console.log(`${r.status.toUpperCase().padEnd(4)} ${r.name}: ${r.detail}`);
   // Empire HQ's copy (status and our own sentences only: the branch is public, like this log).

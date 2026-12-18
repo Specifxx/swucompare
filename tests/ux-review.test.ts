@@ -70,24 +70,3 @@ test("the cart reads as a Shortlist and says the site sells nothing", () => {
   assert.match(src("src/components/cart/CartDrawer.tsx"), /We sell nothing/);
 });
 
-test("the freshness job recovers at 10 hours and alerts at 14 hours", () => {
-  const f = src(".github/workflows/freshness.yml");
-  for (const clock of ["data_h", "live_h"]) {
-    for (const hours of [10, 14]) assert.ok(f.includes(`"$${clock}" -ge ${hours}`));
-  }
-  assert.match(f, /scripts\/last-build\.sh/);
-  assert.match(f, /gh workflow run refresh-prices\.yml/);
-  assert.doesNotMatch(f, /git push|git commit/, "the freshness job never releases anything itself");
-  const r = src(".github/workflows/refresh-prices.yml");
-  assert.match(r, /needs: gate/);
-});
-
-test("a scheduled import that would land inside the gate waits for it instead of stopping (GitHub drops hourly runs)", () => {
-  const f = src(".github/workflows/freshness.yml");
-  assert.ok((f.match(/- cron:/g) ?? []).length >= 2, "freshness runs on two minutes an hour");
-  const r = src(".github/workflows/refresh-prices.yml");
-  assert.match(r, /sleep "\$wait_s"/);
-  assert.match(r, /330 \* 60/, "waits at most 5 h 30 min");
-  const t = Number(/gate:\n(?:.*\n)*?\s+timeout-minutes: (\d+)/.exec(r)?.[1]);
-  assert.ok(t > 330 && t <= 360, "the gate job outlives the wait and stays under GitHub's 6-hour job limit");
-});

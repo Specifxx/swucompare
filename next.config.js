@@ -16,7 +16,7 @@ module.exports = {
   experimental: {
     outputFileTracingIncludes: {
       // data/amazon: ASINs; data/amazon-live: the prices this build fetched (lib/amazon-live.ts), off until credentials exist.
-      "/**": ["./data/public/**/*", "./data/history/**/*", "./data/store-lows/**/*", "./data/amazon/*.json", "./data/amazon-live/*.json"],
+      "/**": ["./data/public/**/*", "./data/history/**/*", "./data/store-lows/**/*", "./data/amazon/*.json", "./data/amazon-live/*.json", "./data/redirects/*.json"],
     },
   },
   async redirects() {

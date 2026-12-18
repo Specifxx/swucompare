@@ -6,6 +6,7 @@ import type { Post } from "./types";
 // UPDATE this post when a set releases or a new one is dated (bump `updated`).
 export const swuReleaseDates: Post = {
   slug: "star-wars-unlimited-release-dates",
+  image: { src: "/blog/star-wars-unlimited-release-dates/opengraph-image", alt: "Homeworlds, Ashes of the Empire and A Lawless Time booster displays" },
   title: "Star Wars Unlimited Release Dates: Every Set and What's Next (2027)",
   description: "Every Star Wars Unlimited set and release date from Spark of Rebellion to Homeworlds, plus Legacy of Skywalker on 12 February 2027 and how to pre-order it for less.",
   date: "2026-12-18",

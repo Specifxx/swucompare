@@ -27,10 +27,10 @@ test("the title names only the kinds the game has, and fits", () => {
   assert.equal(kindsPhrase(["Case", "Booster Box"]), "Booster Boxes & Cases");
   assert.equal(kindsPhrase(["Collection"]), null);
   const t = fitTitle(gameHubTitleLadder("Yu-Gi-Oh!", "Yu-Gi-Oh!", ["Booster Box", "Booster Pack", "Structure Deck"])).absolute;
-  assert.equal(t, "Yu-Gi-Oh! Prices: Booster Boxes, Packs & Decks | TCG Prices");
+  assert.equal(t, "Yu-Gi-Oh! Prices: Booster Boxes, Packs & Decks | SWUCompare");
   const long = fitTitle(gameHubTitleLadder("Dragon Ball Super Card Game Fusion World", "Fusion World", ["Booster Box", "Booster Pack", "Starter Deck"])).absolute;
   assert.ok(long.length <= TITLE_MAX && long.startsWith("Fusion World Prices"), long);
-  assert.equal(fitTitle(gameHubTitleLadder("Godzilla Card Game", "Godzilla TCG", ["Collection"])).absolute, "Godzilla Card Game Booster Box & Sealed Prices | TCG Prices");
+  assert.equal(fitTitle(gameHubTitleLadder("Godzilla Card Game", "Godzilla TCG", ["Collection"])).absolute, "Godzilla Card Game Booster Box & Sealed Prices | SWUCompare");
 });
 
 test("the game hub description leads with one real US store price beside TCGplayer's market", () => {
@@ -53,8 +53,8 @@ test("a type hub says how many it compares and the newest one in stock", () => {
 
 test("/sealed names its kinds and games, and leads with the newest box a US store has", () => {
   // 6 Dec 2026: the sealed index never targets the booster-box head term (the home page owns it).
-  assert.equal(fitTitle(sealedIndexTitleLadder(31, ["Booster Box", "Case"])).absolute, "Sealed TCG Prices & Pre-orders: 31 Card Games | TCG Prices");
-  assert.equal(fitTitle(sealedIndexTitleLadder(31, ["Booster Box"])).absolute, "Sealed TCG Prices & Pre-orders: 31 Card Games | TCG Prices");
+  assert.equal(fitTitle(sealedIndexTitleLadder(31, ["Booster Box", "Case"])).absolute, "Sealed TCG Prices & Pre-orders: 31 Card Games | SWUCompare");
+  assert.equal(fitTitle(sealedIndexTitleLadder(31, ["Booster Box"])).absolute, "Sealed TCG Prices & Pre-orders: 31 Card Games | SWUCompare");
   assert.ok(!sealedIndexTitleLadder(31, ["Booster Box"]).some((t) => /booster box/i.test(t)));
   const d = sealedIndexDescription({ items: [item("Old Box", "2025-01-01", [o("a", 8000)]), item("New Box", "2026-11-01", [o("b", 8500)]), item("New Pack", "2026-11-20", [o("a", 499)], { sealedType: "Booster Pack" })], games: 31, stores: 1350, today, storeName });
   assert.equal(d, "Newest box in stock in the US: New Box from $85.00 at Shop B (TCGplayer market $90.00). Compare 3 sealed products from 31 card games across 1,350 stores and TCGplayer: booster boxes, cases, ETBs, decks and pre-orders.");

@@ -1,3 +1,4 @@
+import { SITE } from "@/site.config";
 // TCG PRICES ACCOUNTS AND PREMIUM (2026-11-18, ported from DexCompare via MTG Compare; owner, 2026-11-10 for Dex): a RiftCompare Premium account works here. This site has no accounts, no Stripe and no
 // database, so it holds ONE thing for a member: a token RiftCompare signed for this site, kept in this browser (localStorage) and
 // sent to RiftCompare's /api/sister-premium/* to ask what it is worth. RiftCompare re-reads the account on every call, so a lapsed
@@ -15,7 +16,7 @@ export const PREMIUM_SERVICE = "https://riftcompare.com";
 /** TCG Prices's Google sign-in client (public by design; Google checks the page's origin). Empty: the Google button is hidden. */
 export const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_TCGPRICES_GOOGLE_CLIENT_ID || "";
 export const PREMIUM_SIGN_IN = "/account";
-export const PREMIUM_STORE_KEY = "tcgprices_premium_v1";
+export const PREMIUM_STORE_KEY = `${SITE.key}_premium_v1`;
 /** How long a cached "is a member" answer is trusted before the browser asks again. */
 export const PREMIUM_RECHECK_MS = 60 * 60 * 1000;
 export const PREMIUM_PRICE_LINE = "US$4.99 a month or US$39.99 a year, cancel any time";
@@ -147,7 +148,7 @@ export async function setRestockWatch(token: string, productId: string, region: 
     const r = await fetch("https://riftcompare.com/api/sister-alerts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ site: "tcgprices", productId, region, kind: "restock", token }),
+      body: JSON.stringify({ site: SITE.key, productId, region, kind: "restock", token }),
       credentials: "omit",
     });
     const j = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string; premium?: boolean };

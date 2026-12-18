@@ -5,6 +5,7 @@ import type { Post } from "./types";
 // product names. Leaders per deck are left out where TCGplayer's names and the reveal disagree. Prices are tokens.
 export const swuTwinSuns: Post = {
   slug: "star-wars-unlimited-twin-suns-decks",
+  image: { src: "/blog/star-wars-unlimited-twin-suns-decks/opengraph-image", alt: "Twin Suns 4 Deck Bundle and two Twin Suns decks" },
   title: "Star Wars Unlimited Twin Suns Decks: Which to Buy, and Is the 4-Deck Bundle Cheaper?",
   description: "The 2026 Twin Suns preconstructed decks for Star Wars Unlimited multiplayer: what the format is, every deck's price today, and whether the 4-deck bundle saves money.",
   date: "2026-12-18",

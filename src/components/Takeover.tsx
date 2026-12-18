@@ -1,4 +1,5 @@
 "use client";
+import { SITE } from "@/site.config";
 // The takeover test (owner, 2026-12-12; every rule and the off switches are in lib/takeover.ts, the why in DECISIONS.md). A
 // full-screen pop-up of live eBay listings and TCGplayer listings picked for this visitor, eBay and TCGplayer taking turns. Same code
 // for every visitor and every crawler (no user-agent check: no cloaking). Never while typing, never over another dialog.
@@ -270,7 +271,7 @@ function TakeoverShown() {
           disabled={locked}
           style={{ display: "block", margin: "4px auto 0", padding: "10px 18px", borderRadius: 999, border: 0, background: "transparent", color: locked ? "#a1a1aa" : "#1d4ed8", fontSize: 14, fontWeight: 600, cursor: locked ? "not-allowed" : "pointer" }}
         >
-          {locked ? `Keep browsing TCG Prices in ${secs}…` : "No thanks, keep browsing TCG Prices"}
+          {locked ? `Keep browsing ${SITE.name} in ${secs}…` : `No thanks, keep browsing ${SITE.name}`}
         </button>
         {/* The Premium line (owner, 2026-12-17; lib/popup-upsell.ts): small, under the close control, a plain link to /premium. */}
         <p style={{ margin: "6px 0 0", textAlign: "center", fontSize: 12, lineHeight: 1.35 }}>

@@ -1,4 +1,5 @@
 "use client";
+import { SITE } from "@/site.config";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { GOOGLE_CLIENT_ID, emailSignInLink, readStored, rememberSignInSource, signInWithGoogle, trackSignedIn } from "@/lib/premium-member";
@@ -118,7 +119,7 @@ function SignInForm() {
         </p>
       )}
       {GOOGLE_CLIENT_ID && <div ref={btn} className="mt-6 flex min-h-[44px] justify-center" />}
-      <OAuthButtons site="tcgprices" google={!GOOGLE_CLIENT_ID} className={GOOGLE_CLIENT_ID ? "mt-3" : "mt-6"} />
+      <OAuthButtons site={SITE.key} google={!GOOGLE_CLIENT_ID} className={GOOGLE_CLIENT_ID ? "mt-3" : "mt-6"} />
       <div className="my-5 flex items-center gap-3 text-xs text-muted">
         <span className="h-px flex-1 bg-line" />
         or

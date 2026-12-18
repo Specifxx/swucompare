@@ -3,7 +3,7 @@ name: Ops monitor
 # broke): live site, data freshness, store imports and the eBay budget.
 # Fails (and GitHub emails the owner) only when a check is red; every result,
 # amber included, goes to the `ops-status` branch for Empire HQ and the Monday report.
-# Every three hours since go-live (tcgprices.app served from 2026-11-14; DECISIONS.md).
+# SWUCompare: live pages, the alert feed, the sitemap and the daily sync's freshness.
 on:
   schedule:
     - cron: "40 */3 * * *"
@@ -25,8 +25,6 @@ jobs:
       - run: npm ci
       - env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
-          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
-          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
         run: npx tsx scripts/ops-monitor.ts
       # Empire HQ (riftcompare.com/admin/hq) and the Monday report read this file
       # from the public `ops-status` branch: one orphan commit, force-pushed, so the

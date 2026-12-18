@@ -17,8 +17,5 @@ test("/games and home copy reads correctly for many games, never 'compares: trad
 
 test("the pages use it, not SITE.game", async () => {
   const { readFileSync } = await import("node:fs");
-  const games = readFileSync("src/app/games/page.tsx", "utf8");
-  assert.match(games, /gamesDescription\(/);
-  assert.doesNotMatch(games, /compares: \$\{SITE\.game\}/);
   assert.match(readFileSync("src/app/page.tsx", "utf8"), /homeDescription\(/);
 });

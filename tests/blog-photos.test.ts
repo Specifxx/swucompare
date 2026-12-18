@@ -1,16 +1,20 @@
-import test from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import { posts } from "../src/lib/posts";
-import { BLOG_PHOTOS, blogPhotoUrls } from "../src/content/blog/photos";
+import { POSTS } from "@/content/blog";
+import { BLOG_PHOTOS } from "@/content/blog/photos";
+import { products } from "@/lib/data";
 
-test("blog thumbnails: every photo entry is a real post with one to three TCGplayer product photos", () => {
-  const slugs = new Set(posts().map((p) => p.slug));
-  for (const [slug, ids] of Object.entries(BLOG_PHOTOS)) {
-    assert.ok(slugs.has(slug), `${slug} is a post`);
-    assert.ok(ids.length >= 1 && ids.length <= 3, slug);
-    assert.equal(new Set(ids).size, ids.length, `${slug}: no repeated photo`);
+// Owner, 2026-12-18: "make sure all the guides we output have an image thumbnail of an actual product or card or item".
+// Every post names 1-3 real catalogue products for its thumbnail and link preview, and its image is the drawn preview.
+test("every guide has a real product photo thumbnail", () => {
+  const ids = new Set(products().map((p) => p.id));
+  for (const p of POSTS) {
+    const photos = BLOG_PHOTOS[p.slug] ?? [];
+    assert.ok(photos.length >= 1 && photos.length <= 3, `${p.slug} needs 1-3 product photos in content/blog/photos.ts`);
+    for (const id of photos) assert.ok(ids.has(id), `${p.slug}: ${id} is not in the catalogue`);
+    assert.equal(p.image?.src, `/blog/${p.slug}/opengraph-image`, `${p.slug}: image is its photo preview`);
+    assert.ok(p.image?.alt, `${p.slug}: image alt`);
   }
-  for (const u of Object.keys(BLOG_PHOTOS).flatMap(blogPhotoUrls)) assert.match(u, /^https:\/\/tcgplayer-cdn\.tcgplayer\.com\/product\/\d+_in_1000x1000\.jpg$/);
 });
 
 // Owner, 2026-12-18: every guide or blog post has a thumbnail of a real product, from our own catalogue.

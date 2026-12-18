@@ -26,7 +26,7 @@ async function viaRift(r: Report): Promise<boolean> {
       storeName: r.store,
       storeUrl: r.storeUrl,
       country: RIFT_COUNTRIES.has(country) ? country : "OTHER",
-      note: `[via TCG Prices${r.region ? `, ${r.region}` : ""}] ${r.note ?? ""}`.trim(),
+      note: `[via ${SITE.name}${r.region ? `, ${r.region}` : ""}] ${r.note ?? ""}`.trim(),
     }),
     signal: AbortSignal.timeout(8000),
   });

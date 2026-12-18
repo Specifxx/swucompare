@@ -54,16 +54,16 @@ test("a price is shown for 24 hours after it was fetched, never from the future"
 });
 
 const product = (id: number, name: string, extra: Partial<Product> = {}): Product => ({ id, slug: String(id), name, kind: "sealed", setId: 1, number: null, rarity: null, attrs: {}, sealedType: null, image: null, tcgUrl: "", printings: [], ...extra });
-const set: SetInfo = { id: 1, name: "Hyperia City", code: "14", slug: "hyperia-city", releasedOn: "2026-10-16", productCount: 2, upcoming: false, line: "lor" };
+const set: SetInfo = { id: 1, name: "Homeworlds", code: "HMW", slug: "homeworlds", releasedOn: "2026-10-09", productCount: 2, upcoming: false, line: "swu" };
 
 test("an Amazon title matches a sealed product only as the store matcher's own product", () => {
-  const box = product(1, "Hyperia City Booster Box");
-  const etb = product(2, "Hyperia City Illumineer's Trove");
+  const box = product(1, "Homeworlds - Booster Display", { sealedType: "Booster Box" });
+  const etb = product(2, "Homeworlds - Booster Case", { sealedType: "Case" });
   const idx = amazonMatcher([box, etb], [set], LINES, "fraction", {});
-  assert.ok(amazonTitleMatches(box, "Disney Lorcana TCG: Hyperia City Booster Box (24 Packs)", idx));
-  assert.ok(!amazonTitleMatches(box, "Disney Lorcana TCG: Hyperia City Illumineer's Trove", idx), "another product");
-  assert.ok(!amazonTitleMatches(box, "Disney Lorcana Hyperia City Booster Pack", idx), "a pack is not a box");
-  assert.ok(!amazonTitleMatches(box, "Disney Lorcana Hyperia City Booster Box Japanese", idx), "another language");
+  assert.ok(amazonTitleMatches(box, "Star Wars: Unlimited Homeworlds Booster Display (24 Packs)", idx));
+  assert.ok(!amazonTitleMatches(box, "Star Wars: Unlimited Homeworlds Booster Case", idx), "another product");
+  assert.ok(!amazonTitleMatches(box, "Star Wars Unlimited Homeworlds Booster Pack", idx), "a pack is not a box");
+  assert.ok(!amazonTitleMatches(box, "Star Wars Unlimited Homeworlds Booster Display Japanese", idx), "another language");
 });
 
 test("an item link goes to the market's own Amazon with its tag", () => {
@@ -85,7 +85,6 @@ test("the Creators API client stays script-side; only the card page reads live A
   assert.match(readFileSync(".gitignore", "utf8"), /^data\/amazon-live\/$/m);
   assert.match(JSON.parse(readFileSync("package.json", "utf8")).scripts.build, /^\(tsx scripts\/fetch-amazon-prices\.ts \|\| true\) && (\(tsx scripts\/fetch-awin\.ts \|\| true\) && )?(bash scripts\/fetch-singles\.sh && )?next build/);
   assert.match(readFileSync("next.config.js", "utf8"), /data\/amazon-live\/\*\.json/);
-  assert.match(readFileSync(".github/workflows/refresh-prices.yml", "utf8"), /scripts\/amazon-asins\.ts/);
 });
 
 test("the quick view's Amazon row is the card page's tagged link, never Amazon's price (owner, 2026-11-06)", () => {

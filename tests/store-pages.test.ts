@@ -34,5 +34,5 @@ test("a store page asks to be indexed only with enough in stock, and the link na
   assert.equal(storeIndexable(undefined), false);
   assert.equal(storeIndexable({ key: "a", inStock: STORE_INDEX_MIN - 1, lowest: 0, games: [], lowestPicks: [] }), false);
   assert.equal(storeIndexable({ key: "a", inStock: STORE_INDEX_MIN, lowest: 0, games: [], lowestPicks: [] }), true);
-  assert.equal(findUsSnippet("3dragons", "https://tcgprices.app"), '<a href="https://tcgprices.app/stores/3dragons">Find us on TCG Prices</a>');
+  assert.equal(findUsSnippet("3dragons", "https://tcgprices.app"), '<a href="https://tcgprices.app/stores/3dragons">Find us on SWUCompare</a>');
 });

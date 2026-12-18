@@ -5,6 +5,7 @@ import type { Post } from "./types";
 // (Fantasy Flight Games, via Beckett's Ashes of the Empire checklist and Asmodee's product pages); every price is a token.
 export const swuBoosterBoxGuide: Post = {
   slug: "star-wars-unlimited-booster-box-guide",
+  image: { src: "/blog/star-wars-unlimited-booster-box-guide/opengraph-image", alt: "Homeworlds booster display, Carbonite display and Ashes of the Empire display" },
   title: "How Many Packs in a Star Wars Unlimited Booster Box? (and Which to Buy)",
   description: "A Star Wars Unlimited booster box holds 24 packs of 16 cards; a Carbonite Edition box holds 12. What's in each pack, every set's box price today, and which to buy.",
   date: "2026-12-18",
@@ -44,6 +45,8 @@ export const swuBoosterBoxGuide: Post = {
 
 <h2>Box, case or packs?</h2>
 <p>A booster case holds several boxes. It only saves money when its price is below that many boxes bought separately, which is not always true. A case sold by one or two stores has little price competition. Before buying a case, open the case's page and compare it with the box price multiplied by the number of boxes the case holds.</p>
+<p>Here is every Homeworlds sealed product side by side, so you can do that sum for the newest set: display, Carbonite display, case and packs, with today's cheapest store price beside TCGplayer's market price.</p>
+{{sealed:24812}}
 <p>Single packs make sense if you want a taste of a set, or one pack for a prerelease-style night. Check how many stores carry them: a pack stocked by only one store is often priced well above its share of a box.</p>
 
 <h2>How to pay less</h2>

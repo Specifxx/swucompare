@@ -68,8 +68,8 @@ test("one navigation: no sidebar, five sections at most, no ad in it, and every 
   // And the shopping menus hold real links: the product types and the newest sets.
   assert.ok(hrefsIn(items.find((i) => i.label === "Sealed")!.menu).some((h) => h.startsWith("/sealed/")), "Sealed opens the product types");
   assert.ok(hrefsIn(items.find((i) => i.label === "Sets")!.menu).some((h) => h.startsWith("/sets/")), "Sets opens the sets");
-  assert.equal(items[0].label, "Games", "the games lead the row");
-  assert.ok(hrefsIn(items[0].menu).some((h) => h.startsWith("/games/")), "Games opens the games");
+  // FabCompare is one game (2026-12-18): no Games section; Sealed leads the row.
+  assert.equal(items[0].label, "Sealed", "sealed leads the row");
   assert.match(readFileSync(new URL("../tailwind.config.ts", import.meta.url), "utf8"), /maxWidth: \{ page: "1200px" \}/, "one centred column");
 });
 
@@ -190,11 +190,8 @@ test("the home page as a crawler reads it: one h1, every row's products in the H
   const hero = html.slice(heroAt, heroEnd);
   assert.match(hero, /role="search"/);
   assert.doesNotMatch(hero, /ebay\.[a-z.]+\/|rel="[^"]*sponsored|<canvas/i, "no ad in the hero");
-  // The phone's game row: the biggest games, then all of them, each a hub of the site.
-  const chips = [...html.matchAll(/<a (?=[^>]*class="game-chip")[^>]*href="([^"]+)"/g)].map((m) => m[1]);
-  assert.ok(chips.length >= 3 && chips.length <= 9, `${chips.length} game chips`);
-  for (const w of chips) assert.match(w, /^\/games(\/[a-z0-9-]+)?$/, w);
-  assert.ok(chips.includes("/games"), "every game is one tap away");
+  // One game: no game row, and nothing links the retired /games hubs.
+  assert.doesNotMatch(html, /href="\/games/, "no link to /games");
   // The rows: boxes and cases first (owner, 2026-12-18), each with its products in the HTML.
   for (const id of ["boxes-h", "best-h", "deals-h"]) {
     const at = html.indexOf(`id="${id}"`);
@@ -207,7 +204,7 @@ test("the home page as a crawler reads it: one h1, every row's products in the H
   const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]));
   assert.equal(h2[0], "The most in-demand booster boxes and cases", "boxes and cases first (owner, 2026-12-18), best sellers next");
   assert.equal(h2[1], "What shoppers are buying");
-  assert.ok(h2.includes("Pick your game"));
+  assert.ok(!h2.includes("Pick your game"), "one game: no game picker");
   assert.equal(h2.at(-1), "Frequently asked questions");
   assert.ok(h2.length <= 10, `${h2.length} headings`);
   if (html.includes("guides-h")) assert.match(html, /<details class="fold" data-fold="guides-h"><summary><h2 id="guides-h">Guides<\/h2>/, "the guides are folded, their heading still an h2");

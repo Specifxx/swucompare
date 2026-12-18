@@ -1,4 +1,5 @@
 "use client";
+import { SITE } from "@/site.config";
 
 // THE DEAL BOARD'S CARDS (owner, 2026-11-26; lib/drop-board.ts has the rules). The server sends the rows, newest first, and the
 // page is complete without this script: every card, price, store and link is in the HTML. The browser then adds the votes:
@@ -49,7 +50,7 @@ function useVotes(ids: readonly string[]) {
     let live = true;
     setMine(readMine());
     if (!key) return;
-    fetch(`${DEAL_VOTES_API}?site=tcgprices&ids=${encodeURIComponent(key)}`)
+    fetch(`${DEAL_VOTES_API}?site=${SITE.key}&ids=${encodeURIComponent(key)}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { tallies?: Record<string, Tally>; by?: Record<string, string> } | null) => {
         // Our own taps since the request left stay on top of what it brings back.

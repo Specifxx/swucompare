@@ -35,7 +35,7 @@ test("impression guard: every noindexed page with more than 10 impressions comes
 
 test("the IndexNow commit step is a no-op when no record was written (no key)", async () => {
   const { readFileSync } = await import("node:fs");
-  const wf = readFileSync(".github/workflows/refresh-prices.yml", "utf8");
+  const wf = readFileSync(".github/workflows/sync.yml", "utf8");
   const step = wf.slice(wf.indexOf("name: Commit IndexNow state"));
   const guard = step.indexOf("[ -f data/state/indexnow.json ] || exit 0");
   assert.ok(guard > 0, "the step must skip when the file does not exist");

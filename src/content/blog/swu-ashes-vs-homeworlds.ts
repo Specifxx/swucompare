@@ -5,6 +5,7 @@ import type { Post } from "./types";
 // mechanics each set added (publisher reveals). Every price is a token.
 export const swuAshesVsHomeworlds: Post = {
   slug: "ashes-of-the-empire-vs-homeworlds",
+  image: { src: "/blog/ashes-of-the-empire-vs-homeworlds/opengraph-image", alt: "Ashes of the Empire and Homeworlds booster displays" },
   title: "Ashes of the Empire vs Homeworlds: Which Star Wars Unlimited Box to Buy",
   description: "Ashes of the Empire or Homeworlds? Box prices today, what each set changed, which Spotlight decks come with each, and which box fits a player or a collector.",
   date: "2026-12-18",

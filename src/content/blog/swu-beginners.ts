@@ -6,6 +6,7 @@ import type { Post } from "./types";
 // product page; Twin Suns is the 3-4 player, two-leader singleton format (publisher reveal, via Zatu). Prices are tokens.
 export const swuBeginners: Post = {
   slug: "best-star-wars-unlimited-product-for-beginners",
+  image: { src: "/blog/best-star-wars-unlimited-product-for-beginners/opengraph-image", alt: "Icons 2027 starter box, Spotlight Deck Pair and Intro Battle: Hoth" },
   title: "Best Star Wars Unlimited Product for a New Player (Starter Box vs Spotlight Deck)",
   description: "New to Star Wars Unlimited? Icons starter box, Spotlight decks, Intro Battle: Hoth or Twin Suns: what each is for, today's price, and the one to buy first.",
   date: "2026-12-18",

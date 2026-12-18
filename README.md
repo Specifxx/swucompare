@@ -1,23 +1,21 @@
-# TCG Prices
+# SWUCompare
 
-Sealed price comparison for every trading card game people buy (tcgprices.app, not yet live): booster boxes, cases,
-trainer boxes, bundles, tins and decks for 31 games, compared across TCGplayer, eBay and over a thousand card stores in
-the US, UK, Canada, Australia, Europe and Singapore. A Compare Empire site (RiftCompare is `Specifxx/TCGEmpire`),
-started 2026-11-14 from YGO Compare's sealed engine and BandaiCompare's multi-game parts.
+Star Wars: Unlimited sealed price comparison (swucompare.com): booster boxes, cases, Carbonite displays, Spotlight and Twin Suns decks, pre-release
+kits and box sets, compared across TCGplayer, eBay and card stores in the US, UK, Canada, Australia and Europe. A Compare
+Empire site (RiftCompare is `Specifxx/TCGEmpire`), started 2026-12-18 (owner) as a copy of TCG Prices' engine
+(`Specifxx/tcgcompare`) narrowed to one game.
 
 ## How it works
 
-- **Catalogue and TCGplayer prices**: TCGCSV, one TCGplayer category per game in `SITE.lines` (`src/site.config.ts`,
-  `src/lib/import/tcgcsv.ts`). Sealed products only.
-- **Store prices**: read from our sister sites' published data, never from the stores a second time
-  (`src/lib/import/sisters.ts`). An offer is taken only when it names its product by TCGplayer's product id.
-- **Store vetting**: every import refuses a blocked store, a store with no domain of its own and a store whose shelf
-  is priced far under market (`src/lib/import/vet.ts`, `data/store-blocklist.json`).
-- **Which products get a page**: only ones with demand today (`src/lib/import/focus.ts`).
-- **eBay**: no eBay API. Every product's first row is a tagged eBay search; a sister site's own eBay listing is
-  reused where it has one.
-- **Data**: committed JSON under `data/public/`, written by `.github/workflows/refresh-prices.yml` twice a day. No
-  database.
+- **Data**: SWUCompare visits no store. `scripts/sync-tcgprices.ts` reads TCG Prices' public files (a sparse checkout of
+  `Specifxx/tcgcompare`) and keeps the Star Wars: Unlimited line (TCGplayer category 79), matched by TCGplayer product id. TCG
+  Prices' own eBay and Amazon rows are left behind. `.github/workflows/sync.yml` runs it once a day and commits
+  `data: daily prices [deploy]`, the one production build a day.
+- **eBay**: no eBay API keyset. Every product's eBay row is a tagged search (EPN campaign 5339155912, customid `swu-…`)
+  with our labelled estimate, never "the cheapest".
+- **TCGplayer**: Impact links with sub id `swu-…`.
+- **Accounts, alerts, Premium**: RiftCompare's shared services, site key `swu` (TCGEmpire `sister-alerts/sites.ts`,
+  `sister-premium.ts`). No database or mail key here.
 
 ## Run it
 
@@ -25,10 +23,5 @@ started 2026-11-14 from YGO Compare's sealed engine and BandaiCompare's multi-ga
 npm ci
 npm run dev          # reads data/public
 npm run typecheck && npm run lint && npm test
+TCGP_DIR=../tcgcompare npm run sync    # refresh data/ from a tcgcompare checkout
 ```
-
-The import needs the open internet and the sister repositories beside it, so it runs in GitHub Actions
-(`refresh-prices.yml` on `main`; `trial-import.yml` on a `claude/**` branch whose commit message carries
-`[trial-import]`).
-
-Read `CLAUDE.md` before changing anything, and `DECISIONS.md` for why things are the way they are.

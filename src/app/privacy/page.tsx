@@ -22,8 +22,6 @@ export default function Privacy() {
         account&apos;s address once a week until you switch it off or use the stop link in any of them; switching it off never deletes your collection.
       </p>
       <p>
-        Our Chrome extension collects nothing either: it downloads one public price file from this site without cookies, keeps it and your market choice in your
-        browser, runs only on TCGplayer product pages, and sends nothing about you or the pages you visit anywhere. Details on <a href="/extension">the extension page</a>.
       </p>
       <p>Buy links are affiliate links: eBay, TCGplayer and Amazon may set their own cookies when you follow one, under their own privacy policies.</p>
       <p>Questions: <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>.</p>

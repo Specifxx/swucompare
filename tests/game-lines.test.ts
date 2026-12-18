@@ -29,7 +29,3 @@ test("game lines: eBay words and TCGplayer links follow the set's game, else the
   assert.equal(new Set(LINES.map((l) => l.tcgcsvCategoryId)).size, LINES.length);
 });
 
-test("game lines: the hubs are cached like every page and listed in the sitemap", () => {
-  assert.match(fs.readFileSync("src/app/games/page.tsx", "utf8"), /export const revalidate = 86400;/);
-  assert.match(fs.readFileSync("src/app/games/[slug]/page.tsx", "utf8"), /export const dynamic = "force-dynamic";/);
-});

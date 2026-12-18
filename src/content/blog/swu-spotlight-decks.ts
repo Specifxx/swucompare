@@ -5,6 +5,7 @@ import type { Post } from "./types";
 // 1 booster pack, four exclusive cards x4. Leaders are TCGplayer's product names. Every price is a token.
 export const swuSpotlightDecks: Post = {
   slug: "star-wars-unlimited-spotlight-decks-which-to-buy",
+  image: { src: "/blog/star-wars-unlimited-spotlight-decks-which-to-buy/opengraph-image", alt: "Homeworlds and Ashes of the Empire Spotlight decks" },
   title: "Star Wars Unlimited Spotlight Decks: Which One to Buy (Every Deck Priced)",
   description: "Every Star Wars Unlimited Spotlight deck from Jump to Lightspeed to Homeworlds, priced today: what's in the box, single deck or pair, and which leader suits you.",
   date: "2026-12-18",

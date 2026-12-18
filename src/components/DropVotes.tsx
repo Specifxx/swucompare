@@ -1,4 +1,5 @@
 "use client";
+import { SITE } from "@/site.config";
 
 // HOT, COLD AND EXPIRED ON A SEALED SNIPER DROP (deal board, phase one; COO, 2026-11-26). Inline on the drop card,
 // no prompt and no sign-in. RiftCompare keeps the votes (riftcompare.com/api/deal-votes, DealVote): one per drop per
@@ -21,7 +22,7 @@ function loadTallies(): Promise<Record<string, Tally>> {
   if (loading) return loading;
   // every card registers in its first render; wait a tick so one request covers them all
   loading = new Promise((r) => setTimeout(r, 0))
-    .then(() => fetch(`${DEAL_VOTES_API}?site=tcgprices&ids=${encodeURIComponent([...new Set(ids)].slice(0, 60).join(","))}`))
+    .then(() => fetch(`${DEAL_VOTES_API}?site=${SITE.key}&ids=${encodeURIComponent([...new Set(ids)].slice(0, 60).join(","))}`))
     .then((r) => (r.ok ? r.json() : null))
     .then((j: { tallies?: Record<string, Tally> } | null) => (j?.tallies && typeof j.tallies === "object" ? j.tallies : {}))
     .catch(() => ({}));

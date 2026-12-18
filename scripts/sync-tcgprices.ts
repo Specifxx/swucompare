@@ -1,7 +1,7 @@
 // SWUCompare's daily price sync (DECISIONS.md 2026-12-18, "Fed by TCG Prices"). This site visits no store: every store
-// row comes from TCG Prices' published Flesh and Blood data (Specifxx/tcgcompare data/), joined by TCGplayer product id
+// row comes from TCG Prices' published Star Wars: Unlimited data (Specifxx/tcgcompare data/), joined by TCGplayer product id
 // because both sites run the same engine and the same catalogue ids. What is kept:
-//   - the Flesh and Blood sets (catalog line "fab") and their sealed products
+//   - the Star Wars: Unlimited sets (catalog line "swu") and their sealed products
 //   - every store and TCGplayer row of those products; NEVER TCG Prices' eBay listings (its own pass, its own customid) or
 //     Amazon rows: eBay here is a tagged search with our labelled estimate until this site has a keyset share of its own
 //   - the stores that have a row here, each store's import status, the day's exchange rates
@@ -45,7 +45,7 @@ async function main() {
   const setIds = new Set(sets.map((s) => s.id));
   const products = catalog.products.filter((p) => setIds.has(p.setId));
   const productIds = new Set(products.map((p) => String(p.id)));
-  if (products.length < 20) throw new Error(`Only ${products.length} Flesh and Blood products in TCG Prices' catalogue: refusing to publish a thin site`);
+  if (products.length < 20) throw new Error(`Only ${products.length} Star Wars: Unlimited products in TCG Prices' catalogue: refusing to publish a thin site`);
 
   // The offer codec reads data/public/stores.json through site.config, so the store list is written first, from a raw scan.
   const rawBySet = new Map<number, Record<string, Stored>>();
@@ -101,16 +101,16 @@ async function main() {
   const restocks = readJson<{ v: number; updatedAt: string; events: { p: number }[] }>(path.join(SRC, "data/public/restocks.json"), { v: 1, updatedAt: "", events: [] });
   writeJson(path.join(OUT, "public/restocks.json"), { ...restocks, events: restocks.events.filter((e) => productIds.has(String(e.p))) });
 
-  // Hype first: until this site has visitors of its own, the home page and lists rank Flesh and Blood products by what TCG
+  // Hype first: until this site has visitors of its own, the home page and lists rank Star Wars: Unlimited products by what TCG
   // Prices' shoppers opened and clicked (the same slugs and /card/<slug> paths: the same engine). Our own demand replaces it
-  // once RiftCompare's /api/demand/fab has data (scripts/pull-demand.sh).
+  // once RiftCompare's /api/demand/swu has data (scripts/pull-demand.sh).
   const own = readJson<{ status?: string; views?: Record<string, unknown> }>(path.join(OUT, "demand.json"), {});
   if (own.status !== "ok" || !Object.keys(own.views ?? {}).length || (own as { borrowed?: boolean }).borrowed) {
     const d = readJson<{ fetchedAt?: string; views?: Record<string, [number, number]>; clicks?: Record<string, [number, number]> }>(path.join(SRC, "data/demand.json"), {});
     const slugs = new Set(products.map((p) => p.slug));
     const views = Object.fromEntries(Object.entries(d.views ?? {}).filter(([k]) => slugs.has(k.split("/").filter(Boolean).pop() ?? "")));
     const clicks = Object.fromEntries(Object.entries(d.clicks ?? {}).filter(([k]) => slugs.has(k)));
-    writeJson(path.join(OUT, "demand.json"), { site: "fab", status: "ok", borrowed: true, fetchedAt: d.fetchedAt ?? null, views, clicks });
+    writeJson(path.join(OUT, "demand.json"), { site: "swu", status: "ok", borrowed: true, fetchedAt: d.fetchedAt ?? null, views, clicks });
   }
 
   for (const dir of ["history", "store-lows"]) {
