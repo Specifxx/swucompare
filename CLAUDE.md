@@ -34,6 +34,8 @@ empty with one line, so the home page uses its one-game branch, and set breadcru
 
 - Paid rows (eBay, TCGplayer) sit at the top of every price table as ordinary rows with a small Ad tag; never "the cheapest".
 - eBay: campaign 5339155912, customid prefix `swu` (`SITE.key`). No eBay Browse calls unless the owner gives a keyset share.
+- Amazon row on every sealed product: Amazon's API price wins; with none, OUR estimate 2.5% under the cheapest in-stock store
+  (`lib/estimate.ts`), labelled "Estimate · not Amazon's price" (owner, 2026-12-18: an exception for this site and FabCompare only).
 - No Amazon in pop-ups. The takeover shows sealed only, cases and boxes first; Premium members get no pop-ups.
 - Premium and passes come from RiftCompare's shared account (`premium-member.ts`, key `swu`).
 
