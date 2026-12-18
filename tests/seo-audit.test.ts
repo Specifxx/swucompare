@@ -9,7 +9,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 
 test("no page or component draws a photo with empty alt text (share images and the quick view aside)", () => {
-  for (const f of walk("src").filter((f) => /\.(tsx|ts)$/.test(f) && !f.includes("opengraph-image") && !f.endsWith("QuickView.tsx"))) {
+  for (const f of walk("src").filter((f) => /\.(tsx|ts)$/.test(f) && !f.includes("opengraph-image") && !f.endsWith("og-photo.tsx") && !f.endsWith("QuickView.tsx"))) {
     assert.ok(!/<img[^>]*alt=""/.test(read(f)), f);
   }
 });
