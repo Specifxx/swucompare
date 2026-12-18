@@ -42,9 +42,13 @@ test("the share button and the arrival counter are on the card page, the quick v
   assert.match(fs.readFileSync("src/app/card/[slug]/page.tsx", "utf8"), /<ShareButton /);
   assert.match(fs.readFileSync("src/components/QuickView.tsx", "utf8"), /<ShareButton /);
   assert.match(fs.readFileSync("src/app/layout.tsx", "utf8"), /<ShareArrival \/>/);
-  assert.match(fs.readFileSync("src/app/card/[slug]/opengraph-image.tsx", "utf8"), /export const generateStaticParams = \(\) => \[\];/);
-  // Text only: card art made each PNG ~580 KB of ISR writes (DECISIONS.md, 2026-11-08).
-  assert.doesNotMatch(fs.readFileSync("src/app/card/[slug]/opengraph-image.tsx", "utf8"), /<img|imageAt/);
+  // The product image is /og/p/<slug> with the product photo (owner, 2026-12-18): a CDN-cached route, never ISR, so the photo does not
+  // become ISR writes (the 2026-11-08 reason the old file-based image was text only).
+  const og = fs.readFileSync("src/app/og/p/[slug]/route.tsx", "utf8");
+  assert.match(og, /force-dynamic/);
+  assert.match(og, /s-maxage=604800/);
+  assert.doesNotMatch(og, /export const revalidate|generateStaticParams/);
+  assert.match(fs.readFileSync("src/app/card/[slug]/page.tsx", "utf8"), /images: \[\{ url: `\/og\/p\/\$\{p\.slug\}`/);
 });
 
 // Share-for-a-deal and the richer share image (owner, 2026-11-18).

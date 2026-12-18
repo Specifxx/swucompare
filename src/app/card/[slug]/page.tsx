@@ -85,9 +85,10 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     // Pack inserts (worth cents, DECISIONS.md 2026-10-28) and cards with no
     // price and no listing at all (lib/indexing.ts) stay out of the index.
     ...(cardIndexable(p, indexSignals(p), set) ? {} : { robots: { index: false, follow: true } }),
-    // The image is ./opengraph-image.tsx: the card and its real price gap (lib/share.ts).
-    openGraph: { type: "website", siteName: SITE.name, url: `/card/${p.slug}`, title, description },
-    twitter: { card: "summary_large_image" },
+    // The image is /og/p/<slug> (app/og/p): the product's own photo and its cheapest in-stock US store price (owner, 2026-12-18:
+    // "good link thumbnails"; was a text-only ./opengraph-image.tsx).
+    openGraph: { type: "website", siteName: SITE.name, url: `/card/${p.slug}`, title, description, images: [{ url: `/og/p/${p.slug}`, width: 1200, height: 630, alt: name }] },
+    twitter: { card: "summary_large_image", images: [`/og/p/${p.slug}`] },
   };
 }
 
