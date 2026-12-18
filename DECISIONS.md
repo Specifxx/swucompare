@@ -3426,3 +3426,9 @@ A crawl of all 260 pages on the launch day (phone and desktop) found no broken p
   Home as a second crumb named after the game: it is Home / Sealed (or Sets) / the set.
 - CLAUDE.md named Legend Story Studios (Flesh and Blood's publisher, from the FabCompare copy) as the source for product facts;
   it is Fantasy Flight Games.
+
+## 2026-12-18: dark by default
+
+Owner, 18 Dec: "the default theme for a lot of our compare sites except TCG Prices should be dark". `SITE.theme.defaultMode` is
+"dark" (it was "light", inherited from TCG Prices' store look of 2026-11-28). A visitor's saved choice still wins: the boot
+script reads it before first paint, so there is no flash. The owner also wants the theme A/B tested; that test is not built here.
