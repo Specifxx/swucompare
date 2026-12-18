@@ -10,10 +10,21 @@ type Item = Pick<Product, "id" | "name" | "slug" | "kind" | "sealedType" | "setI
 
 const norm = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
 
+/**
+ * The names `unit`'s own case can carry: "<unit> Case", and for a booster display its last word swapped for "Case" (Star Wars:
+ * Unlimited's "Homeworlds - Booster Display" sells as "Homeworlds - Booster Case"; its Carbonite display has its own Carbonite case).
+ */
+export function caseNames(unit: Pick<Product, "name" | "sealedType">): string[] {
+  const n = norm(unit.name);
+  const out = [`${n} case`];
+  if (unit.sealedType === "Booster Box" && /\bbooster display$/.test(n)) out.push(n.replace(/display$/, "case"));
+  return out;
+}
+
 /** The one case of `unit` among `inSet` (the same set's products) that `buyable` accepts, or null when none or two fit. */
 export function caseFor<T extends Item>(unit: T, inSet: readonly T[], buyable: (id: number) => boolean): T | null {
   if (unit.kind !== "sealed" || !unit.sealedType || unit.sealedType === "Case" || /\bcase\b/i.test(unit.name)) return null;
-  const want = `${norm(unit.name)} case`;
-  const hits = inSet.filter((p) => p.id !== unit.id && p.setId === unit.setId && p.kind === "sealed" && p.sealedType === "Case" && norm(p.name) === want);
+  const want = caseNames(unit);
+  const hits = inSet.filter((p) => p.id !== unit.id && p.setId === unit.setId && p.kind === "sealed" && p.sealedType === "Case" && want.includes(norm(p.name)));
   return hits.length === 1 && buyable(hits[0].id) ? hits[0] : null;
 }
