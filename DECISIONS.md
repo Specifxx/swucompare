@@ -3404,3 +3404,25 @@ theres a row anyway"; "if there is no price just have an estimated price for eba
   cheapest in-stock store, `lib/estimate.ts`). Every product has a TCGplayer price (101 of 101).
 - Every sealed product's table has an Amazon row (the tagged search). It shows a number ONLY from the Creators API (standing
   rule: never a non-API number on an Amazon row); without one it says "See price" and "Check Amazon". `tests/paid-rows.test.ts`.
+
+## 2026-12-18: launch QA: single cards read TCG Prices' open route, and the multi-game copy goes
+
+A crawl of all 260 pages on the launch day (phone and desktop) found no broken page and no sideways scroll, but:
+
+- **Every set page, product page, search and the collection asked `/singles/api/open/...` on this host and got a 404.** The
+  engine expects TCG Prices' singles zone at `/singles`; this site has none. `SINGLES_API` now defaults to
+  `https://tcgprices.app/singles/api/open` (CORS-open, CDN-cached, and it carries Star Wars: Unlimited), read by the browser.
+  Because a single card has no page here (`HAS_SINGLES_PAGES` false), "The cards worth pulling" and the search's "Single cards"
+  link each card to its TCGplayer page through `/go` (tagged, rel sponsored, said to be a paid link), the search lists only this
+  game's cards (`OWN_GAME`), and the "all cards" links to `/singles/...` are not drawn. Nothing links under `/singles`.
+  `tests/chase-cards.test.ts` pins it. Star Wars: Unlimited is the first game in the collection's card picker.
+- **Copy from the multi-game engine:** the home description said "every trading card game"; the FAQ, llms.txt, methodology,
+  search boxes and set list named tins and structure decks, which this game does not have; /about said the site is "where all
+  of those games meet"; /sealed said "from every game"; llms.txt linked four pages that do not exist here
+  (`/compare-trading-card-game-prices`, `/data` and its two files). All now say what this site is.
+- Store pages had the site name twice in the title (the layout's template adds it). The search page's "Searching another game?"
+  line was a second link to another site of ours outside the footer (CLAUDE.md: one, in the footer), so `sisterSites` no longer
+  names a search. The line's short name is "Star Wars Unlimited" (tiles said "STAR WARS"), and the breadcrumb no longer repeats
+  Home as a second crumb named after the game: it is Home / Sealed (or Sets) / the set.
+- CLAUDE.md named Legend Story Studios (Flesh and Blood's publisher, from the FabCompare copy) as the source for product facts;
+  it is Fantasy Flight Games.

@@ -39,9 +39,9 @@ export default function About() {
   return (
     <StaticPage title={`About ${SITE.name}: who runs it and how`}>
       <JsonLd data={aboutLd} />
-      <p>{SITE.name} is a free price comparison site for {SITE.game}. Every day it collects the price of sealed booster boxes, packs, decks and collections for every trading card game with a real market from TCGplayer, eBay, Amazon and {SITE.stores.length} online game stores in the US, UK, Canada and Australia, and puts them side by side, cheapest first.</p>
+      <p>{SITE.name} is a free price comparison site for {SITE.game}. Every day it collects the price of sealed booster boxes, packs, decks and collections for every {SITE.game} set from TCGplayer, eBay, Amazon and {SITE.stores.length} online game stores in the US, UK, Canada and Australia, and puts them side by side, cheapest first.</p>
       <h2>The people</h2>
-      <p>{SITE.name} is the work of Bill and George, the two co-founders, and nobody else owns a part of it. We also run a handful of single-game price sites, and {SITE.name} is where all of those games, and the ones no other site of ours covers, meet on one page.</p>
+      <p>{SITE.name} is the work of Bill and George, the two co-founders, and nobody else owns a part of it. We also run price sites for other card games, and {SITE.name} is the one built only for {SITE.game}.</p>
       <p>A program reads every price, from each store&rsquo;s own catalogue and TCGplayer, and a listing is only taken when it can be tied to one exact product; stores that look too cheap to be real are left out. AI tools help us build the site and draft guides, and a person reads every guide before it goes live.</p>
       {SITE.disclaimer && <p>{SITE.disclaimer}</p>}
       <h2>How we make money</h2>

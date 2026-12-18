@@ -29,7 +29,7 @@ export function DealAgent() {
   if (failed) return <p className="mt-6 text-sm">The deal agent is not switched on.</p>;
   return (
     <div className="mt-5">
-      <input className="w-full rounded-md border border-ink-700 bg-ink-900 px-3 py-2 text-sm" placeholder="Search a booster box, tin or deck to add" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search products to add" />
+      <input className="w-full rounded-md border border-ink-700 bg-ink-900 px-3 py-2 text-sm" placeholder="Search a booster box, case or deck to add" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search products to add" />
       {found.length > 0 && (
         <ul className="mt-2 divide-y divide-ink-700 rounded-md border border-ink-700">
           {found.map(([id, it]) => (

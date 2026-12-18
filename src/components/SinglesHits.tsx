@@ -29,18 +29,23 @@ export function SinglesHits({ q }: { q: string }) {
     };
   }, [q]);
   if (!rows?.length) return null;
+  const allHref = singlesSearchPage(q);
   return (
     <section data-singles-hits aria-labelledby="singles-hits-h" className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="singles-hits-h" className="text-lg font-bold">Single cards</h2>
-        <a className="link text-sm" href={singlesSearchPage(q)} onClick={() => track("search_singles_all", { q: q.toLowerCase().slice(0, 40) })}>
-          See all {total > rows.length ? total.toLocaleString("en-US") : ""} cards
-        </a>
+        {allHref ? (
+          <a className="link text-sm" href={allHref} onClick={() => track("search_singles_all", { q: q.toLowerCase().slice(0, 40) })}>
+            See all {total > rows.length ? total.toLocaleString("en-US") : ""} cards
+          </a>
+        ) : (
+          <span className="text-xs text-muted">On TCGplayer · paid links</span>
+        )}
       </div>
       <ul className="flex flex-col gap-1">
         {rows.map((r) => (
           <li key={r.href}>
-            <a href={r.href} onClick={() => track("search_single", { q: q.toLowerCase().slice(0, 40) })} className="flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-raised">
+            <a href={r.href} {...(r.href.startsWith("/go?") ? { target: "_blank", rel: "sponsored nofollow noopener" } : {})} onClick={() => track("search_single", { q: q.toLowerCase().slice(0, 40) })} className="flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-raised">
               <img src={r.img} alt={r.name} width={40} height={56} className="h-14 w-10 rounded object-contain" loading="lazy" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium text-ink">{r.name}</span>

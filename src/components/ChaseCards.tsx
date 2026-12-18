@@ -25,14 +25,16 @@ export function ChaseCards({ groupId, setName, page }: { groupId: number; setNam
     <section data-chase-cards aria-labelledby="chase-h" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <h2 id="chase-h" className="text-lg font-bold">The cards worth pulling from {setName}</h2>
-        <a className="link text-sm" href={data.setHref} onClick={() => track("chase_all", { page })}>
-          All {data.cards ? data.cards.toLocaleString("en-US") : ""} cards and prices
-        </a>
+        {data.setHref && (
+          <a className="link text-sm" href={data.setHref} onClick={() => track("chase_all", { page })}>
+            All {data.cards ? data.cards.toLocaleString("en-US") : ""} cards and prices
+          </a>
+        )}
       </div>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {data.rows.map((r) => (
           <li key={r.href}>
-            <a href={r.href} onClick={() => track("chase_card", { page })} className="card-surface flex h-full flex-col gap-2 p-3 hover:bg-raised">
+            <a href={r.href} {...(r.href.startsWith("/go?") ? { target: "_blank", rel: "sponsored nofollow noopener" } : {})} onClick={() => track("chase_card", { page })} className="card-surface flex h-full flex-col gap-2 p-3 hover:bg-raised">
               <img src={r.img} alt={r.name} width={200} height={279} className="mx-auto aspect-[5/7] w-full max-w-[140px] rounded object-contain" loading="lazy" />
               <span className="line-clamp-2 text-sm font-medium text-ink">{r.name}</span>
               <span className="text-xs text-muted">
@@ -44,7 +46,7 @@ export function ChaseCards({ groupId, setName, page }: { groupId: number; setNam
           </li>
         ))}
       </ul>
-      <p className="text-xs text-muted">Single cards at TCGplayer&apos;s market price (recent sales, US$), most valuable first. What you pull from a box is down to luck.</p>
+      <p className="text-xs text-muted">Single cards at TCGplayer&apos;s market price (recent sales, US$), most valuable first. What you pull from a box is down to luck.{data.setHref ? "" : " Each card opens its TCGplayer page (paid link)."}</p>
     </section>
   );
 }

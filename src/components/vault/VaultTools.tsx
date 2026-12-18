@@ -43,7 +43,7 @@ export function VaultSearch({ file }: { file: PriceFile | null }) {
       <label className="ce-vault-label" htmlFor="ce-vault-q">
         Add a product
       </label>
-      <input id="ce-vault-q" className="ce-vault-input" type="search" autoComplete="off" placeholder="Search a booster box, tin, collection…" value={q} onChange={(e) => search(e.target.value)} />
+      <input id="ce-vault-q" className="ce-vault-input" type="search" autoComplete="off" placeholder="Search a booster box, case, deck…" value={q} onChange={(e) => search(e.target.value)} />
       {hits.length > 0 && (
         <ul className="ce-vault-hits">
           {hits.map((h) => (
