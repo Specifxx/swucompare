@@ -12,3 +12,15 @@ test("blog thumbnails: every photo entry is a real post with one to three TCGpla
   }
   for (const u of Object.keys(BLOG_PHOTOS).flatMap(blogPhotoUrls)) assert.match(u, /^https:\/\/tcgplayer-cdn\.tcgplayer\.com\/product\/\d+_in_1000x1000\.jpg$/);
 });
+
+// Owner, 2026-12-18: every guide or blog post has a thumbnail of a real product, from our own catalogue.
+test("every post has real product photos, each a product in the catalogue", async () => {
+  const { POSTS } = await import("../src/content/blog/index");
+  const { products } = await import("../src/lib/data");
+  const ids = new Set(products().map((p: { id: number }) => p.id));
+  for (const p of POSTS) {
+    const photos = BLOG_PHOTOS[p.slug] ?? [];
+    assert.ok(photos.length > 0, `${p.slug} has no product photo`);
+    for (const id of photos) assert.ok(ids.has(id), `${p.slug}: ${id} is not in the catalogue`);
+  }
+});
