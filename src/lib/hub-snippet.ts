@@ -94,7 +94,7 @@ export function typeHubDescription(i: { short: string; label: string; items: Hub
 // Keyword audit (6 Dec 2026): the home page owns "TCG Booster Box Prices", so this index leads with "Sealed TCG Prices"
 // and its pre-order angle, never the booster-box head term (two pages were competing for it).
 export function sealedIndexTitleLadder(games: number, _types: (string | null)[]): string[] {
-  // A one-game site (FabCompare, 2026-12-18): the game's name, never "1 Card Games" or the generic "TCG".
+  // A one-game site (SWUCompare, 2026-12-18): the game's name, never "1 Card Games" or the generic "TCG".
   if (games <= 1) return [...new Set([`All ${SITE.lines?.[0]?.name ?? SITE.game} Sealed Product: Boxes, Decks & Pre-orders`, `${SITE.lines?.[0]?.name ?? SITE.game} Sealed Product & Pre-orders`, `${SITE.lines?.[0]?.name ?? SITE.game} Sealed Prices`])];
   return [...new Set([`Sealed TCG Prices & Pre-orders: ${games} Card Games`, `Sealed TCG Prices: ${games} Card Games`, "Sealed TCG Prices & Pre-orders", "Sealed TCG Prices"])];
 }

@@ -2,13 +2,13 @@ import { SITE } from "@/site.config";
 
 // The one per-site file of the account pages and sign-in slides (src/components/account/*, owner 2026-11-22: "nice profile pages and
 // sign in slides to encourage signing in"). Everything else in those components is the same on every card site that has accounts.
-// FabCompare runs no giveaway, so its slides are alerts, the collection and one account.
+// SWUCompare runs no giveaway, so its slides are alerts, the collection and one account.
 export const ACCOUNT_SITE = {
   /** RiftCompare's sister key: the account's signupSource is "sister:<key>:<surface>". */
-  key: "fab",
-  name: "FabCompare",
+  key: "swu",
+  name: "SWUCompare",
   /** What a collection here holds, and what an alert can be set on. */
-  things: "Flesh and Blood booster boxes, cases and decks",
+  things: "Star Wars Unlimited booster boxes, cases and decks",
   /** Pages the corner slide never covers: account pages, and product pages (/card/), which already carry the leave-nudge test. */
   quietPaths: [/^\/account/, /^\/premium/, /^\/watches/, /^\/collection/, /^\/card\//],
   /** Product pages: a phone there has the sticky buy bar, so the corner slide shows on them from 1024px only. */

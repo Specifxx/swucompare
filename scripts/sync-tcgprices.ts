@@ -1,4 +1,4 @@
-// FabCompare's daily price sync (DECISIONS.md 2026-12-18, "Fed by TCG Prices"). This site visits no store: every store
+// SWUCompare's daily price sync (DECISIONS.md 2026-12-18, "Fed by TCG Prices"). This site visits no store: every store
 // row comes from TCG Prices' published Flesh and Blood data (Specifxx/tcgcompare data/), joined by TCGplayer product id
 // because both sites run the same engine and the same catalogue ids. What is kept:
 //   - the Flesh and Blood sets (catalog line "fab") and their sealed products
@@ -12,7 +12,7 @@ import path from "node:path";
 import type { SummaryEntry } from "../src/lib/price-store";
 import type { OfferTuple } from "../src/lib/offer-codec";
 
-const LINE = "fab";
+const LINE = "swu";
 const DROP_SOURCES = new Set(["ebay", "amazon"]);
 
 const SRC = path.resolve(process.env.TCGP_DIR ?? "../tcgcompare");

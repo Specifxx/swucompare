@@ -33,7 +33,8 @@ test("the card page redirects a retired card permanently and the redirect file s
 
 test("the sitemap lists no card, card hub or retired page", () => {
   const urls = sitemap().map((u) => new URL(u.url).pathname);
-  assert.ok(urls.length > 100);
+  // A one-game site lists only its strong pages (SWUCompare: ~70 at launch).
+  assert.ok(urls.length > 30, String(urls.length));
   const sealed = new Set(products().map((p) => `/card/${p.slug}`));
   for (const u of urls) {
     assert.ok(!u.startsWith("/cards"), u);

@@ -22,8 +22,8 @@ module.exports = {
   async redirects() {
     return [
       // The Vercel project alias 308s to the real host; /api/* is left alone so a webhook is never sent through a redirect.
-      { source: "/", has: [{ type: "host", value: "fabcompare.vercel.app" }], destination: "https://fabcompare.app/", permanent: true },
-      { source: "/:path((?!api/).+)", has: [{ type: "host", value: "fabcompare.vercel.app" }], destination: "https://fabcompare.app/:path", permanent: true },
+      { source: "/", has: [{ type: "host", value: "swucompare.vercel.app" }], destination: "https://swucompare.com/", permanent: true },
+      { source: "/:path((?!api/).+)", has: [{ type: "host", value: "swucompare.vercel.app" }], destination: "https://swucompare.com/:path", permanent: true },
       { source: "/deals", destination: "/tools/deal-finder", permanent: true },
       // One game: the game list and the game hub are the home page's job. /games/flesh-and-blood/<type> pages stay.
       { source: "/games", destination: "/", permanent: true },

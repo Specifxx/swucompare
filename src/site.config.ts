@@ -1,6 +1,7 @@
-// The ONE site-specific configuration file. FabCompare compares SEALED Flesh and Blood product (booster boxes, cases,
-// Blitz, Armory and hero decks) across real card stores in the US, Canada, the UK, Australia and Europe (owner,
-// 2026-12-18). It is TCG Prices' engine with one line; every store row comes from TCG Prices' published Flesh and Blood
+// The ONE site-specific configuration file. SWUCompare compares SEALED Star Wars: Unlimited product (booster boxes,
+// Carbonite Edition boxes, Spotlight decks, Twin Suns decks, starter boxes, cases) across real card stores in the US,
+// Canada, the UK and Australia (owner, 2026-12-18). It is TCG Prices' engine with one line (forked from FabCompare's cut);
+// every store row comes from TCG Prices' published Star Wars: Unlimited
 // data by TCGplayer product id (scripts/sync-tcgprices.ts). Names, colours and copy live here or in src/content/.
 //
 // The name is one decision in one place: `name`, `shortName`, `wordmark` and `domain` below. Nothing else in the
@@ -10,43 +11,43 @@ import { STORES } from "@/content/stores";
 
 const LINES: GameLine[] = [
   {
-    id: "fab",
-    tcgcsvCategoryId: 62,
-    name: "Flesh and Blood",
-    short: "Flesh and Blood",
-    slug: "flesh-and-blood",
-    tcgplayerSlug: "flesh-and-blood-tcg",
-    ebayQuery: "flesh and blood tcg",
-    color: "#9e2235",
-    blurb: "Booster boxes, cases, Blitz decks, Armory decks and hero decks.",
-    amazon: { any: ["flesh blood"] },
-    seo: { name: "Flesh and Blood" },
-    logo: "/games/fab.webp",
+    id: "swu",
+    tcgcsvCategoryId: 79,
+    name: "Star Wars: Unlimited",
+    short: "Star Wars",
+    slug: "star-wars-unlimited",
+    tcgplayerSlug: "star-wars-unlimited",
+    ebayQuery: "star wars unlimited",
+    color: "#c8372d",
+    blurb: "Booster boxes, Carbonite Edition boxes, Spotlight decks, Twin Suns decks and starter boxes.",
+    amazon: { any: ["star wars unlimited", "swu"] },
+    seo: { name: "Star Wars Unlimited" },
+    logo: "/games/swu.webp",
   },
 ];
 
 export const SITE: SiteConfig = {
-  // The affiliate sub-id prefix (eBay customid, Impact subId1): `fab-us-card_pinned-1234`.
-  key: "fab",
-  name: "FabCompare",
-  shortName: "FabCompare",
-  wordmark: ["FAB", "COMPARE"],
-  game: "Flesh and Blood",
-  gameShort: "Flesh and Blood",
-  domain: "fabcompare.app",
+  // The affiliate sub-id prefix (eBay customid, Impact subId1): `swu-us-card_pinned-1234`.
+  key: "swu",
+  name: "SWUCompare",
+  shortName: "SWUCompare",
+  wordmark: ["SWU", "COMPARE"],
+  game: "Star Wars: Unlimited",
+  gameShort: "Star Wars Unlimited",
+  domain: "swucompare.com",
   apexHost: true,
-  disclaimer: "Flesh and Blood is a trademark of Legend Story Studios. FabCompare is not affiliated with, endorsed or sponsored by Legend Story Studios. Product names are used only to describe what stores sell, and product photos are TCGplayer's and the stores' own.",
-  tagline: "Compare Flesh and Blood booster box prices",
+  disclaimer: "Star Wars is a trademark of Lucasfilm Ltd. and Star Wars: Unlimited is published by Fantasy Flight Games. SWUCompare is not affiliated with, endorsed or sponsored by Lucasfilm, Disney or Fantasy Flight Games. Product names are used only to describe what stores sell, and product photos are TCGplayer's and the stores' own.",
+  tagline: "Compare Star Wars Unlimited booster box prices",
   description:
-    "Free Flesh and Blood price comparison: booster boxes, cases, Blitz decks and Armory decks across card stores in the US, Canada, the UK, Australia and Europe, with TCGplayer and eBay beside them. Updated every day.",
+    "Free Star Wars: Unlimited price comparison: booster boxes, Carbonite Edition boxes, Spotlight decks and cases across card stores in the US, Canada, the UK and Australia, with TCGplayer and eBay beside them. Updated every day.",
   keywords: [
-    "flesh and blood booster box price",
-    "flesh and blood tcg prices",
-    "fab booster box",
-    "cheapest flesh and blood booster box",
-    "flesh and blood armory deck",
-    "flesh and blood blitz deck",
-    "fab tcg sealed",
+    "star wars unlimited booster box price",
+    "star wars unlimited prices",
+    "swu booster box",
+    "cheapest star wars unlimited booster box",
+    "star wars unlimited carbonite box price",
+    "star wars unlimited spotlight deck",
+    "swu sealed prices",
   ],
   adminEmails: [],
   supportEmail: "compareempire@gmail.com",
@@ -57,7 +58,7 @@ export const SITE: SiteConfig = {
   // No dealPlanetInvite: Deal Planet is folded into the hub (owner, 2026-12-08), so the footer box shows the hub alone.
   ownerEmail: "compareempire@gmail.com",
 
-  // RiftCompare's shared alert service: needs a "fab" row in TCGEmpire's sister-alerts sites list (exact-origin CORS).
+  // RiftCompare's shared alert service: needs a "swu" row in TCGEmpire's sister-alerts sites list (exact-origin CORS).
   priceAlerts: true,
   storeSpotlight: true,
   // The phone bottom nav (components/BottomNav.tsx, DECISIONS.md 2026-11-18): "optin" = only a visitor who opens any page with ?bn=1 sees it;
@@ -65,8 +66,8 @@ export const SITE: SiteConfig = {
   bottomNav: "on",
   ask: false,
   // Defaults only: every game has its own category, slug and eBay words (lines).
-  tcgcsvCategoryId: 62,
-  tcgplayerSlug: "flesh-and-blood-tcg",
+  tcgcsvCategoryId: 79,
+  tcgplayerSlug: "star-wars-unlimited",
   lines: LINES,
   ebay: {
     query: "",
@@ -99,10 +100,10 @@ export const SITE: SiteConfig = {
   featureMinCents: 4000,
 
   theme: {
-    brand: "#9e2235",
-    brandLight: "#e0707f",
-    brandDark: "#7a1828",
-    accent: "#9e2235",
+    brand: "#c8372d",
+    brandLight: "#e8776f",
+    brandDark: "#9a2820",
+    accent: "#c8372d",
     pageDark: "#0b0c10",
     inkDark: ["#08090c", "#0f1116", "#151820", "#1d212b", "#2c3240", "#434a5c"],
     wordmarkGradient: "none",
@@ -112,7 +113,7 @@ export const SITE: SiteConfig = {
     pageLight: "#f5f6f8",
   },
   halloween: { headline: "Spooky season pulls", blurb: "Find the cheapest booster boxes before the next drop." },
-  christmas: { headline: "Gift a box", blurb: "booster boxes, Blitz decks and Armory decks to gift, cheapest store first" },
+  christmas: { headline: "Gift a box", blurb: "booster boxes, Spotlight decks and starter boxes to gift, cheapest store first" },
 
   stores: STORES,
   // Same side of the network (lib/family-network.ts): TCG Prices carries every other game's sealed.

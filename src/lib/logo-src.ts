@@ -2,5 +2,5 @@
 // "public, immutable, max-age=31536000", so a browser that saw the old mark keeps it for a year unless the address changes
 // (Bill's phone still showed the 2026-11 cube on 11 Dec, two weeks after the hand of cards shipped). The version is the first
 // 8 hex characters of the file's SHA-256; tests/logo-src.test.ts fails when the file changes and this does not.
-export const LOGO_VERSION = "ecb93a6c";
+export const LOGO_VERSION = "0799e12f";
 export const LOGO_SRC = `/icon.svg?v=${LOGO_VERSION}`;

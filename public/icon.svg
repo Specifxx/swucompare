@@ -1,9 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<rect width="64" height="64" rx="14" fill="#9e2235"/>
-<rect x="15" y="10" width="26" height="38" rx="4" transform="rotate(-10 28 29)" fill="#fff6ee" stroke="#5e1220" stroke-width="1.6"/>
-<path d="M27.5 15.5 31 35l-3.5 4-3.5-4Z" transform="rotate(-10 28 29)" fill="#9e2235"/>
-<path d="M21 36.5h14" transform="rotate(-10 28 29)" stroke="#5e1220" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M33 34.5h15.5a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5H33l-6-7Z" fill="#f2b84b" stroke="#5e1220" stroke-width="1.6" stroke-linejoin="round"/>
-<circle cx="32.6" cy="41.5" r="1.7" fill="#5e1220"/>
-<path d="M38 41.5h9" stroke="#5e1220" stroke-width="2" stroke-linecap="round"/>
+<rect width="64" height="64" rx="14" fill="#c8372d"/>
+<rect x="15" y="10" width="26" height="38" rx="4" transform="rotate(-10 28 29)" fill="#f7f4ec" stroke="#4a120d" stroke-width="1.6"/>
+<path d="M28 15.5 30.6 25.4 40 28l-9.4 2.6L28 40.5l-2.6-9.9L16 28l9.4-2.6Z" transform="rotate(-10 28 29)" fill="#c8372d"/>
+<path d="M33 34.5h15.5a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5H33l-6-7Z" fill="#f2b84b" stroke="#4a120d" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="32.6" cy="41.5" r="1.7" fill="#4a120d"/>
+<path d="M38 41.5h9" stroke="#4a120d" stroke-width="2" stroke-linecap="round"/>
 </svg>

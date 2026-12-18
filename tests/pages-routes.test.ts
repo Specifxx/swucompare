@@ -35,7 +35,7 @@ test("/sets shows only games with sets, and every game it links has a hub", () =
 
 test("the cart credits this site, not the site the engine was copied from", () => {
   assert.equal(CART_SITE, SITE.domain);
-  assert.equal(CART_SITE, "fabcompare.app");
+  assert.equal(CART_SITE, "swucompare.com");
 });
 
 test("no user-facing source names YGO Compare or BandaiCompare as this site", () => {

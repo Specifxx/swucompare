@@ -1,5 +1,11 @@
 import type { Post } from "./types";
+import { swuBoosterBoxGuide } from "./swu-booster-box-guide";
+import { swuAshesVsHomeworlds } from "./swu-ashes-vs-homeworlds";
+import { swuSpotlightDecks } from "./swu-spotlight-decks";
+import { swuBeginners } from "./swu-beginners";
+import { swuReleaseDates } from "./swu-release-dates";
+import { swuTwinSuns } from "./swu-twin-suns";
 
-// A post here answers one Flesh and Blood buyer's question that the day's prices answer, written around real numbers
-// (tokens, lib/game-study.ts). Every post is FabCompare's own: never a copy of a TCG Prices guide (one network, two hosts).
-export const POSTS: Post[] = [];
+// A post here answers one Star Wars Unlimited buyer's question that the day's prices answer, written around real numbers
+// (tokens, lib/game-study.ts). Every post is SWUCompare's own: never a copy of a TCG Prices guide (one network, two hosts).
+export const POSTS: Post[] = [swuBoosterBoxGuide, swuAshesVsHomeworlds, swuSpotlightDecks, swuBeginners, swuReleaseDates, swuTwinSuns];

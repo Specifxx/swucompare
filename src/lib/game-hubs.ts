@@ -61,7 +61,7 @@ export function gameView(line: GameLine): GameView {
 }
 
 /** Every game with a product today, in SITE.lines order (the biggest markets first). */
-// A one-game site (FabCompare) has no game hubs: the home page is the game, /games/* 301s to it (next.config.js).
+// A one-game site (SWUCompare) has no game hubs: the home page is the game, /games/* 301s to it (next.config.js).
 export const gameViews = (): GameView[] => (LINES.length <= 1 ? [] : LINES.map(gameView).filter((v) => v.sealed > 0));
 
 // One game's sealed products by product type (/games/<game>/<type>): a Fusion World player never wades through Union Arena or
