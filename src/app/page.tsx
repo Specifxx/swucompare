@@ -169,7 +169,7 @@ export default function Home() {
           <SearchBox big />
         </div>
         {/* Penny suggests a first search (owner, 2026-11-27: "a little mascot saying, hey, search this term here"). */}
-        <MascotGuide examples={["Prismatic Evolutions", "Elite Trainer Box", "OP-13"]} />
+        <MascotGuide examples={SITE.searchExamples ?? ["Prismatic Evolutions", "Elite Trainer Box", "OP-13"]} />
         <p className="hero-meta rise" style={riseAt(5)}>
           {m ? (
             <>

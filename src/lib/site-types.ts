@@ -141,6 +141,8 @@ export interface SiteConfig {
    *  Owner, 2026-11-12: feature the pricier items. DECISIONS.md. */
   featureMinCents?: number;
   tagline: string;
+  /** Penny's three example searches on the home page (one-game sites name their own products). */
+  searchExamples?: string[];
   description: string;
   keywords: string[];
   /** Hard-coded admins (owner request). ADMIN_EMAILS env adds to it. */

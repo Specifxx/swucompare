@@ -38,6 +38,7 @@ export const SITE: SiteConfig = {
   apexHost: true,
   disclaimer: "Star Wars is a trademark of Lucasfilm Ltd. and Star Wars: Unlimited is published by Fantasy Flight Games. SWUCompare is not affiliated with, endorsed or sponsored by Lucasfilm, Disney or Fantasy Flight Games. Product names are used only to describe what stores sell, and product photos are TCGplayer's and the stores' own.",
   tagline: "Compare Star Wars Unlimited booster box prices",
+  searchExamples: ["Homeworlds", "Carbonite", "Spotlight Deck"],
   description:
     "Free Star Wars: Unlimited price comparison: booster boxes, Carbonite Edition boxes, Spotlight decks and cases across card stores in the US, Canada, the UK and Australia, with TCGplayer and eBay beside them. Updated every day.",
   keywords: [
