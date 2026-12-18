@@ -3432,3 +3432,12 @@ A crawl of all 260 pages on the launch day (phone and desktop) found no broken p
 Owner, 18 Dec: "the default theme for a lot of our compare sites except TCG Prices should be dark". `SITE.theme.defaultMode` is
 "dark" (it was "light", inherited from TCG Prices' store look of 2026-11-28). A visitor's saved choice still wins: the boot
 script reads it before first paint, so there is no flash. The owner also wants the theme A/B tested; that test is not built here.
+
+## 2026-12-18: an estimated price on the Amazon row when Amazon's API has none (owner)
+
+Bill, 18 Dec (FabCompare thread, applied to both new sites): "Yes, can we show the estimated prices, please?", after being told it
+breaks the family's never-a-non-API-number rule on Amazon rows and Amazon Associates Policies 2(b). So on FabCompare and SWUCompare
+only, the Amazon row with no live API price shows OUR estimate, the same one the eBay search row shows (lib/estimate.ts: 2.5% under
+the cheapest in-stock store in the market's own currency, rounded down), drawn "≈ $x" in italics and labelled "Estimate · not
+Amazon's price". A live API price always wins; with no store in stock the row keeps "See price". It is never a sort, the best price,
+a deal, an alert, the feed or JSON-LD. tests/paid-rows.test.ts pins it. The other sites keep the old rule.

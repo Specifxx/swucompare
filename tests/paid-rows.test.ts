@@ -6,13 +6,14 @@ import { readFileSync } from "node:fs";
 
 const read = (f: string) => readFileSync(new URL(`../src/components/${f}`, import.meta.url), "utf8");
 
-test("the Amazon row is always there (owner, 2026-12-18) but shows a number only from the API", () => {
+test("the Amazon row is always there (owner, 2026-12-18): the API price wins, else our labelled estimate, else See price", () => {
   const s = read("PriceTable.tsx");
   assert.match(s, /const amazonRow = amazonUrl \?/);
   const row = s.slice(s.indexOf("data-amazon-row"), s.indexOf("data-amazon-row") + 2500);
   assert.match(row, /amazonLive \? \(\s*<td[^>]*><AmazonPrice \{\.\.\.amazonLive\} \/><\/td>/);
   assert.match(row, /data-amazon-search>See price</);
-  assert.doesNotMatch(row, /estimate/i);
+  assert.match(row, /data-amazon-estimate/);
+  assert.match(row, /Estimate · not Amazon&apos;s price/);
 });
 
 test("Fetch TCG is an ordinary store row: not pinned, no Ad or Marketplace tag", () => {

@@ -245,7 +245,9 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
   const amazonLive = typeof amazonCell === "object" ? amazonCell.live : undefined;
   const amazonCart = amazonUrl && amazonLive?.cents ? { href: tagged(amazonUrl, subId(market, `${page}_cart`, productId)), productUrl: amazonUrl, storeName: "Amazon", title: product ?? "", priceCents: amazonLive.cents, currency: amazonLive.currency ?? cur, image } : null;
   // Owner, 2026-12-18 (SWUCompare): "for amazon make sure theres a row anyway". With no live API price the row is the tagged
-  // search with NO number (standing rule: never a non-API number on an Amazon row), "See price" and Check Amazon.
+  // search. Owner, 2026-12-18 (FabCompare + SWUCompare only, an explicit exception to the family's never-a-non-API-number rule):
+  // with no API price the row shows OUR estimate, 2.5% under the cheapest in-stock store (lib/estimate.ts), labelled
+  // "Estimate · not Amazon's price"; a live API price always wins. Never a sort, the best price, a deal, the feed or JSON-LD.
   const amazonRow = amazonUrl ? (
     <tr data-amazon-row className={`border-t border-line ${PIN_OUTLINE.amazon}`}>
       <td className="px-2 py-2.5 sm:px-3">
@@ -258,7 +260,14 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
       {amazonLive ? (
         <td className="px-2 py-2.5 sm:px-3 text-right font-semibold tabular-nums"><AmazonPrice {...amazonLive} /></td>
       ) : (
-        <td className="px-2 py-2.5 sm:px-3 text-right text-xs text-muted" data-amazon-search>See price</td>
+        est ? (
+          <td className="px-2 py-2.5 sm:px-3 text-right text-muted" data-amazon-estimate title={`Our estimate: 2.5% under the lowest of ${est.n} in-stock store price${est.n === 1 ? "" : "s"} here today. Not Amazon's price; check theirs before you buy.`}>
+            <span className="font-mono italic">≈ {money(est.cents, cur)}</span>
+            <span className="block text-xs leading-tight">Estimate · not Amazon&apos;s price</span>
+          </td>
+        ) : (
+          <td className="px-2 py-2.5 sm:px-3 text-right text-xs text-muted" data-amazon-search>See price</td>
+        )
       )}
       <td className="px-2 py-2.5 sm:px-3 text-right">
         <span className="inline-flex items-center justify-end gap-2">

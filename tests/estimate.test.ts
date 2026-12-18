@@ -24,7 +24,7 @@ test("eBay, TCGplayer, Amazon, out of stock, pre-orders and other currencies nev
   assert.deepEqual(estimateBelowLowest([...rows, o("a", 9000)], "USD"), { cents: 8775, n: 1 });
 });
 
-test("the estimate sits on the eBay search row only, labelled, never on the Amazon row", () => {
+test("the eBay estimate is labelled as not eBay's price (the Amazon row has its own, data-amazon-estimate)", () => {
   const src = readFileSync("src/components/PriceTable.tsx", "utf8");
   const ebayRow = src.slice(src.indexOf("const ebaySearchRow"), src.indexOf("const tcgSearchRow"));
   assert.ok(ebayRow.includes("Estimate · not eBay&apos;s price") && ebayRow.includes("≈"));
