@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: "53 23 * * *"
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Release even when the prices did not change (to recover a data commit Vercel did not build)"
+        type: boolean
+        default: false
 
 concurrency:
   group: swucompare-data
@@ -44,11 +49,17 @@ jobs:
       - name: Commit
         run: |
           rm -rf tcgprices-data
-          git config user.name "swucompare-bot"
-          git config user.email "actions@users.noreply.github.com"
+          # The author must be one Vercel lets deploy: "actions@users.noreply.github.com" is the GitHub user "actions", and Vercel
+          # answered "Git author actions must have access to the project" (2026-12-19). github-actions[bot] builds, as on TCG Prices.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
-          if git diff --cached --quiet; then echo "No change."; exit 0; fi
-          git commit -m "data: daily prices [deploy]"
+          if git diff --cached --quiet; then
+            if [ "${{ inputs.release }}" != "true" ]; then echo "No change."; exit 0; fi
+            git commit --allow-empty -m "data: daily prices [deploy]"
+          else
+            git commit -m "data: daily prices [deploy]"
+          fi
           for i in 1 2 3 4; do
             git push origin HEAD:main && exit 0
             sleep $((2 ** i)); git pull --rebase origin main

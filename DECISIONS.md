@@ -3466,3 +3466,15 @@ flagship sites ... can have those pop-up ads." Flagships (RiftCompare, DexCompar
   `&& ADS_ON`, every pop-up switch `&& POPUPS_ON` (`tests/traffic-gate.test.ts`). The gate only turns things off: a switch that
   is false stays false. Paid price rows, buy buttons and Premium are not ads here and are never gated.
 - The site switches on by itself at the first build after it crosses a line. Never hand-edit the JSON to force ads on.
+
+## 2026-12-19: the daily sync had never run, and its first commit was not built
+
+Two faults kept every change since launch (18 Dec 17:12Z) off the live site and the prices a day old:
+
+- `sync.yml` named a step `Sync Star Wars: Unlimited from TCG Prices`. An unquoted colon and space makes the file invalid YAML,
+  so GitHub refused the workflow on every push and its schedule never fired. Quoted; `tests/workflow-yaml.test.ts` pins it.
+- Its data commit was authored `actions@users.noreply.github.com`, which is the GitHub user "actions". Vercel builds a commit
+  only when its Git author has access to the project ("Deployment was blocked"). The author is now `github-actions[bot]`, as on
+  TCG Prices, whose data commits build.
+- A manual run takes `release: true` to commit an empty `data: daily prices [deploy]` when the prices did not change: the way
+  to release again after a data commit Vercel did not build, without a code commit carrying the marker.
