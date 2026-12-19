@@ -36,7 +36,7 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - name: Sync Star Wars: Unlimited from TCG Prices
+      - name: "Sync Star Wars: Unlimited from TCG Prices"
         run: npx tsx scripts/sync-tcgprices.ts
         env:
           TCGP_DIR: tcgprices-data
