@@ -3441,3 +3441,11 @@ only, the Amazon row with no live API price shows OUR estimate, the same one the
 the cheapest in-stock store in the market's own currency, rounded down), drawn "≈ $x" in italics and labelled "Estimate · not
 Amazon's price". A live API price always wins; with no store in stock the row keeps "See price". It is never a sort, the best price,
 a deal, an alert, the feed or JSON-LD. tests/paid-rows.test.ts pins it. The other sites keep the old rule.
+
+## 2026-12-19: calmer pop-ups (owner)
+
+A visitor wrote that a site of ours was "really annoying … mandatory pop up ads, with countdown timers … avoid it". The owner: "make
+the pop-ups less mandatory … like 3 seconds". The takeover pop-up now locks its close button for 3 s (was 5), shows at most every
+second page, never comes back on a page after it was closed (the 45-60 s same-page repeat is gone), and shows at most 6 times a visit
+(was 8-12). Holdouts, Premium exclusion and the window are unchanged. Events carry a new settings version so the old and new periods
+read apart.
