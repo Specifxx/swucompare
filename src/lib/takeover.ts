@@ -1,3 +1,4 @@
+import { POPUPS_ON } from "@/lib/traffic-gate";
 // THE TAKEOVER TEST ON TCG PRICES (owner, 2026-12-12: "Can we add the intrusive ads test on tcgprices too with both eBay and
 // TCGPlayer prices pls … And deploy urgently"). The twin of MTG Compare's eBay takeover and DexCompare's TCGplayer takeover (both
 // 11 Dec), with BOTH partners in one pop-up: live eBay listings and TCGplayer's own sealed listings, picked for this visitor.
@@ -24,7 +25,7 @@
 // build); or the clock: it ends by itself at TAKEOVER.end (17 Dec 2026 02:00 UTC, five days, plus PAUSED_HOURS).
 import { CORE_QUIET } from "./core-quiet";
 
-export const TAKEOVER_ON = true;
+export const TAKEOVER_ON = (true) && POPUPS_ON; // traffic gate (owner, 19 Dec 2026)
 /** Hours it was switched off during the test (a core-update pause): the end moves later by these, so it keeps its five days. */
 export const PAUSED_HOURS = 0;
 // KEPT ON to 16 Jan 2027 (owner, 2026-12-16: "apply the optimal recommendation to all our other sites too … All sites should have

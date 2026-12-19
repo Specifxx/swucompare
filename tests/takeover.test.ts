@@ -8,9 +8,10 @@ import {
 
 const t = (key: string, src: "ebay" | "tcgplayer"): TakeoverTile => ({ key, src, from: "hot", href: "/go?x", image: "i", name: key, cents: 100, currency: "USD" });
 
-test("takeover: window to 16 Jan 2027 (owner, 2026-12-16), off switches, core-update quiet", () => {
+test("takeover: window to 16 Jan 2027 (owner, 2026-12-16), off switches, core-update quiet", async () => {
+  const { POPUPS_ON } = await import("../src/lib/traffic-gate");
   const mid = Date.UTC(2026, 11, 14);
-  assert.equal(takeoverOn(mid, undefined, false), true);
+  assert.equal(takeoverOn(mid, undefined, false), POPUPS_ON, "on inside the window once the traffic gate allows pop-ups");
   assert.equal(takeoverOn(mid, "off", false), false);
   assert.equal(takeoverOn(mid, undefined, true), false, "CORE_QUIET switches it off");
   assert.equal(takeoverOn(TAKEOVER.end, undefined, false), false);
