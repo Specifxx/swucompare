@@ -1,4 +1,5 @@
 "use client";
+import { ADS_ON } from "@/lib/traffic-gate";
 // The banner row for every page that draws no ad block of its own (owner, 2026-12-02: "every single user must be able to see the
 // ads", Premium and signed-in included): Premium, account, sign-in, collection, watches, giveaway, guides, About and the rest.
 // Pages with their own block (OWN_AD_PREFIXES) keep it. Depends on the page, never on who is visiting: no session, no cookie.
@@ -14,7 +15,7 @@ export function hasOwnAds(path: string | null | undefined): boolean {
 }
 
 /** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale. DECISIONS.md, 2026-12-03. */
-export const SITE_BANNER_ON = false;
+export const SITE_BANNER_ON = (false) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
 export function SiteBanner(props: { ebayQuery: string; tcgplayerUrl: string }) {
   if (!SITE_BANNER_ON) return null;

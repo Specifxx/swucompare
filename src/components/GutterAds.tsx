@@ -1,4 +1,5 @@
 "use client";
+import { ADS_ON } from "@/lib/traffic-gate";
 // The side rails (owner, 2026-12-06: "a couple of cards or sealed products in rectangles on the left and right side that kinda blend
 // into the background … the Ad disclosure in extremely small fine print … only where there is empty side space"). Two TCGplayer
 // tiles on the left and two on the right of a wide window, from the import's own picks (lib/card-ads.ts: no request, no extra eBay call).
@@ -24,7 +25,7 @@ export const GUTTER_TILES = 10;
 export const PER_SIDE = 5;
 
 /** ON since 2026-12-06 (owner: side rails on the empty wide-screen sides, two TCGplayer cards each side). */
-export const GUTTER_ADS_ON = true;
+export const GUTTER_ADS_ON = (true) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
 export function GutterAds(props: { ads: CardAds; search?: { ebayQuery: string; tcgplayerUrl: string }; sides?: "both" | "right" }) {
   if (!GUTTER_ADS_ON) return null;

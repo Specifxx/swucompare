@@ -1,4 +1,5 @@
 "use client";
+import { ADS_ON } from "@/lib/traffic-gate";
 // The ad banners (owner, 2026-11-14: "ad banners for amazon / tcgplayer / ebay … at the top of a page - directly under
 // the hero"): three calm text banners in one row, eBay, TCGplayer and Amazon, each a tagged search of the game or set the
 // page is about. Labelled Ad, no price, no product claim, no brand artwork, nothing floating; the site's own card tokens.
@@ -13,7 +14,7 @@ const BANNER = "group flex h-14 min-w-[210px] flex-1 flex-col justify-center rou
 
 /** `query`: the game's (or set's) eBay words, computed on the server (lib/card-ads.ts adSearch). */
 /** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale. DECISIONS.md, 2026-12-03. */
-export const AD_BANNERS_ON = false;
+export const AD_BANNERS_ON = (false) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
 export function AdBanners(props: { ebayQuery: string; tcgplayerUrl: string; page: string; className?: string }) {
   if (!AD_BANNERS_ON) return null;
