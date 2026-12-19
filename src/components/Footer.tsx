@@ -6,7 +6,7 @@ import { LogoMark } from "./Logo";
 import { FeedbackAsk } from "@/components/FeedbackAsk";
 import { DiscordCta } from "@/components/DiscordCta";
 
-type FooterLink = { href: string; label: string };
+type FooterLink = { href: string; label: string; external?: boolean };
 
 /** The footer's link columns (the same links as before the engine port, so every crawled link set is unchanged). */
 export function footerColumns(history: boolean): { title: string; links: FooterLink[] }[] {
@@ -33,6 +33,9 @@ export function footerColumns(history: boolean): { title: string; links: FooterL
         { href: "/how-we-pick-stores", label: "How we pick stores" },
         { href: "/privacy", label: "Privacy" },
         { href: "/terms", label: "Terms" },
+        // Current giveaways (owner, 2026-12-19: every site without its own giveaway links the network's). A nofollow link to the one
+        // page that lists them; on this page only, never a block repeated on every page.
+        { href: "https://riftcompare.com/giveaway", label: "Giveaways (win a prize)", external: true },
       ],
     },
   ];
@@ -102,9 +105,15 @@ export function Footer() {
               <ul className="text-sm">
                 {c.links.map((l) => (
                   <li key={l.href}>
+                    {l.external ? (
+                      <a href={l.href} rel="nofollow noopener" className="flex min-h-10 items-center text-muted transition-colors hover:text-ink sm:min-h-8">
+                        {l.label}
+                      </a>
+                    ) : (
                     <Link href={l.href} className="flex min-h-10 items-center text-muted transition-colors hover:text-ink sm:min-h-8">
                       {l.label}
                     </Link>
+                    )}
                   </li>
                 ))}
               </ul>
