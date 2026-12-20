@@ -3478,3 +3478,9 @@ Two faults kept every change since launch (18 Dec 17:12Z) off the live site and 
   TCG Prices, whose data commits build.
 - A manual run takes `release: true` to commit an empty `data: daily prices [deploy]` when the prices did not change: the way
   to release again after a data commit Vercel did not build, without a code commit carrying the marker.
+
+## 2026-12-20: The guides get a row of their own on the home page (owner)
+
+Owner, 20 Dec: guides are "our biggest lever to get visitors … very easily accessible" on the home page. Ported from TCG Prices
+(tcgcompare, same date): the folded "Guides" line at the foot of the home page becomes `HomeGuides`, a store row right after the
+product rows, the four newest guides with real product photos (content/blog/photos.ts). Swipe row on phones, four across from lg.
