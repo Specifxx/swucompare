@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   CLOSE_LOCK_MS, LATER_PAGE_MS, MAX_PER_VISIT, TAKEOVER, closeBucket, mergeTiles, nextOpenIn, pageKind, parseViewed,
-  rememberViewed, takeoverOn, takeoverPathAllowed, takeoverQuery, type TakeoverTile,
+  rememberViewed, TAKEOVER_ON, takeoverOn, takeoverPathAllowed, takeoverQuery, type TakeoverTile,
 } from "../src/lib/takeover";
 
 const t = (key: string, src: "ebay" | "tcgplayer"): TakeoverTile => ({ key, src, from: "hot", href: "/go?x", image: "i", name: key, cents: 100, currency: "USD" });
@@ -11,7 +11,7 @@ const t = (key: string, src: "ebay" | "tcgplayer"): TakeoverTile => ({ key, src,
 test("takeover: window to 16 Jan 2027 (owner, 2026-12-16), off switches, core-update quiet", async () => {
   const { POPUPS_ON } = await import("../src/lib/traffic-gate");
   const mid = Date.UTC(2026, 11, 14);
-  assert.equal(takeoverOn(mid, undefined, false), POPUPS_ON, "on inside the window once the traffic gate allows pop-ups");
+  assert.equal(takeoverOn(mid, undefined, false), TAKEOVER_ON && POPUPS_ON, "inside the window it follows the switch (OFF since 20 Dec 2026, owner) and the traffic gate");
   assert.equal(takeoverOn(mid, "off", false), false);
   assert.equal(takeoverOn(mid, undefined, true), false, "CORE_QUIET switches it off");
   assert.equal(takeoverOn(TAKEOVER.end, undefined, false), false);
