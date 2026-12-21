@@ -3484,3 +3484,13 @@ Two faults kept every change since launch (18 Dec 17:12Z) off the live site and 
 Owner, 20 Dec: guides are "our biggest lever to get visitors … very easily accessible" on the home page. Ported from TCG Prices
 (tcgcompare, same date): the folded "Guides" line at the foot of the home page becomes `HomeGuides`, a store row right after the
 product rows, the four newest guides with real product photos (content/blog/photos.ts). Swipe row on phones, four across from lg.
+
+## 2026-12-21: Measured shipping on the store rows; "Price + shipping" or "Item price"; the low and median on one basis
+
+Ported from TCG Prices (tcgcompare DECISIONS.md, same date; Reddit feedback item 3: a buyer found US$20 shipping on boxes listed at
+item price). The daily sync now copies TCG Prices' `data/shipping/borrowed.json` (the sisters' measured checkout shipping), kept to the
+stores this site lists; `lib/store-shipping.ts` gives each store row the figure for ONE item at its price (a free threshold only when
+the box reaches it, a range across addresses, a measurement under 30 days old, never on an eBay, TCGplayer or Amazon row). The table
+ranks by price + known shipping by default, with an "Item price" switch; a store with no figure says "Shipping unknown", ranks after
+every known total, is left out of the delivered low and median and is never called the cheapest delivered. Until the first sync with
+the file, no row is measured and the table is unchanged.
