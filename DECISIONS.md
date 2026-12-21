@@ -3494,3 +3494,9 @@ the box reaches it, a range across addresses, a measurement under 30 days old, n
 ranks by price + known shipping by default, with an "Item price" switch; a store with no figure says "Shipping unknown", ranks after
 every known total, is left out of the delivered low and median and is never called the cheapest delivered. Until the first sync with
 the file, no row is measured and the table is unchanged.
+
+## 2026-12-21: A shared link can name its region (?m=)
+
+Reddit feedback: a link shared with UK prices opened in the reader's own region. `PrefsProvider` now honours `?m=US|UK|CA|AU|EU|SG`
+for that visit only (read in the browser, never on the server, so cached pages and canonicals are unchanged) and never overwrites the
+visitor's saved choice. Post kits can add `&m=UK` to a UK post's link.
