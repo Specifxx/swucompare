@@ -57,6 +57,7 @@ export const SITE: SiteConfig = {
   // The card page's game-room box alone (2026-12-01): s8YRcSgxRy is shared with the footer and the emails.
   discordInviteRoomBox: "https://discord.gg/4Yk724J47T",
   // No dealPlanetInvite: Deal Planet is folded into the hub (owner, 2026-12-08), so the footer box shows the hub alone.
+  instagram: "https://www.instagram.com/tcgprices.app/",
   ownerEmail: "compareempire@gmail.com",
 
   // RiftCompare's shared alert service: needs a "swu" row in TCGEmpire's sister-alerts sites list (exact-origin CORS).
