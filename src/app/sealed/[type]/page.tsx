@@ -11,6 +11,12 @@ import { sealedHubs, sealedHubIndexable } from "@/lib/hubs";
 import { rankProducts } from "@/lib/home-demand";
 import { FilterGrid } from "@/components/FilterGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { AnswerLine } from "@/components/AnswerLine";
+import { byMarket, dayOf, gameAnswer } from "@/lib/answer-lines";
+import { meta } from "@/lib/data";
+import { hubItem } from "@/lib/game-hubs";
+import { todayIso } from "@/lib/preorders";
+import { storeName } from "@/lib/share";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
@@ -39,7 +45,8 @@ export default function SealedHub({ params }: { params: { type: string } }) {
       <header>
         <Breadcrumbs items={[{ name: "Sealed", href: "/sealed" }, { name: h.label }]} />
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} {h.label.toLowerCase()}</h1>
-        <p className="mt-3 text-sm text-muted">{h.items.length.toLocaleString()} products, most popular first. Filter by stock or sort by price. <Link className="link" href="/methodology">How it works</Link></p>
+        <AnswerLine lines={byMarket((mk) => gameAnswer({ short: SITE.gameShort, items: h.items.map(hubItem), type: h.type, day: dayOf(meta()?.updatedAt), today: todayIso(), storeName }, mk))} />
+        <p className="mt-2 text-sm text-muted">{h.items.length.toLocaleString()} products, most popular first. Filter by stock or sort by price. <Link className="link" href="/methodology">How it works</Link></p>
         {others.length > 0 && (
           <nav aria-label="Other product types" className="mt-5">
             {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}
