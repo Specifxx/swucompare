@@ -192,6 +192,19 @@ export function productAnswer(i: ProductInput, market: Market): Part[] {
   return [none(""), ...onDay(i.day), i.offers.some(orderable) ? ", only marketplace sellers." : "."];
 }
 
+/** A booster box as the home page weighs it (lib/home-line.ts): its whole name, its name without the set, its offers. */
+export interface WantedBox { name: string; label: string; offers: readonly Offer[] }
+
+/**
+ * The home page: the booster box people open most that a store in the market has in stock, and that store. Of the three they open most the
+ * plain one speaks for the game. Never "the cheapest box": that is often a listing filed as the wrong product.
+ */
+export function wantedAnswer(boxes: readonly WantedBox[], market: Market, day: string | null, storeName: NameOf): Part[] {
+  const open = boxes.flatMap((b) => storeRows(b.offers, market, false).slice(0, 1).map((o) => ({ ...b, o }))).slice(0, 3);
+  const box = open.find((b) => PLAIN.test(b.label)) ?? open[0];
+  return box ? [`Cheapest ${box.name} in ${PLACE[market].adjective} stores`, ...checkedBy(day), price(box.o.cents, CURRENCY[market]), ` at ${storeName(box.o).trim()}.`] : [];
+}
+
 /** A shop whose own name ends in a full stop ("Geek & Co.") ends the sentence with it: one, never two. */
 function oneStop(parts: readonly Part[]): Part[] {
   const joined: Part[] = [];

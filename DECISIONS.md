@@ -3588,3 +3588,14 @@ easy to understand. We want to be the same". The same change on FabCompare and S
 
 The owner asked for one urgent release of everything merged on 22 December ("When all pending tasks are done do an urgent deploys of all
 these changes"), rather than waiting for the next scheduled build. This entry is that release; no code changes with it.
+
+## 2026-12-22: The home page opens with a price
+
+- We counted which pages ChatGPT opens for its users on every site (Vercel's own request counts, 24 hours to 07:00 UTC). The home pages
+  lead, about 570 times in the day, and this one said how many stores we read and never a price or a date; an assistant's index keeps
+  about 200 characters from the heading on. Same change as TCG Prices, where the entry has the reasons.
+- `/` (`lib/home-line.ts`, `wantedAnswer`): "Cheapest Star Wars Unlimited Homeworlds Booster Display in US stores, checked by SWUCompare
+  on 22 December 2026: US$64.99 at Zulus Games." The box people open most that a store in the visitor's market has in stock, and that
+  store. Never "the cheapest box": that is often a listing filed as the wrong product. A pre-order row is not in stock and never sets the
+  price. `/sealed` already opened with its own line (`gameAnswer`).
+- Titles, headings, descriptions and links are unchanged (Google's freeze to 25 December). `tests/answer-lines.test.ts`.
