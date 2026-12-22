@@ -3608,3 +3608,15 @@ these changes"), rather than waiting for the next scheduled build. This entry is
 
 A second release of what merged after the first one. The owner asked for urgent release of the 22 December work ("When all pending tasks are done do an urgent deploys of all
 these changes"), rather than waiting for the next scheduled build. This entry is the second release; no code changes with it.
+
+## 2026-12-22: "Cheapest" in the first line means in stores, and TCGplayer's lower price stands beside it
+
+Ported from TCG Prices. The first line of a product page said "Cheapest in-stock price for X in the US … at Shop B" from store rows only, while
+the table under it calls TCGplayer's row the best price when it asks less: 41 of 67 products a US store has.
+
+- **"in US stores", never "in the US",** on product, set, type and pre-order pages. When TCGplayer's own row is lower the product line gives it
+  too: "US$165.00 at Wayward City Games (US$150.00 on TCGplayer)". eBay's row stays out of it: it is an ad row, and never "the cheapest".
+- **No US store:** the line gave no US price at all on 33 products. TCGplayer's price now answers, then the line says that no US store has it.
+- **The price inside 200 characters.** An assistant's index keeps about that much from the heading on. The heading and the line both say the
+  product's name, so with a long name the line leaves it to the heading right above.
+- Text under the heading only: titles, headings and descriptions are unchanged. `tests/answer-lines.test.ts`.
