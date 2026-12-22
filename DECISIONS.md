@@ -3599,3 +3599,8 @@ these changes"), rather than waiting for the next scheduled build. This entry is
   store. Never "the cheapest box": that is often a listing filed as the wrong product. A pre-order row is not in stock and never sets the
   price. `/sealed` already opened with its own line (`gameAnswer`).
 - Titles, headings, descriptions and links are unchanged (Google's freeze to 25 December). `tests/answer-lines.test.ts`.
+
+## 2026-12-22: Second release of the day, on the owner's yes
+
+A second release of what merged after the first one. The owner asked for urgent release of the 22 December work ("When all pending tasks are done do an urgent deploys of all
+these changes"), rather than waiting for the next scheduled build. This entry is the second release; no code changes with it.
