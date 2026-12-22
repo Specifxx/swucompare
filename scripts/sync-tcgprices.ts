@@ -124,6 +124,14 @@ async function main() {
     writeJson(path.join(OUT, "demand.json"), { site: "swu", status: "ok", borrowed: true, fetchedAt: d.fetchedAt ?? null, views, clicks });
   }
 
+  // The stores' measured shipping (TCG Prices' copy of DexCompare's and MTG Compare's weekly checkout probes; lib/store-shipping.ts),
+  // kept to the stores this site lists. Missing upstream: the old file stays rather than an empty one replacing it.
+  const shipping = readJson<{ version?: number; stores?: Record<string, unknown> } | null>(path.join(SRC, "data/shipping/borrowed.json"), null);
+  if (shipping?.version === 1 && shipping.stores) {
+    const used = new Set(stores.map((s) => s.key));
+    writeJson(path.join(OUT, "shipping/borrowed.json"), { ...shipping, stores: Object.fromEntries(Object.entries(shipping.stores).filter(([k]) => used.has(k))) });
+  }
+
   for (const dir of ["history", "store-lows"]) {
     const out = path.join(OUT, dir);
     fs.rmSync(out, { recursive: true, force: true });

@@ -3500,3 +3500,19 @@ products. The header keeps the market switcher and the search.
 After the pop-ups (2026-12-20) and the top banner (2026-12-21), a live check of every site still found cards that open on their own
 over the page. Off here behind a hard `false`: the sign-in slide in the corner (`SIGNIN_CORNER_ON`) and the return and leave nudge cards (`RETURN_CARD_ON`, `LEAVE_CARD_ON`). What stays: ads inside the page (price-table rows, in-page rows and
 strips), the bottom nav, the product page's buy bar, and alerts or sign-in a visitor asks for. Turn any back on only with the owner.
+
+## 2026-12-21: Measured shipping on the store rows; "Price + shipping" or "Item price"; the low and median on one basis
+
+Ported from TCG Prices (tcgcompare DECISIONS.md, same date; Reddit feedback item 3: a buyer found US$20 shipping on boxes listed at
+item price). The daily sync now copies TCG Prices' `data/shipping/borrowed.json` (the sisters' measured checkout shipping), kept to the
+stores this site lists; `lib/store-shipping.ts` gives each store row the figure for ONE item at its price (a free threshold only when
+the box reaches it, a range across addresses, a measurement under 30 days old, never on an eBay, TCGplayer or Amazon row). The table
+ranks by price + known shipping by default, with an "Item price" switch; a store with no figure says "Shipping unknown", ranks after
+every known total, is left out of the delivered low and median and is never called the cheapest delivered. Until the first sync with
+the file, no row is measured and the table is unchanged.
+
+## 2026-12-21: A shared link can name its region (?m=)
+
+Reddit feedback: a link shared with UK prices opened in the reader's own region. `PrefsProvider` now honours `?m=US|UK|CA|AU|EU|SG`
+for that visit only (read in the browser, never on the server, so cached pages and canonicals are unchanged) and never overwrites the
+visitor's saved choice. Post kits can add `&m=UK` to a UK post's link.
