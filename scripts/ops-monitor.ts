@@ -46,6 +46,16 @@ async function main() {
       if (ageH > 50) return { status: "fail", detail: `prices are ${ageH.toFixed(0)}h old (TCG Prices' data or sync.yml stopped)` };
       return { status: ageH > 30 ? "warn" : "ok", detail: `${ageH.toFixed(1)}h old` };
     }),
+    // Bing (and Copilot, Yahoo and DuckDuckGo, which read its index) hears of changed pages after each release (scripts/indexnow-submit.ts).
+    // Amber, never red: a wait that never sees the release live, or a key IndexNow refuses, only slows those engines down.
+    check("Bing ping", async () => {
+      let at = "";
+      try {
+        at = (JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/state/indexnow.json"), "utf8")) as { at: string }).at;
+      } catch {}
+      const h = (Date.now() - Date.parse(at)) / 3_600_000;
+      return h < 72 ? { status: "ok", detail: `last accepted ${h.toFixed(1)}h ago` } : { status: "warn", detail: `no ping accepted ${at ? `since ${at}` : "yet"}: check the IndexNow steps of sync.yml` };
+    }),
     check("Catalogue size", async () => {
       const n = meta.counts?.sealed ?? 0;
       if (n < 20) return { status: "fail", detail: `only ${n} products` };

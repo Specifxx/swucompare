@@ -3571,3 +3571,15 @@ easy to understand. We want to be the same". The same change on FabCompare and S
   repeated on every tile of a one-game site; a product nobody lists yet came before the one on pre-order.
 - **Dead links**: "Apply for the Store spotlight" went to `/advertise`, which this site does not have (left out until there is a page for it), and a
   product type without a hub page linked to a 404 (`sealedHref`).
+
+## 2026-12-22: Bing hears about a page when it is live, and again when it says something new
+
+- Copilot, Yahoo and most of DuckDuckGo answer from Bing's index, and IndexNow is how a site tells Bing that a page changed (owner,
+  22 December: "what about yahoo and bing"). Google does not take it. Same change as TCG Prices, where the entry has the reasons.
+- What was wrong here. The ping ran minutes after the data commit, before Vercel had built it. Its record was never saved
+  (`data/state/` did not exist, so writing it failed), so the same pages went to Bing as new every day; the pre-order pages never did.
+- Now (`scripts/indexnow-submit.ts`) the list is the sitemap: 100 pages. Set, type and pre-order pages go again when their first line
+  names another price or shop or is worded anew (its day left out), guides when edited, the home page and the set and pre-order lists
+  once a day, products when their cheapest US store price moves 5%.
+- `scripts/wait-release.sh` holds the ping until Vercel says this run's own commit is live. Not live: nothing is sent or recorded, and the
+  pages stay due. The ops check "Bing ping" is amber after three days without an accepted ping.
