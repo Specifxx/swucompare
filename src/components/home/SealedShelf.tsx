@@ -7,7 +7,8 @@
 // Until 2026-11-13 this was SealedHero.tsx, a swipeable row with tabs of its own.
 import Link from "@/components/Link";
 import { money } from "@/lib/format";
-import { MARKET_LABEL, type Market } from "@/lib/site-types";
+import { marketIn, type Market } from "@/lib/site-types";
+import { SITE } from "@/site.config";
 import type { HeroItem } from "@/lib/sealed-hero";
 import { useMarket } from "@/components/ClientPrefs";
 
@@ -27,22 +28,22 @@ function ShelfCard({ i, market }: { i: HeroItem; market: Market }) {
         )}
       </div>
       <div className="card-body pc-body">
-        {i.game && <p className="text-xs font-semibold uppercase tracking-wide text-muted">{i.game}</p>}
+        {i.game && (SITE.lines?.length ?? 1) > 1 && <p className="text-xs font-semibold uppercase tracking-wide text-muted">{i.game}</p>}
         <p className="pc-name">{i.name}</p>
         <div className="mt-auto">
-          <p className={`pc-stock ${pr ? (pre ? "pc-pre" : "pc-open") : "pc-sold"}`} title={pr ? `${pre ? "Pre-order" : "In stock"} at ${unit} in ${MARKET_LABEL[market]}` : undefined}>
+          <p className={`pc-stock ${pr ? (pre ? "pc-pre" : "pc-open") : "pc-sold"}`} title={pr ? `${pre ? "Pre-order" : "In stock"} at ${unit} in ${marketIn(market)}` : undefined}>
             {pr ? (
               <>
                 {pre ? "Pre-order" : "In stock"}
                 <span className="stock-unit"> · {unit}</span>
               </>
             ) : (
-              `Not listed in ${market} yet`
+              `Not in ${market} stores yet`
             )}
           </p>
           <p className="pc-row" title={pr ? `${money(pr.cents, pr.currency)} at ${pr.store}` : undefined}>
             {pr && <span className="pc-per">From</span>}
-            <span className="pc-price">{pr ? money(pr.cents, pr.currency) : "—"}</span>
+            <span className="pc-price">{pr ? money(pr.cents, pr.currency) : "Compare"}</span>
           </p>
         </div>
       </div>
@@ -61,7 +62,7 @@ export function SealedShelf({ items, sub, strip = false }: { items: HeroItem[]; 
   return (
     <>
       <p className="-mt-1 mb-5 text-sm text-muted">
-        Each at its cheapest store in {MARKET_LABEL[market]} today.{sub ? ` ${sub}.` : ""}
+        The cheapest store price in {marketIn(market)} today.{sub ? ` ${sub}.` : ""}
       </p>
       <div className={strip ? "pc-grid pc-strip" : "pc-grid pc-grid-4"}>
         {list.map((i) => (

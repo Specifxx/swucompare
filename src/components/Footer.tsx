@@ -89,7 +89,7 @@ export function Footer() {
             : prices, releases and giveaways for every card game.
           </p>}
           <p className="mt-3 text-xs text-muted">
-            <RateUsLink className="font-semibold text-ink underline decoration-line underline-offset-2 hover:decoration-ink">Rate us</RateUsLink>
+            <RateUsLink className="inline-flex min-h-8 items-center font-semibold text-ink underline decoration-line underline-offset-2 hover:decoration-ink">Rate us</RateUsLink>
             {" · "}
             {/* One link to the page that lists our other sites (2026-11-08): the other card sites named on every page were
                 thousands of site-wide links between our own sites, the pattern Google's link-spam policy warns about. */}
