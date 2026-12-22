@@ -22,6 +22,8 @@ import { ebayQueryOf, lineOfSet, tcgplayerSlugOf } from "@/lib/lines";
 import { isPreorder } from "@/lib/preorders";
 import { ebayQueryFor, jsonLdOffers, orderable, productOffers, storeCounts } from "@/lib/product-page";
 import { PriceTable } from "@/components/PriceTable";
+import { BestNow, type Best } from "@/components/BestNow";
+import { deliveredTotalOf, priceRows } from "@/lib/price-rows";
 import { VaultOwn } from "@/components/vault/VaultOwn";
 import { PriceAlert } from "@/components/PriceAlert";
 import { KeepUpStrip } from "@/components/KeepUpStrip";
@@ -162,9 +164,16 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const usLow = quote?.preorder ? null : quote;
   const timing = buyTiming({ heading: name, series: storeLowsOf(p).US ?? [], today: historyThrough(), now: usLow ? { cents: usLow.cents, store: sourceNameServer(usLow) } : null, money: (c) => money(c) });
   // Every sealed product gets an Amazon row (owner, 2026-12-18), a priced one only with a live API price.
+  const shipped = shippedOffers(e.offers);
+  // The headline price of every market: the row the table marks "Best price" (components/BestNow.tsx).
+  const best: Partial<Record<Market, Best>> = {};
+  for (const mk of MARKETS) {
+    const { cheapest: o, cheapestBasis: basis } = priceRows(shipped.offers, mk);
+    if (o) best[mk] = { cents: basis === "delivered" ? deliveredTotalOf(o) ?? o.cents : o.cents, currency: o.currency, store: sourceNameServer(o as Offer), basis, from: basis === "delivered" && o.shippingMaxCents != null && o.shippingMaxCents !== o.shippingCents, preorder: !!o.preorder };
+  }
   const amazon = p.kind === "sealed" ? amazonCells(p.id, amazonSearchUrls(`${SITE.game} ${name}`)) : null;
   return (
-    <article className="flex flex-col gap-8">
+    <article className="flex flex-col gap-8 max-sm:[&>nav[aria-label=Breadcrumb]]:-mb-5 max-sm:[&>nav[aria-label=Breadcrumb]]:-mt-4">
       {/* Product markup only when a real in-stock US offer backs it (2026-11-04,
           DECISIONS.md): Google treats a Product with none of offers, review or
           aggregateRating as an error, so a card with only a reference price
@@ -197,7 +206,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
       {/* Game, then set, then product (Cardmarket's hierarchy, DECISIONS.md 2026-11-18): each crumb is a real hub. */}
       <Breadcrumbs items={[(set && lineOfSet(set) && (gameHubOfLine(lineOfSet(set)!.id) ?? "/") !== "/") ? { name: lineOfSet(set)!.short, href: gameHubOfLine(lineOfSet(set)!.id)! } : { name: "Sealed", href: "/sealed" }, ...(set ? [{ name: set.name, href: `/sets/${set.slug}` }] : []), { name }]} />
       {/* Sticky jump links (owner's UX review, P1 13: the page was ~9,500px tall). */}
-      <JumpLinks links={[{ id: "prices", label: "Prices" }, { id: "history", label: "History" }, { id: "facts", label: "Facts" }, { id: "faq", label: "Is it worth it?" }]} />
+      <JumpLinks className="hidden md:block" links={[{ id: "prices", label: "Prices" }, { id: "history", label: "History" }, { id: "facts", label: "Facts" }, { id: "faq", label: "Is it worth it?" }]} />
       {/* Phones: the two columns are `contents`, so their parts interleave by `order`: the name and price, the prices, the price
           history, the price alert, the facts, the read (Fiverr usability review, 2026-11-25: "the price history should really be
           above" the email form). From md the columns are boxes again and the orders reset. */}
@@ -225,23 +234,16 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             {/* The Share button wraps under the name on a narrow phone rather than sitting on top of it (2026-12-07). */}
             <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
               {p.image && <img src={imageAt(p.image, "200w")!} alt={name} className="w-20 shrink-0 rounded-md md:hidden" width={80} height={112} />}
-              <h1 className="min-w-[11rem] flex-1 font-display text-2xl font-bold tracking-tight md:text-3xl">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
+              <h1 className="min-w-[11rem] flex-1 font-display text-2xl font-bold tracking-tight md:text-3xl">{name}{p.number && <> <span className="text-muted">{p.number}</span></>} price</h1>
               <ShareButton path={`/card/${p.slug}`} name={`${name}${p.number ? ` ${p.number}` : ""}`} medium={p.kind === "sealed" ? "sealed" : "card"} offers={e.offers} image={imageAt(p.image, "400w")} refUsd={ref} compact className="mt-1" />
             </div>
             {/* One quotable sentence, straight after the name (GEO, Bill 18 Dec 2026; the first line since 22 Dec, lib/answer-lines.ts):
                 price, store, the day and who checked. Phones skip it: the price table comes first there. */}
             <AnswerLine lines={byMarket((mk) => productAnswer({ name, upcoming: !!set && isPreorder(set), offers: e.offers, day: dayOf(m?.updatedAt), dayRead: (o) => dayOf(checked[o.source]), storeName: sourceNameServer }, mk))} className="mt-2 hidden text-sm sm:grid" />
-            <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
-              <p><span className="tabular font-display text-3xl font-bold text-ink">{marketPrice(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
-              <p className="text-sm">7d <span className={(e.change7d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={(e.change30d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
-              {/* Phones skip the count and the US quote: the table's heading right below says how many stores, and the quote is
-                  US-only for every market (design pass 2026-12-16: the price table started at 831px on a 390px phone). */}
-              <p className="hidden text-sm text-muted sm:block">
-                {inStock.length > 0 && <>{inStock.length} in-stock listing{inStock.length === 1 ? "" : "s"}</>}
-                {inStock.length > 0 && preorders.length > 0 && " · "}
-                {preorders.length > 0 && <>{preorders.length} pre-order listing{preorders.length === 1 ? "" : "s"}</>}
-                {inStock.length + preorders.length ? " worldwide" : "No current listings"}
-              </p>
+            <div className="mt-3 flex flex-col gap-1">
+              <BestNow best={best} reference={marketPrice(ref)} />
+              <p className="text-sm text-muted">{Object.keys(best).length > 0 && ref != null && <>TCGplayer market <b className="tabular font-semibold text-ink">{marketPrice(ref)}</b> · </>}7d <span className={(e.change7d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={(e.change30d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
+              {inStock.length + preorders.length === 0 && <p className="text-sm text-muted">No current listings</p>}
             </div>
             {pack && packCents != null && (
               <p className="mt-2 text-sm text-muted">Single pack: <b className="tabular text-ink">{marketPrice(packCents)}</b> TCGplayer market · <Link className="link" href={`/card/${pack.slug}`}>compare single pack prices</Link></p>
@@ -267,10 +269,10 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           </header>
           <section id="prices" className="order-2 min-w-0 scroll-mt-28 md:order-none">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
-              <h2 className="text-lg font-bold">{storesOpen > 0 ? `Where to buy it now: ${storesOpen} store${storesOpen === 1 ? "" : "s"} in stock` : storesPre > 0 ? `Pre-order at ${storesPre} store${storesPre === 1 ? "" : "s"} worldwide` : "Compare prices"}</h2>
+              <h2 className="text-lg font-bold">{storesOpen > 0 ? `Where to buy it now: ${storesOpen} store${storesOpen === 1 ? "" : "s"} in stock worldwide` : storesPre > 0 ? `Pre-order at ${storesPre} store${storesPre === 1 ? "" : "s"} worldwide` : "Compare prices"}</h2>
               <CheckedAgo at={m?.updatedAt} />
             </div>
-            <PriceTable ebayQuery={ebayQuery} tcgUrl={p.tcgUrl || undefined} {...shippedOffers(e.offers)} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checked={checked} />
+            <PriceTable ebayQuery={ebayQuery} tcgUrl={p.tcgUrl || undefined} {...shipped} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checked={checked} />
               {options.length > 0 && <SetOption options={options} />}
               {sameSetCase && (
                 <Link href={`/card/${sameSetCase.slug}`} prefetch={false} data-case-link=""

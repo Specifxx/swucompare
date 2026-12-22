@@ -137,7 +137,7 @@ export default function Home() {
 
   const boxes = hubs.some((h) => h.slug === "booster-box");
   // The hero's product window: the three most-opened products with a photo.
-  const showcase = popular.filter((i) => i.image).slice(0, 3);
+  const showcase = popular.filter((i) => i.image && i.prices.US).slice(0, 3);
 
   return (
     <div className="home-tidy">

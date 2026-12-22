@@ -12,7 +12,7 @@ import { xpSeen } from "@/lib/xp";
 import { AmazonPrice, AMAZON_PRICE_DISCLAIMER } from "./AmazonPrice";
 import type { AmazonCell } from "@/lib/amazon-live";
 import { SITE } from "@/site.config";
-import { CURRENCY, MARKETS, MARKET_LABEL, type Market, type Offer } from "@/lib/site-types";
+import { CURRENCY, MARKETS, MARKET_LABEL, marketIn, type Market, type Offer } from "@/lib/site-types";
 import { money } from "@/lib/format";
 import { Flag } from "./Flag";
 import { ebaySearchUrl, goHref, isPaidSource, subId, tagged } from "@/lib/affiliate";
@@ -149,7 +149,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
         {storesPre > 0 && <> · {storesPre} store{storesPre === 1 ? "" : "s"} taking pre-orders</>}
       </span>
       {measured && !compact && !maxRows && <ShipModeSwitch mode={mode} />}
-      {!compact && switchMarket && <span className="flex flex-wrap gap-1" role="group" aria-label="Show prices for">
+      {!compact && switchMarket && <span className={`${rows.length ? "hidden sm:flex" : "flex"} flex-wrap gap-1`} role="group" aria-label="Show prices for">
         {MARKETS.map((m) => (
           <button key={m} type="button" onClick={() => setMarket(m)} aria-pressed={m === market} className={`inline-flex min-h-10 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold transition-colors ${m === market ? "border-ink bg-ink text-surface" : "border-line bg-surface text-ink hover:border-ink/30"}`}>
             <Flag code={m} />{m}
@@ -174,14 +174,15 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
       <td className="px-2 py-2.5 sm:px-3">
         <span className="font-medium text-ink [overflow-wrap:anywhere]">{ebayMarket === "US" ? "eBay" : `eBay ${ebayMarket}`}</span>
         <span className="ad-pill ml-2">Ad</span>
-        <StoreVote url={ebaySearchUrl(ebayQuery, ebayMarket)} name={ebayMarket === "US" ? "eBay" : `eBay ${ebayMarket}`} className="ml-2 hidden text-muted sm:inline-flex" />
+        <span className="row-vote"><StoreVote url={ebaySearchUrl(ebayQuery, ebayMarket)} name={ebayMarket === "US" ? "eBay" : `eBay ${ebayMarket}`} /></span>
+        {est && <span className="block text-xs leading-tight text-muted sm:hidden">Estimate · not eBay&apos;s price</span>}
         {ebayCart && <span className="block sm:hidden"><CartAddButton {...ebayCart} inline className="text-xs" /></span>}
       </td>
       <td className="hidden px-3 py-2.5 text-xs text-muted sm:table-cell">New and sealed listings, cheapest first</td>
       {est ? (
         <td className="px-2 py-2.5 sm:px-3 text-right text-muted" data-estimate title={`Our estimate: 2.5% under the lowest of ${est.n} in-stock store price${est.n === 1 ? "" : "s"} here today. Not eBay's price; check theirs before you buy.`}>
-          <span className="font-mono italic">≈ {money(est.cents, cur)}</span>
-          <span className="block text-xs leading-tight">Estimate · not eBay&apos;s price</span>
+          <span className="tabular-nums">≈ {money(est.cents, cur)}</span>
+          <span className="hidden text-xs leading-tight sm:block">Estimate · not eBay&apos;s price</span>
         </td>
       ) : (
         <td className="px-2 py-2.5 sm:px-3 text-right text-xs text-muted">See prices</td>
@@ -189,7 +190,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
       <td className="px-2 py-2.5 sm:px-3 text-right">
         <span className="inline-flex items-center justify-end gap-2">
           {ebayCart && <CartAddButton {...ebayCart} className="hidden text-muted sm:inline-flex" />}
-          <a href={goHref({ url: ebaySearchUrl(ebayQuery, ebayMarket), source: "ebay", market }, productId, `${page}_pinned_search`, { pos: 1 })} rel="sponsored nofollow noopener" target="_blank" className="btn-primary min-h-11 whitespace-nowrap px-2.5 py-1.5 sm:px-3">
+          <a href={goHref({ url: ebaySearchUrl(ebayQuery, ebayMarket), source: "ebay", market }, productId, `${page}_pinned_search`, { pos: 1 })} rel="sponsored nofollow noopener" target="_blank" className="btn-soft min-h-11 whitespace-nowrap px-2.5 py-1.5 sm:px-3">
             Check eBay <span aria-hidden="true" className="hidden sm:inline">↗</span>
           </a>
         </span>
@@ -204,7 +205,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
       <td className="px-2 py-2.5 sm:px-3">
         <span className="font-medium text-ink [overflow-wrap:anywhere]">TCGplayer</span>
         <TcgSaleChip className="ml-2" />
-        <StoreVote url={tcgUrl} name="TCGplayer" className="ml-2 hidden text-muted sm:inline-flex" />
+        <span className="row-vote"><StoreVote url={tcgUrl} name="TCGplayer" /></span>
         {tcgCart && <span className="block sm:hidden"><CartAddButton {...tcgCart} inline className="text-xs" /></span>}
       </td>
       <td className="hidden px-3 py-2.5 text-xs text-muted sm:table-cell">Sealed listings on TCGplayer</td>
@@ -224,7 +225,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
       <div className="overflow-hidden rounded-xl border border-dashed border-line">
         {picker}
         {(ebaySearchRow || tcgSearchRow) && <table className="w-full text-sm"><tbody>{ebaySearchRow}{tcgSearchRow}</tbody></table>}
-        <p className="p-4 text-sm text-muted">No store listings in {MARKET_LABEL[market]} right now. Try another market above{ebaySearchRow || tcgSearchRow ? ", or check the links above" : ""}.</p>
+        <p className="p-4 text-sm text-muted">No store in {marketIn(market)} lists this yet. {compact ? "You can change country at the top of the page" : "Try another market above"}{ebaySearchRow || tcgSearchRow ? ", or check the links above" : ""}.</p>
         {product && <div className="px-4 pb-3"><ReportPrice product={product} region={market} buttonClassName="btn-ghost px-2.5 py-1.5 sm:px-3" /></div>}
       </div>
     );
@@ -262,9 +263,10 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
     <tr data-amazon-row className={`border-t border-line ${PIN_OUTLINE.amazon}`}>
       <td className="px-2 py-2.5 sm:px-3">
         <span className="font-medium text-ink [overflow-wrap:anywhere]">Amazon</span>
-        <StoreVote url={amazonUrl} name="Amazon" className="ml-2 hidden text-muted sm:inline-flex" />
-        {amazonCart && <span className="block sm:hidden"><CartAddButton {...amazonCart} inline className="text-xs" /></span>}
         <span className="ad-pill ml-2">Ad</span>
+        <span className="row-vote"><StoreVote url={amazonUrl} name="Amazon" /></span>
+        {!amazonLive && est && <span className="block text-xs leading-tight text-muted sm:hidden">Estimate · not Amazon&apos;s price</span>}
+        {amazonCart && <span className="block sm:hidden"><CartAddButton {...amazonCart} inline className="text-xs" /></span>}
       </td>
       <td className="hidden px-3 py-2.5 text-xs text-muted sm:table-cell">{amazonLive ? "New, in stock on Amazon" : "Search results on Amazon"}</td>
       {amazonLive ? (
@@ -272,8 +274,8 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
       ) : (
         est ? (
           <td className="px-2 py-2.5 sm:px-3 text-right text-muted" data-amazon-estimate title={`Our estimate: 2.5% under the lowest of ${est.n} in-stock store price${est.n === 1 ? "" : "s"} here today. Not Amazon's price; check theirs before you buy.`}>
-            <span className="font-mono italic">≈ {money(est.cents, cur)}</span>
-            <span className="block text-xs leading-tight">Estimate · not Amazon&apos;s price</span>
+            <span className="tabular-nums">≈ {money(est.cents, cur)}</span>
+            <span className="hidden text-xs leading-tight sm:block">Estimate · not Amazon&apos;s price</span>
           </td>
         ) : (
           <td className="px-2 py-2.5 sm:px-3 text-right text-xs text-muted" data-amazon-search>See price</td>
@@ -283,8 +285,8 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
         <span className="inline-flex items-center justify-end gap-2">
           {amazonCart && <CartAddButton {...amazonCart} className="hidden text-muted sm:inline-flex" />}
           {/* The Amazon row uses the site's own buy button, like every other row (mobile fixes 2026-12-02, DexCompare BUG-02): no amber. */}
-          <a href={goHref({ url: amazonUrl, source: "amazon", market }, productId, `${page}_pinned`)} rel="sponsored nofollow noopener" target="_blank" className="btn-primary min-h-11 whitespace-nowrap px-2.5 py-1.5 sm:px-3">
-            {amazonLive ? "View deal" : "Check Amazon"} <span aria-hidden="true" className="hidden sm:inline">↗</span>
+          <a href={goHref({ url: amazonUrl, source: "amazon", market }, productId, `${page}_pinned`)} rel="sponsored nofollow noopener" target="_blank" className="btn-soft min-h-11 whitespace-nowrap px-2.5 py-1.5 sm:px-3">
+            {amazonLive ? "View deal" : "Check price"} <span aria-hidden="true" className="hidden sm:inline">↗</span>
           </a>
         </span>
       </td>
@@ -338,9 +340,11 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
                     {/* The cheapest row by delivered total, TCGplayer included, gets the big Best price badge (BUG-02). */}
                     {/* Never a delivered claim for a row whose shipping is unknown (Reddit feedback, 2026-12-21): "Lowest price" then. */}
                     {o === cheapest && <span className="best-pill ml-2">{cheapestBasis === "delivered" || !measured ? "Best price" : "Lowest price"}</span>}
+                    {/* eBay and TCGplayer rows are affiliate links: the small Ad tag, as the rules say (6 Dec 2026). */}
+                    {(o.source === "ebay" || o.source === "tcgplayer") && <span className="ad-pill ml-2">Ad</span>}
                     {o.source === "tcgplayer" ? <TcgSaleChip className="ml-2" /> : null}
                     {o.stale ? <StaleAge at={o.checkedAt} /> : null}
-                    <StoreVote url={o.url} name={sourceName(o)} className="ml-2 hidden text-muted sm:inline-flex" />
+                    <span className="row-vote"><StoreVote url={o.url} name={sourceName(o)} /></span>
                     {/* Phones: when the price was last read, not a bare "In stock" (BUG-08). */}
                     {o.inStock && !o.stale && o.preorder && <span className="block text-xs text-pre sm:hidden">Pre-order{checked?.[o.source] && <> · Checked <LiveAgo iso={checked[o.source]} initial={ago(checked[o.source])} /></>}</span>}
                     {o.inStock && !o.stale && !o.preorder && checked?.[o.source] && <span className="block text-xs text-muted sm:hidden">In stock as of <LiveAgo iso={checked[o.source]} initial={ago(checked[o.source])} /></span>}
@@ -348,8 +352,6 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
                     {o.inStock && (
                       <span className="block sm:hidden"><CartAddButton href={tagged(o.url, subId(o.market, `${page}_cart`, productId), { checkout: true })} productUrl={o.url} storeName={sourceName(o)} title={product ?? cartTitle ?? o.title} detail={o.printing && o.printing !== "Normal" ? o.printing : null} priceCents={o.cents} currency={o.currency} image={image} inline className="text-xs" /></span>
                     )}
-                    {/* eBay and TCGplayer rows are affiliate links: the small Ad tag, as the rules say (6 Dec 2026). */}
-                    {(o.source === "ebay" || o.source === "tcgplayer") && <span className="ad-pill ml-2">Ad</span>}
                   </td>
                   <td className="hidden px-3 py-2.5 text-xs text-muted sm:table-cell">
                     {o.printing && o.printing !== "Normal" && <span className="tag mr-1">{o.printing}</span>}
@@ -382,7 +384,7 @@ export function PriceTable({ ebayQuery, tcgUrl, offers, fx, productId, page, com
                         ship {o.shippingCents === o.shippingMaxCents ? money(o.shippingMaxCents!, o.currency) : `${o.shippingCents ? money(o.shippingCents, o.currency) : "free"}–${money(o.shippingMaxCents!, o.currency)}`}
                       </span>
                     )}
-                    {measured && o.inStock && unknownShip(o) && <span className="block text-xs font-normal text-muted sm:hidden">+ shipping (unknown)</span>}
+                    {measured && o.inStock && unknownShip(o) && <span className="block text-xs font-normal text-muted sm:hidden">+ shipping</span>}
                     {c != null && <span className="block text-xs font-normal text-muted">{o.source === "tcgplayer" ? "" : "≈ "}{money(c, cur)}</span>}
                   </td>
                   <td className="px-2 py-2.5 sm:px-3 text-right">
@@ -510,7 +512,7 @@ function ShipModeSwitch({ mode }: { mode: "price" | "total" }) {
 function SummaryLine({ s, cur }: { s: PriceSummary; cur: string }) {
   const basis = s.basis === "delivered" ? "delivered" : "item price";
   return (
-    <p className="w-full text-xs text-muted" data-price-summary={s.basis}>
+    <p className="hidden w-full text-xs text-muted sm:block" data-price-summary={s.basis}>
       Lowest {basis} <b className="text-ink tabular-nums">{money(s.lowest, cur)}</b>
       {s.median != null && (
         <>
@@ -528,12 +530,15 @@ function ShipNote({ market, shipTo, offers }: { market: Market; shipTo?: Partial
   const days = offers.filter((o) => o.market === market && o.shippingMeasuredAt).map((o) => o.shippingMeasuredAt!).sort();
   const where = shipTo?.[market]?.length ? listOf(shipTo[market]!) : `addresses in ${MARKET_LABEL[market]}`;
   return (
-    <p className="border-t border-line px-3 py-2 text-xs text-muted">
+    <details className="border-t border-line px-3 text-xs text-muted">
+      <summary className="flex min-h-11 cursor-pointer items-center hover:text-ink">How shipping is worked out</summary>
+      <p className="pb-3">
       Shipping is each store&apos;s own checkout quote for one item at that price, sent to {where}
       {days.length ? ` (measured ${days[0] === days[days.length - 1] ? days[0] : `${days[0]} to ${days[days.length - 1]}`})` : ""}. Totals are before tax and
       duties, and the store&apos;s checkout is final. A range means the cost depends on where you are; &quot;from&quot; totals use the
       cheapest address. Stores whose shipping is unknown rank after every known total and are left out of the delivered low and median.
-    </p>
+      </p>
+    </details>
   );
 }
 

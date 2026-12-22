@@ -68,7 +68,9 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
   const pre = isPreorder(s);
   const copy = PREORDER_COPY.sets[s.slug];
   const fx = meta()?.fx ?? { USD: 1 };
-  const sealed = sealedInSet(s.id);
+  // A product somebody sells comes before one nobody lists yet.
+  const listed = (id: number) => priceOf(id).offers.some((o) => o.inStock && o.market === "US");
+  const sealed = [...sealedInSet(s.id)].sort((a, b) => Number(listed(b.id)) - Number(listed(a.id)));
   const chase = byValue(productsInSet(s.id).filter((p) => p.kind === "card")).filter((p) => refCents(p.id)).slice(0, 12);
   const days = daysUntil(s.releasedOn);
   const others = preorderSetList().filter((x) => x.id !== s.id);

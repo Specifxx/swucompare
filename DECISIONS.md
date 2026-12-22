@@ -3551,3 +3551,23 @@ pages (`lib/answer-lines.ts`, `components/AnswerLine.tsx`; ported from TCG Price
 - The HTML carries the US line; a visitor elsewhere sees their own market's. The longest of the six versions keeps the height, so the
   switch moves nothing.
 - Titles, headings and internal links are unchanged (Google freeze to 25 December). `tests/answer-lines.test.ts`.
+
+## 2026-12-22: Clean and easy to understand: the price first, one typeface, fewer controls
+
+Owner, 22 Dec: "our new sites we need opus to show some love to as well"; "apple and google's selling point is that they are clean and
+easy to understand. We want to be the same". The same change on FabCompare and SWUCompare.
+
+- **The headline price is one you can pay** (`BestNow.tsx`): the row the table marks "Best price" in the visitor's market, with the store and
+  whether shipping is in it. TCGplayer's market price, the headline until now, is the small line below it; it is the headline again only
+  where no store has the product.
+- **Phones reach the prices sooner**: the jump links, the six market buttons (the header has the same picker) and the median line show from
+  tablet size up; the shipping footnote is folded under "How shipping is worked out".
+- **Every row looks the same**: the Amazon and "Check eBay" buttons were still filled in the brand colour; they are `.btn-soft` like the
+  stores' (owner, 2026-12-05). The Ad tag sits right after the name. The thumbs show when a row is pointed at or focused; phones never drew them on
+  purpose, but the component's inline display beat the class that hid them.
+- **One typeface**: figures are Archivo with even-width digits, not IBM Plex Mono (`--v2-mono` in the `clean` block of `globals.css`).
+- **Fixed**: the hero's rings made the desktop home page 290px wider than the screen; the site header's hairline was drawn on every heading
+  block inside a page, through its search field and buttons; the guides row started off the left edge on a phone; the game's name was
+  repeated on every tile of a one-game site; a product nobody lists yet came before the one on pre-order.
+- **Dead links**: "Apply for the Store spotlight" went to `/advertise`, which this site does not have (left out until there is a page for it), and a
+  product type without a hub page linked to a 404 (`sealedHref`).
