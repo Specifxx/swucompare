@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
-import { byValue, products } from "@/lib/data";
+import { byValue, meta, products } from "@/lib/data";
+import { byMarket, dayOf, gameAnswer } from "@/lib/answer-lines";
+import { AnswerLine } from "@/components/AnswerLine";
 import { rankProducts } from "@/lib/home-demand";
 import { InlineAds } from "@/components/InlineAds";
 import { adSearch, cardAds } from "@/lib/card-ads";
@@ -39,7 +41,8 @@ export default function Sealed() {
     <div className="flex flex-col gap-12 sm:gap-16">
       <header>
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} booster box and sealed prices</h1>
-        <p className="mt-3 text-sm text-muted">The most popular products of each type. Open any product to compare every store, or a type for all of it. Upcoming sets are on the <Link href="/preorders" className="underline">pre-orders</Link> page.</p>
+        <AnswerLine lines={byMarket((mk) => gameAnswer({ short: SITE.gameShort, items: sealed.map(hubItem), day: dayOf(meta()?.updatedAt), today: todayIso(), storeName }, mk))} />
+        <p className="mt-2 text-sm text-muted">The most popular products of each type. Open any product to compare every store, or a type for all of it. Upcoming sets are on the <Link href="/preorders" className="underline">pre-orders</Link> page.</p>
         {types.length > 1 && (
           <nav aria-label="Product types" className="mt-5">
             {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}

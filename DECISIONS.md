@@ -3532,3 +3532,16 @@ and links the shop, not us.
   no search result changes. A person's click is unchanged. To undo it, delete the `isAiReader` line in `app/go/route.ts`.
 - MTG Compare links straight to its stores and is left as the comparison. Read about 5 January: ChatGPT visitors for each page it
   opened (before: DexCompare 2.9%, MTG Compare 2.9%, TCG Prices 3.7%). `tests/ai-reader.test.ts`.
+
+## 2026-12-22: The first line under a heading is today's answer (owner: "how important AEO is so we need to focus")
+
+Free ChatGPT answers from its own index, which keeps a page's address, its title and about 200 characters from the heading on; nine in
+ten of those answers open no page. Our first line was "Every store we track with a … listing". It is now what is cheapest, at which
+store, on which day, and that SWUCompare checked: on /preorders, /preorders/<set>, /sets/<set>, /sealed, /sealed/<type> and the product
+pages (`lib/answer-lines.ts`, `components/AnswerLine.tsx`; ported from TCG Prices, tcgcompare #487, without its single-card lines).
+
+- Store prices only: never eBay, Amazon or TCGplayer as "the cheapest"; TCGplayer's market price stands in, named as that, when no
+  store has the set in the market. Never a converted price, never a day we could not read.
+- The HTML carries the US line; a visitor elsewhere sees their own market's. The longest of the six versions keeps the height, so the
+  switch moves nothing.
+- Titles, headings and internal links are unchanged (Google freeze to 25 December). `tests/answer-lines.test.ts`.

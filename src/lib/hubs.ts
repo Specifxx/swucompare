@@ -2,9 +2,14 @@
 // sealed product type (/sealed/<type>). Only hubs with products exist, so the
 // sitemap never lists an empty page.
 import { SITE } from "@/site.config";
-import type { CardHubConfig, Product } from "@/lib/site-types";
-import { byValue, products, productsInSet, refCents, setById, sets, worthFeaturing } from "@/lib/data";
-import { preorderSets, todayIso } from "@/lib/preorders";
+import type { CardHubConfig, Product, SetInfo } from "@/lib/site-types";
+import { byValue, meta, priceOf, products, productsInSet, refCents, setById, sets, worthFeaturing } from "@/lib/data";
+import { dayOf, type SetInput } from "@/lib/answer-lines";
+import { seoSet, setPhrase } from "@/lib/game-seo";
+import { shortName } from "@/lib/names";
+import { isPreorder, preorderSets, todayIso } from "@/lib/preorders";
+import { productOffers } from "@/lib/product-page";
+import { storeName } from "@/lib/share";
 import { PREORDER_COPY } from "@/content/preorders";
 import { slugify } from "@/lib/slug";
 
@@ -14,7 +19,7 @@ const raritySlug = (r: string) => slugify(r.replace(/\+/g, " plus "));
 export const SEALED_ORDER = ["Booster Box", "Case", "Illumineer's Trove", "Booster Pack", "Sleeved Pack", "Starter Deck", "Structure Deck", "Deck Display", "Tin", "Special Edition", "Collection", "Prerelease", "Deck", "Other"];
 export const SEALED_PLURAL: Record<string, string> = { "Booster Box": "Booster boxes", Case: "Cases", "Illumineer's Trove": "Illumineer's Troves", "Booster Pack": "Booster packs", "Sleeved Pack": "Sleeved packs", "Starter Deck": "Starter decks", "Structure Deck": "Structure decks", "Deck Display": "Deck displays", Tin: "Tins", "Special Edition": "Special editions", Collection: "Collections and gift sets", Prerelease: "Prerelease kits", Deck: "Decks", Other: "Other sealed" };
 
-export interface Hub { slug: string; label: string; items: Product[] }
+export interface Hub { slug: string; label: string; items: Product[]; /** The product type, on a sealed hub. */ type?: string }
 
 export function rarityHubs(): Hub[] {
   const cards = products().filter((p) => p.kind === "card" && p.rarity);
@@ -29,7 +34,7 @@ export function rarityHubs(): Hub[] {
 export function sealedHubs(): Hub[] {
   const sealed = products().filter((p) => p.kind === "sealed");
   return SEALED_ORDER.filter((t) => t !== "Other")
-    .map((t) => ({ slug: slugify(t), label: SEALED_PLURAL[t] ?? t, items: byValue(sealed.filter((p) => p.sealedType === t)) }))
+    .map((t) => ({ slug: slugify(t), label: SEALED_PLURAL[t] ?? t, type: t, items: byValue(sealed.filter((p) => p.sealedType === t)) }))
     .filter((h) => h.items.length);
 }
 
@@ -62,6 +67,19 @@ export function sealedInSet(setId: number): Product[] {
     return i < 0 ? SEALED_ORDER.length : i;
   };
   return byValue(productsInSet(setId).filter((p) => p.kind === "sealed" && p.sealedType !== "Insert")).sort((a, b) => rank(a.sealedType) - rank(b.sealedType));
+}
+
+/** What the line under a set's heading is written from (lib/answer-lines.ts): its products and their offers, as the page shows them. */
+export function setAnswerInput(s: SetInfo): SetInput {
+  const upcoming = isPreorder(s);
+  return {
+    phrase: setPhrase(s),
+    set: seoSet(s).name,
+    upcoming,
+    products: sealedInSet(s.id).map((p) => ({ name: shortName(p.name), sealedType: p.sealedType, tcgCents: refCents(p.id), offers: productOffers(priceOf(p.id).offers, upcoming) })),
+    day: dayOf(meta()?.updatedAt),
+    storeName,
+  };
 }
 
 /** Sets with at least one sealed product (not counting inserts): the only sets with a page on a sealed-only site, newest first. */
