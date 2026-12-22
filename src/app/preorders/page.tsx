@@ -34,7 +34,7 @@ export default function Preorders() {
   // Soonest first, but a set nobody lists yet waits under the ones a visitor can order today.
   const upcoming = list.filter((s) => isPreorder(s)).sort((a, b) => Number(!sealedInSet(a.id).length) - Number(!sealedInSet(b.id).length));
   const recent = list.filter((s) => !isPreorder(s));
-  const answers = upcoming.map(setAnswerInput);
+  const answers = upcoming.map((s) => setAnswerInput(s));
   const card = (s: (typeof list)[number]) => {
     const sealed = sealedInSet(s.id);
     const box = sealed.find((p) => p.sealedType === "Booster Box") ?? sealed[0];
