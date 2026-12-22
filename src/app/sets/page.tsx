@@ -50,7 +50,7 @@ export default function Sets() {
           <section key={line?.id ?? "all"} id={line?.slug} data-ff-group className="ff-group scroll-mt-24">
             {line && (
               <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-                <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl"><Link className="hover:underline" href={`/games/${line.slug}`}>{line.name} sets</Link></h2>
+                <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">{line.name} sets</h2>
                 <span className="text-sm text-muted">{list.length} set{list.length === 1 ? "" : "s"}</span>
               </div>
             )}

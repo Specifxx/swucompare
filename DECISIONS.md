@@ -3511,6 +3511,12 @@ ranks by price + known shipping by default, with an "Item price" switch; a store
 every known total, is left out of the delivered low and median and is never called the cheapest delivered. Until the first sync with
 the file, no row is measured and the table is unchanged.
 
+## 2026-12-22: Crawl audit: pages Google can read whole, and reach
+
+Bill: "I want fully optimised for crawling", and visitors first. From a crawl of the network's sites as phone and desktop Google.
+
+- **No links to pages this site does not have.** The sets page's heading linked /games/<game> (a 301 to the home page) and List your store linked /advertise (a 404).
+
 ## 2026-12-21: A shared link can name its region (?m=)
 
 Reddit feedback: a link shared with UK prices opened in the reader's own region. `PrefsProvider` now honours `?m=US|UK|CA|AU|EU|SG`
