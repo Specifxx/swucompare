@@ -3584,6 +3584,10 @@ easy to understand. We want to be the same". The same change on FabCompare and S
 - `scripts/wait-release.sh` holds the ping until Vercel says this run's own commit is live. Not live: nothing is sent or recorded, and the
   pages stay due. The ops check "Bing ping" is amber after three days without an accepted ping.
 
+## 2026-12-22: The quick view's first screen shows a whole shop button
+
+Measured on the live site on 22 Dec (iPhone SE 375x553, iPhone 390x664, tablet, laptop 1366x657) after the "View deal at" button left the quick views: on a phone the first screen of the panel had no whole shop button. Here the name, Share, a 120px band for the photo and the table's summary filled it. Now on a phone the photo is a 64px thumbnail beside the name and the full-page button at the foot is slimmer; from sm nothing changed. No button and no ad was added. Measured on a local run of TCG Prices: 2 whole buttons at 320 and 375px, 4 at 390px, 7 on a tablet, 3 on a laptop.
+
 ## 2026-12-22: Released the same day, on the owner's yes
 
 The owner asked for one urgent release of everything merged on 22 December ("When all pending tasks are done do an urgent deploys of all
