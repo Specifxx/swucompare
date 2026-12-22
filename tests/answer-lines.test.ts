@@ -6,8 +6,9 @@ import { readFileSync } from "node:fs";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AnswerLine } from "@/components/AnswerLine";
-import { byMarket, dayOf, gameAnswer, plainBox, preordersAnswer, productAnswer, setAnswer, withoutSet, type AnswerProduct, type SetInput } from "@/lib/answer-lines";
+import { byMarket, dayOf, gameAnswer, plainBox, preordersAnswer, productAnswer, setAnswer, wantedAnswer, withoutSet, type AnswerProduct, type SetInput, type WantedBox } from "@/lib/answer-lines";
 import { partsText } from "@/lib/answer-parts";
+import { homeLine } from "@/lib/home-line";
 import type { HubItem } from "@/lib/hub-snippet";
 import { CURRENCY, type Market, type Offer } from "@/lib/site-types";
 
@@ -94,6 +95,28 @@ test("a product page opens with the cheapest store that can send it now, else sa
   assert.equal(line([], "US", { upcoming: true }), "SWUCompare found no store with Perfect Order Booster Box open for pre-order on 21 December 2026.");
 });
 
+const box = (name: string, label: string, ...offers: Offer[]): WantedBox => ({ name, label, offers });
+const wanted = (boxes: WantedBox[], market: Market = "US", day: string | null = DAY) => partsText(wantedAnswer(boxes, market, day, storeName));
+
+test("the home page opens with the box people open most that a store here has in stock, and that store", () => {
+  // A pre-order listing, in stock or not, is no box to have today: the next shop's price stands.
+  const homeworlds = box("Star Trek Play Booster Display", "Play Booster Display", ...NEVER, o("b", 9000, "US", { preorder: true }), o("b", 10995), o("a", 10495));
+  const boxes = [box("Star Trek Collector Booster Display", "Collector Booster Display", o("a", 36999)), homeworlds, box("Older Set Booster Box", "Booster Box", o("a", 21000, "SG"))];
+  assert.equal(wanted(boxes), "Cheapest Star Trek Play Booster Display in US stores, checked by SWUCompare on 21 December 2026: US$104.95 at Shop A.");
+  assert.equal(wanted(boxes, "SG"), "Cheapest Older Set Booster Box in Singapore stores, checked by SWUCompare on 21 December 2026: S$210.00 at Shop A.");
+  assert.equal(wanted([box("X", "Booster Box", ...NEVER)]), "", "a paid row, a stale one, a sold-out one and a pre-order are no store's box");
+  assert.equal(wanted(boxes, "UK"), "", "a market with no box in stock says nothing, it borrows no other market's");
+});
+
+test("today's own line holds a price, a store and a day in the first 200 characters, and names no paid row as a store", () => {
+  const home = homeLine();
+  assert.ok(home.US, "the server HTML carries the US line");
+  for (const [m, parts] of Object.entries(home)) {
+    assert.match(partsText(parts!).slice(0, 200), /checked by SWUCompare on \d{1,2} \w+ 20\d\d: .*[$£€]\d[\d,.]* at \S/, m);
+    assert.doesNotMatch(partsText(parts!), /TCGplayer|eBay|Amazon/);
+  }
+});
+
 test("a shop whose own name ends in a full stop ends the sentence with it, never two", () => {
   const co = (x: Offer) => (x.source === "a" ? "Geek & Co." : storeName(x));
   const line = byMarket((m) => setAnswer(set([p("Booster Box", [o("a", 10495)]), p("Bundle", [o("a", 3499)])], { storeName: co }), m)).US!;
@@ -118,7 +141,7 @@ test("the line is plain text in the HTML, the US one first, and the longest of t
 });
 
 test("on every page that has one, nothing but the share button stands between the heading and the line", () => {
-  for (const page of ["preorders/page", "preorders/[slug]/page", "sets/[slug]/page", "sealed/page", "sealed/[type]/page", "card/[slug]/page"]) {
+  for (const page of ["page", "preorders/page", "preorders/[slug]/page", "sets/[slug]/page", "sealed/page", "sealed/[type]/page", "card/[slug]/page"]) {
     const src = readFileSync(`src/app/${page}.tsx`, "utf8");
     const between = src.slice(src.indexOf("</h1>") + 5, src.indexOf("<AnswerLine"));
     assert.ok(src.includes("</h1>") && between.length > 0, `${page} has both`);
