@@ -31,7 +31,8 @@ export function generateMetadata(): Metadata {
 
 export default function Preorders() {
   const list = preorderSetList();
-  const upcoming = list.filter((s) => isPreorder(s));
+  // Soonest first, but a set nobody lists yet waits under the ones a visitor can order today.
+  const upcoming = list.filter((s) => isPreorder(s)).sort((a, b) => Number(!sealedInSet(a.id).length) - Number(!sealedInSet(b.id).length));
   const recent = list.filter((s) => !isPreorder(s));
   const answers = upcoming.map(setAnswerInput);
   const card = (s: (typeof list)[number]) => {

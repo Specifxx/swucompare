@@ -2542,3 +2542,38 @@ html:not([data-bx="on"]) .bx-only { display: none !important; }
   .answer-line > span, .answer-line::before { grid-area: 1 / 1; }
   .answer-line::before { content: attr(data-hold); visibility: hidden; }
 }
+
+/* clean:start (owner, 2026-12-22: "apple and google's selling point is that they are clean and easy to understand. We want to be the
+   same"; DECISIONS.md). One typeface: figures are Archivo with even-width digits, so a price reads as a price and not as code. */
+:root { --v2-mono: var(--v2-sans); }
+/* The thumbs under every store name wait for a pointer or the keyboard; the "Trusted" mark always shows. Touch screens keep them off the
+   row (they were meant to be hidden there, but the component's own inline display beat the class). */
+.row-vote { display: none; margin-left: 0.5rem; color: rgb(var(--muted)); }
+@media (min-width: 640px) {
+  .row-vote { display: inline; }
+}
+@media (hover: hover) and (min-width: 640px) {
+  .row-vote button:not([aria-pressed="true"]) { opacity: 0 !important; transition: opacity 120ms ease; }
+  tr:hover .row-vote button:not([aria-pressed="true"]), .row-vote:focus-within button:not([aria-pressed="true"]) { opacity: 0.7 !important; }
+}
+@media (max-width: 639.98px) {
+  /* The price table on a phone: the figures never wrap, the buttons line up. */
+  [data-store-prices] td:last-child, [data-store-prices] th:last-child { width: 1%; }
+  [data-store-prices] td.tabular-nums { white-space: nowrap; }
+  /* The guides row starts at the page's own margin, not at the edge of the glass. */
+  [data-home-guides] { scroll-padding-inline: 1rem; }
+  .store-hero-in { padding-top: 1.5rem; }
+  /* Penny is one friendly line on a phone, not a panel taller than the search. */
+  .store-hero .pg { gap: 8px; margin-top: 14px; align-items: flex-start; }
+  .store-hero .pg-cat { width: 40px; height: 37px; }
+  .store-hero .pg-say { padding: 0; border: 0; background: none; font-size: 13px; }
+  .store-hero .pg-hi { font-size: 13px; }
+  .store-hero .pg-long { display: none; }
+  .store-hero .pg-ex { padding: 10px 9px; font-size: 12.5px; }
+}
+/* The site header's bar and hairline (section 3 above) are for the site header: a heading block inside a page is a <header> too, and
+   it drew a line straight through its own search field and buttons. */
+main header { background: none !important; border-bottom: 0 !important; }
+/* The hero's rings are clipped at the edge of the glass: they made the page 290px wider than the screen. */
+.store-hero { overflow: clip; overflow-clip-margin: 0; }
+/* clean:end */

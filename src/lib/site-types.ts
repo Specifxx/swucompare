@@ -21,6 +21,9 @@ export const MARKET_LABEL: Record<Market, string> = {
   SG: "Singapore",
 };
 
+/** The market inside a sentence: "in the United States", "in Canada". */
+export const marketIn = (m: Market): string => (m === "US" || m === "UK" ? `the ${MARKET_LABEL[m]}` : MARKET_LABEL[m]);
+
 export interface StoreConfig {
   key: string;
   name: string;

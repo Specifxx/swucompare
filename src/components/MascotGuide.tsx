@@ -119,7 +119,7 @@ export function MascotGuide({
       </g>
       </svg>
       <div className="pg-say">
-        <span className="pg-hi">Hi, I&rsquo;m Penny!</span> New here? Search your first item. Try one of these:
+        <span className="pg-hi">Hi, I&rsquo;m Penny!</span><span className="pg-long"> New here? Search your first item.</span> Try one of these:
         <span className="pg-try">
           {examples.map((t) => (
             <button key={t} type="button" className="pg-ex" onClick={() => {
