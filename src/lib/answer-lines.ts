@@ -235,14 +235,49 @@ export function productAnswer(i: ProductInput, market: Market): Part[] {
 /** A booster box as the home page weighs it (lib/home-line.ts): its whole name, its name without the set, its offers. */
 export interface WantedBox { name: string; label: string; offers: readonly Offer[] }
 
+/** The next store asks at most a fifth more: a price far under every other store's is the likeliest to be a misread listing. */
+const BACKED = 1.2;
+/** The market's cheapest store row in stock and whether a second store asks about the same; null when it stands far below the next one. */
+export function lowest(offers: readonly Offer[], market: Market): { o: Offer; sure: boolean } | null {
+  const [o, next] = storeRows(offers, market, false).filter((x, k, all) => all.findIndex((y) => y.source === x.source) === k);
+  return !o || (next && next.cents > o.cents * BACKED) ? null : { o, sure: !!next };
+}
+/** A store's price worth naming by itself: its market's cheapest store asks at most a fifth less. */
+export function nearLowest(o: Offer, offers: readonly Offer[]): boolean {
+  const low = lowest(offers, o.market);
+  return !!low && o.cents <= low.o.cents * BACKED;
+}
+
 /**
  * The home page: the booster box people open most that a store in the market has in stock, and that store. Of the three they open most the
- * plain one speaks for the game. Never "the cheapest box": that is often a listing filed as the wrong product.
+ * plain one speaks for the game, and one that a second store backs goes before one a single store has. Never "the cheapest box": that is
+ * often a listing filed as the wrong product.
  */
 export function wantedAnswer(boxes: readonly WantedBox[], market: Market, day: string | null, storeName: NameOf): Part[] {
-  const open = boxes.flatMap((b) => storeRows(b.offers, market, false).slice(0, 1).map((o) => ({ ...b, o }))).slice(0, 3);
-  const box = open.find((b) => PLAIN.test(b.label)) ?? open[0];
+  const open = boxes.flatMap((b) => { const low = lowest(b.offers, market); return low ? [{ ...b, ...low }] : []; });
+  const sure = open.filter((b) => b.sure);
+  const first = (sure.length ? sure : open).slice(0, 3);
+  const box = first.find((b) => PLAIN.test(b.label)) ?? first[0];
   return box ? [`Cheapest ${box.name} in ${PLACE[market].adjective} stores`, ...checkedBy(day), price(box.o.cents, CURRENCY[market]), ` at ${storeName(box.o).trim()}.`] : [];
+}
+
+/** /restocks: what people open most of what came back to a store in the last days and is still there, at about its lowest price. */
+export function restocksAnswer(back: readonly { name: string; cents: number; store: string }[], market: Market, day: string | null): Part[] {
+  if (!back.length) return [];
+  return [`Back in stock in ${PLACE[market].adjective} stores`, ...checkedBy(day), ...list(back.slice(0, 2).map((x) => [`${x.name} `, price(x.cents, CURRENCY[market]), ` at ${x.store}`])), "."];
+}
+
+/** /tools/deal-finder: the US store deal people want most, under TCGplayer's market price like every row of the tool. */
+export function dealAnswer(d: { name: string; cents: number; store: string; pct: number } | null, day: string | null): Part[] {
+  return d ? ["Top US deal", ...checkedBy(day), `${d.name}, `, price(d.cents), ` at ${d.store}, ${d.pct}% under TCGplayer's market price.`] : [];
+}
+
+export interface Moved { name: string; cents: number; change: number }
+const moved = (m: Moved): Part[] => [`${m.name}, ${m.change < 0 ? "down" : "up"} ${Math.abs(m.change).toFixed(1)}% to `, price(m.cents)];
+/** /movers: what TCGplayer's market price rose and fell most in seven days, as the page's first rows show it. */
+export function moversAnswer(up: Moved | null, down: Moved | null, day: string | null): Part[] {
+  if (!up) return [];
+  return ["Biggest riser this week", ...checkedBy(day), ...moved(up), ...(down ? ["; biggest faller, ", ...moved(down)] : []), " (TCGplayer market price)."];
 }
 
 /** A shop whose own name ends in a full stop ("Geek & Co.") ends the sentence with it: one, never two. */
