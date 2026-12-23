@@ -5,10 +5,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { AnswerLine } from "@/components/AnswerLine";
-import { byMarket, dayOf, gameAnswer, plainBox, preordersAnswer, productAnswer, setAnswer, wantedAnswer, withoutSet, type AnswerProduct, type SetInput, type WantedBox } from "@/lib/answer-lines";
+import { AnswerLine, AnswerParts } from "@/components/AnswerLine";
+import { byMarket, dayOf, dealAnswer, gameAnswer, lowest, moversAnswer, nearLowest, plainBox, preordersAnswer, productAnswer, restocksAnswer, setAnswer, wantedAnswer, withoutSet, type AnswerProduct, type SetInput, type WantedBox } from "@/lib/answer-lines";
 import { partsText } from "@/lib/answer-parts";
-import { homeLine } from "@/lib/home-line";
+import { movers } from "@/lib/data";
+import { dealLine, homeLine, moversLine, restocksLine } from "@/lib/home-line";
 import type { HubItem } from "@/lib/hub-snippet";
 import { CURRENCY, type Market, type Offer } from "@/lib/site-types";
 
@@ -142,6 +143,43 @@ test("the home page opens with the box people open most that a store here has in
   assert.equal(wanted(boxes, "UK"), "", "a market with no box in stock says nothing, it borrows no other market's");
 });
 
+test("a price no other store comes near is not named, and one a second store backs goes first", () => {
+  // US$104.95 with the next shop at US$190: the likeliest reading is a pack filed as the box.
+  assert.equal(lowest([...NEVER, o("a", 10495), o("b", 19000)], "US"), null);
+  assert.deepEqual(lowest([...NEVER, o("a", 10495), o("b", 12594)], "US"), { o: o("a", 10495), sure: true });
+  assert.deepEqual(lowest([o("a", 10495), o("a", 19000)], "US"), { o: o("a", 10495), sure: false }, "a second listing of the same shop backs nothing");
+  assert.equal(lowest(NEVER, "US"), null);
+  const lone = box("Alpha Booster Box", "Booster Box", o("a", 9000)), backed = box("Beta Booster Box", "Booster Box", o("a", 14900), o("b", 14999)), odd = box("Gamma Booster Box", "Booster Box", o("a", 2000), o("b", 14999));
+  assert.match(wanted([odd, lone, backed]), /^Cheapest Beta Booster Box in US stores, .*: US\$149\.00 at Shop A\.$/);
+  assert.match(wanted([odd, lone]), /^Cheapest Alpha Booster Box in US stores, /);
+  assert.equal(wanted([odd]), "");
+  // A restock at US$129.99 is no news to a buyer who finds the box at US$73.99 one shop further.
+  const rows = [o("a", 7399), o("b", 7999), o("c", 12999), o("a", 9000, "UK")];
+  assert.deepEqual(rows.map((x) => nearLowest(x, rows)), [true, true, false, true]);
+});
+
+test("the list pages open with their own first answer", () => {
+  const back = [{ name: "Alpha Bundle", cents: 5499, store: "Shop A" }, { name: "Beta Booster Box", cents: 13999, store: "Shop B" }, { name: "X", cents: 1, store: "Shop C" }];
+  assert.equal(partsText(restocksAnswer(back, "US", DAY)), "Back in stock in US stores, checked by SWUCompare on 21 December 2026: Alpha Bundle US$54.99 at Shop A, Beta Booster Box US$139.99 at Shop B.");
+  assert.equal(partsText(restocksAnswer(back.slice(0, 1), "UK", null)), "Back in stock in UK stores, checked by SWUCompare today: Alpha Bundle £54.99 at Shop A.");
+  assert.equal(partsText(dealAnswer({ name: "Beta Booster Box", cents: 4099, store: "Shop A", pct: 22 }, DAY)), "Top US deal, checked by SWUCompare on 21 December 2026: Beta Booster Box, US$40.99 at Shop A, 22% under TCGplayer's market price.");
+  const up = { name: "Alpha Deck", cents: 9546, change: 128 }, down = { name: "Beta Pack", cents: 5473, change: -64.44 };
+  assert.equal(partsText(moversAnswer(up, down, DAY)), "Biggest riser this week, checked by SWUCompare on 21 December 2026: Alpha Deck, up 128.0% to US$95.46; biggest faller, Beta Pack, down 64.4% to US$54.73 (TCGplayer market price).");
+  assert.match(partsText(moversAnswer(up, null, DAY)), /up 128\.0% to US\$95\.46 \(TCGplayer market price\)\.$/);
+  for (const none of [restocksAnswer([], "US", DAY), dealAnswer(null, DAY), moversAnswer(null, down, DAY)]) assert.deepEqual(none, []);
+});
+
+test("today's own list lines hold a price and a day early, and no product says its set twice", () => {
+  const week = movers(7, 300);
+  const lines = [dealLine(), week.up.length ? moversLine(week) : [], ...Object.values(restocksLine())].map((l) => partsText(l!)).filter(Boolean);
+  for (const line of lines) {
+    assert.match(line.slice(0, 160), /checked by SWUCompare on \d{1,2} \w+ 20\d\d: .*\S/);
+    assert.match(line, /[$£€]\d/);
+    assert.doesNotMatch(line, /(\S.{8,}\S) \1/);
+  }
+  assert.equal(renderToStaticMarkup(React.createElement(AnswerParts, { parts: ["a ", { price: "US$1.00" }] })), 'a <strong class="tabular text-ink">US$1.00</strong>');
+});
+
 test("today's own line holds a price, a store and a day in the first 200 characters, and names no paid row as a store", () => {
   const home = homeLine();
   assert.ok(home.US, "the server HTML carries the US line");
@@ -175,10 +213,13 @@ test("the line is plain text in the HTML, the US one first, and the longest of t
 });
 
 test("on every page that has one, nothing but the share button stands between the heading and the line", () => {
-  for (const page of ["page", "preorders/page", "preorders/[slug]/page", "sets/[slug]/page", "sealed/page", "sealed/[type]/page", "card/[slug]/page"]) {
+  for (const page of ["page", "preorders/page", "preorders/[slug]/page", "sets/page", "sets/[slug]/page", "sealed/page", "sealed/[type]/page", "card/[slug]/page", "restocks/page"]) {
     const src = readFileSync(`src/app/${page}.tsx`, "utf8");
     const between = src.slice(src.indexOf("</h1>") + 5, src.indexOf("<AnswerLine"));
     assert.ok(src.includes("</h1>") && between.length > 0, `${page} has both`);
     assert.doesNotMatch(between.replace(/\{\/\*[\s\S]*?\*\/\}/g, ""), /<(p|h2|ul|dl|section|Link)\b/, page);
   }
+  // The pages whose line is the same in every market.
+  for (const page of ["movers/page", "tools/deal-finder/page"])
+    assert.match(readFileSync(`src/app/${page}.tsx`, "utf8"), /<\/h1>\s*(<ShareButton [^>]*\/>\s*<\/div>\s*)?\{[\w.> 0]+ && <p className="[^"]+" data-answer=""><AnswerParts/, page);
 });

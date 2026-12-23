@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
-import { sealedInSet, sealedSets } from "@/lib/hubs";
+import { sealedInSet, sealedSets, setAnswerInput } from "@/lib/hubs";
+import { byMarket, setAnswer } from "@/lib/answer-lines";
+import { AnswerLine } from "@/components/AnswerLine";
+import { isPreorder, longDate } from "@/lib/preorders";
 import { fitTitle } from "@/lib/seo-title";
 import { JsonLd } from "@/components/JsonLd";
 import { abs } from "@/lib/site";
@@ -29,12 +32,18 @@ export default function Sets() {
   const listed = sealedSets();
   const groups = (isMultiGame ? LINES.map((l) => ({ line: l as GameLine | null, list: listed.filter((s) => s.line === l.id) })).filter(({ list }) => list.length > 0) : [{ line: null as GameLine | null, list: listed }]);
   const FIRST = groups.length > 1 ? FIRST_MANY : FIRST_ONE;
+  const heading = `${SITE.gameShort} sets in order`;
+  // The newest set with a booster box that is out: a deck or a kit of the same week is a set of its own here, and not what people mean.
+  const newest = listed.find((s) => s.releasedOn && !isPreorder(s) && sealedInSet(s.id).some((p) => p.sealedType === "Booster Box"));
+  const lead = newest?.releasedOn ? `The newest set is ${newest.name} (${longDate(newest.releasedOn)}).` : "";
+  const answer = newest ? setAnswerInput(newest, `${heading} ${lead}`) : null;
   return (
     <div data-ff-root>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${SITE.gameShort} sets`, numberOfItems: listed.length, itemListElement: listed.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, url: abs(`/sets/${s.slug}`) })) }} />
       <noscript><style>{`.ff-x{display:flex!important}.ff-box,[data-ff-more]{display:none!important}`}</style></noscript>
-      <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} sets in order</h1>
-      <p className="mt-3 text-sm text-muted">{listed.length.toLocaleString()} sets{groups.length > 1 ? ` across ${groups.length} games` : ""}, newest first. Open a set for its booster boxes and sealed at every store.</p>
+      <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">{heading}</h1>
+      {answer && <AnswerLine lead={lead} lines={byMarket((m) => setAnswer(answer, m))} className="mt-3 max-w-3xl text-muted" />}
+      <p className="mt-2 text-sm text-muted">{listed.length.toLocaleString()} sets{groups.length > 1 ? ` across ${groups.length} games` : ""}, newest first.</p>
       <div className="mt-5 max-w-xl"><FoldFinder placeholder={`Find a set, e.g. ${listed.find((s) => !s.upcoming)?.name ?? "a set name"}`} noun="sets" /></div>
       {groups.length > 1 && (
         <nav aria-label="Jump to a game" className="mt-2">

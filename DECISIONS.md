@@ -3646,3 +3646,23 @@ Reddit, Discord, X and WhatsApp show this picture with a link to the home page a
 - One fixed file, not drawn on request (owner, 2026-10-14). `docs/share-image/` in the tcgcompare repo draws it for all seven sites on this engine; its README says how to draw it again when these boxes are no longer the newest.
 - No price on it. The store count is rounded down: 228 stores have a product in stock today and it says "over 200".
 - `tests/home-picture.test.ts`: both files are the same picture, at the declared size, under the 600 KB WhatsApp shows.
+
+## 2026-12-23: The list pages open with their answer
+
+An assistant's index keeps a page's title and about 200 characters from its heading on. `/movers`, `/tools/deal-finder`, `/restocks` and
+`/sets` spent them saying how the page works. Each now starts with its own answer right under the heading, from figures the page already
+shows (ported from TCG Prices, tcgcompare #517; `lib/home-line.ts` picks the products, `lib/answer-lines.ts` has the words):
+
+- **`/movers`**: the week's first riser and first faller of the lists below.
+- **`/tools/deal-finder`**: the US store deal people want most. It is its product's cheapest store, a second store asks about the same, and
+  TCGplayer's own row does not ask less: 30% under the market price is no deal where the same table has the box for less.
+- **`/restocks`**: two products that came back in the last two days, still there at the same price and at most a fifth above the market's
+  cheapest store (`nearLowest`). All eight of today's were dearer than that, so the page has no such line today.
+- **On a phone each restock has its product's name on a line of its own**, the shop and the price under it. One long shop name had cut
+  every name to four letters ("Spar…").
+- **`/sets`**: the newest set with a booster box that is out, its day, and what it costs. Today that is Icons 2027 Edition (20 November 2026).
+- **The home page's box** follows the same rule: a price no second store comes near is not named (`lowest`), and a box a second store backs
+  goes before one a single store has. Its line is the same as before in every market today.
+
+`/stores` keeps its text: it would name shops without a price. `tests/answer-lines.test.ts`. To undo one page, take its `AnswerLine` or
+`AnswerParts` off.
