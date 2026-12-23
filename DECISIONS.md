@@ -3666,3 +3666,10 @@ shows (ported from TCG Prices, tcgcompare #517; `lib/home-line.ts` picks the pro
 
 `/stores` keeps its text: it would name shops without a price. `tests/answer-lines.test.ts`. To undo one page, take its `AnswerLine` or
 `AnswerParts` off.
+
+## 2026-12-23: The empty shortlist says what works
+
+The header's shortlist icon opens a drawer that is empty for nearly everyone. It told them to "Tap Save beside any store's price", and
+the rows have had no such button since 12 December (`CART_ADD_ON`, the owner's cut). The drawer and `/cart` now lead to Best Basket, which
+has its own product search, then to today's deals. Prices saved before 12 December still show and still check out. DexCompare and MTG
+Compare changed the same way on the same day. `tests/shortlist-empty.test.ts` fails if the save button comes back without its words.
