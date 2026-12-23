@@ -38,7 +38,6 @@ export function HolidayStrip() {
         title: "Sealed deals for every card game",
         line: "store prices under TCGplayer today",
         href: "/drops",
-        hrefs: { afterChristmas: "/boxing-day", newYear: "/january-sales" },
         ad: (
         <a
           href={goHref({ url: "https://www.tcgplayer.com/", source: "tcgplayer", market: "US" }, undefined, "offer_bar")}
