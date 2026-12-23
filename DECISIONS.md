@@ -3673,3 +3673,15 @@ The header's shortlist icon opens a drawer that is empty for nearly everyone. It
 the rows have had no such button since 12 December (`CART_ADD_ON`, the owner's cut). The drawer and `/cart` now lead to Best Basket, which
 has its own product search, then to today's deals. Prices saved before 12 December still show and still check out. DexCompare and MTG
 Compare changed the same way on the same day. `tests/shortlist-empty.test.ts` fails if the save button comes back without its words.
+
+## 2026-12-23: No deal where TCGplayer asks less
+
+6 of the 28 US rows in the Deal Finder were "deals" on something TCGplayer itself sells for over 5% less (the Secrets of Power booster display: US$35 at a shop, US$29.99 on TCGplayer). They were real shop prices under TCGplayer's average of recent sales, and still nothing a buyer should be sent to first.
+
+- **When a row leaves.** TCGplayer's own row, which stands in the same price table one tap away, asks over 5% less (`tcgplayerBeats` in `lib/data.ts`). Inside a twentieth the two are the same price: a one-cent difference is no reason to hide a shop. The US only: TCGplayer sells in US dollars, and prices are never converted.
+- **Rows only leave.** The shop is not swapped for TCGplayer's row: a paid row is never called the cheapest, and these are lists of what shops ask.
+- **Where it holds:** the Deal Finder, the home page's deals and the deals in the alert feed; the sale pages' list too, for when this site gets one.
+- **A box left up as a pre-order after release day no longer hides the real price.** The list's one row per product took the cheapest listing, pre-order or not; it now takes a pre-order only where no shop has the box in hand (`cheapestStoreOffer`).
+- **The first line stays stricter:** it names a deal only when TCGplayer asks nothing less at all (`worthNaming` in `lib/home-line.ts`).
+
+`tests/no-deal-tcgplayer-beats.test.ts`. Undo: `tcgplayerBeats` returns false.
