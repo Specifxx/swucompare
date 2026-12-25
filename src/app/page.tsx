@@ -24,14 +24,14 @@ import { Row, StoreHero } from "@/components/home/Store";
 import { HomeGuides } from "@/components/home/HomeGuides";
 import { AnswerLine } from "@/components/AnswerLine";
 import { homeLine } from "@/lib/home-line";
-import { Showcase } from "@/components/home/Showcase";
+import { HeroHand } from "@/components/home/HeroHand";
+import { heroHand } from "@/lib/hero-hand";
 import { GameBar } from "@/components/GameBar";
 import { InlineAds } from "@/components/InlineAds";
 import { inlineReady } from "@/lib/inline-ads";
 import { Section } from "@/components/Section";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { GameRows } from "@/components/GameRows";
-import { MascotGuide } from "@/components/MascotGuide";
 import { gameViews } from "@/lib/game-hubs";
 import { homeDescription } from "@/lib/site-copy";
 import { HOME_DEMAND, rankBy, rankProducts } from "@/lib/home-demand";
@@ -71,8 +71,7 @@ const shortDate = (iso: string | null) => (iso ? new Date(`${iso}T00:00:00Z`).to
 
 /**
  * The home page as a shop window (owner, 2026-11-28: "it should look more like a store, similar to how TCG Player structures their
- * homepage"; DECISIONS.md). In order: the banner hero (words, the search and Penny, with today's three most-opened products beside
- * them from lg up), the game tiles on a phone (the game bar under the header does it from md up), two feature banners (the release
+ * homepage"; DECISIONS.md). In order: the full-screen hero (words, the search, the most-opened products as a hand of cards, the ways in), the game tiles on a phone (the game bar under the header does it from md up), two feature banners (the release
  * on pre-order and today's deals), rows of products (best sellers, booster boxes, pre-orders, deals, the newest set), every game,
  * the page's one ad block, the guides folded to a line and the questions. This replaces the minimal look of 2026-11-13.
  */
@@ -86,12 +85,12 @@ export default function Home() {
   // across all sites"): every released sealed product worth featuring (Inserts never), ordered by what visitors viewed and bought
   // (lib/home-rank.ts, data/demand.json), twelve of them, the shelf's first tab.
   // Drawn like the box shelf: each at its cheapest in-stock store, "From $x" (heroItem), only products a store sells today.
-  const popular = rankProducts(
+  const inDemand = rankProducts(
     products().filter((p) => p.kind === "sealed" && p.sealedType !== "Insert" && worthFeaturing(p.id) && !setById(p.setId)?.upcoming),
   )
     .map(heroItem)
-    .filter((i) => Object.keys(i.prices).length > 0)
-    .slice(0, 12);
+    .filter((i) => Object.keys(i.prices).length > 0);
+  const popular = inDemand.slice(0, 12);
   const hubs = sealedHubs();
   // The shelf's market-priced lists (lib/sealed-hero.ts): the newest boxes, then each set on pre-order.
   const hero = sealedHero();
@@ -139,11 +138,11 @@ export default function Home() {
   const latestSets = [...releasedSets.slice(0, 1), ...upcomingSets, ...releasedSets.slice(1)];
 
   const boxes = hubs.some((h) => h.slug === "booster-box");
-  // The hero's product window: the three most-opened products with a photo.
-  const showcase = popular.filter((i) => i.image && i.prices.US).slice(0, 3);
+  // The hero's hand: the most-opened products with a photo (lib/hero-hand.ts).
+  const hand = heroHand(inDemand);
 
   return (
-    <div className="home-tidy">
+    <div className="home-tidy home-flow">
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE.name, url: SITE_URL, logo: `${SITE_URL}${LOGO_SRC}`, ...(SAME_AS.length ? { sameAs: SAME_AS } : {}) }} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: SITE_URL, publisher: { "@id": `${SITE_URL}/#org` } }} />
       {/* The products on this page, by their own URLs: the shelf and the newest set's sealed (SEO audit, 2026-11-03). */}
@@ -152,9 +151,8 @@ export default function Home() {
       )}
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
 
-      {/* The banner hero (owner, 2026-11-28: "more like a store, similar to how TCG Player structures their homepage"): the words and
-          the search on one side, the three products shoppers open most today on the other (components/home/Store.tsx). */}
-      <StoreHero aside={showcase.length ? <Showcase items={showcase} /> : undefined}>
+      {/* The hero: one full screen (owner, 2026-12-25): the words and the search, then real products fanned out by the scroll. */}
+      <StoreHero hand={<HeroHand items={hand} />} ways={<WaysIn links={ways} label={`Popular ${SITE.gameShort} pages`} />}>
         {preorder && (
           <HeroPill href={preorderPath(preorder)}>
             <span>
@@ -178,8 +176,6 @@ export default function Home() {
         <div className="hero-search rise" style={riseAt(2)}>
           <SearchBox big />
         </div>
-        {/* Penny suggests a first search (owner, 2026-11-27: "a little mascot saying, hey, search this term here"). */}
-        <MascotGuide examples={SITE.searchExamples ?? ["Prismatic Evolutions", "Elite Trainer Box", "OP-13"]} />
         <p className="hero-meta rise" style={riseAt(5)}>
           {m ? (
             <>
@@ -200,15 +196,6 @@ export default function Home() {
           )}
         </p>
       </StoreHero>
-
-      {/* On a phone the game bar is hidden: the same games as one sideways row of chips under the hero. One game: its ways in. */}
-      {games.length > 1 ? (
-        <GameBar chips />
-      ) : (
-        <div className="store-ways md:hidden">
-          <WaysIn links={ways} label={`Popular ${SITE.gameShort} pages`} />
-        </div>
-      )}
 
       {/* Boxes and cases first (owner, 2026-12-18, TCG Prices #429: "cases are important"): each box followed by its set's case. */}
       {hero.featured.length > 0 && (
