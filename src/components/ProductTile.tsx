@@ -4,6 +4,7 @@ import type { Product } from "@/lib/site-types";
 import { imageAt } from "@/lib/image";
 import { money } from "@/lib/format";
 import { refCents, setById, summaryOf, type Deal } from "@/lib/data";
+import { shapeOf } from "@/components/list/TypeArt";
 import { shortName } from "@/lib/names";
 import { isPreorder } from "@/lib/preorders";
 
@@ -44,7 +45,7 @@ export function ProductTile({ p, deal, lc, folded, eager }: { p: Product; deal?:
     >
       {/* The photo on its plate (globals.css .plate): white in light mode, a light plate in dark mode, so a store's white-backed
           photo is never a glaring square on a dark page. */}
-      <div className="plate pc-plate">
+      <div className="plate pc-plate" data-k={p.kind === "sealed" ? shapeOf(p.sealedType ?? "") : undefined}>
         {img ? <img src={img} alt={p.kind === "card" ? `${name} card` : name} loading={eager ? "eager" : "lazy"} decoding="async" width={400} height={400} className="pc-img" /> : <div className="pc-noimg">No image yet</div>}
         {deal && (
           // One discount definition (owner's UX review, P1 8): the badge says what it is measured against; the title explains it.
@@ -92,7 +93,7 @@ export function ProductTile({ p, deal, lc, folded, eager }: { p: Product; deal?:
  */
 export function TileGrid({ items, roomy = false }: { items: Product[]; roomy?: boolean }) {
   return (
-    <div className={roomy ? "pc-grid pc-grid-4" : "pc-grid"}>
+    <div className={roomy ? "wall pc-grid pc-grid-4" : "wall pc-grid"}>
       {items.map((p) => (
         <ProductTile key={p.id} p={p} />
       ))}

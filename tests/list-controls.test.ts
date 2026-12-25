@@ -27,11 +27,21 @@ test("the bar only hides and orders tiles: no fetch, no navigation, no query str
 });
 
 test("the sets and stores directories keep every link in the HTML, folded, with a finder", () => {
-  for (const [file, link] of [["app/sets/page.tsx", "href={`/sets/${s.slug}`}"], ["app/stores/page.tsx", 'href={s.base} rel="noopener nofollow"']] as const) {
+  for (const [file, link] of [["app/sets/page.tsx", "<SetWall first={FIRST}"], ["app/stores/page.tsx", 'href={s.base} rel="noopener nofollow"']] as const) {
     const page = src(file);
     assert.ok(page.includes(link), `${file}: the link is rendered for every row`);
-    assert.match(page, /list\.map\(\(s, i\) =>/, `${file}: every row is rendered`);
-    assert.doesNotMatch(code(page), /list\.slice\(/, `${file}: no row is cut from the HTML`);
+    if (file === "app/sets/page.tsx") {
+      // The newest sets are photo tiles and every other set is a row (2026-12-25, components/list/SetWall.tsx): the two slices are the whole list.
+      assert.match(page, /list\.map\(\(s, i\) => packLine/, `${file}: every set is sent`);
+      assert.doesNotMatch(code(page), /list\.slice\(/, `${file}: no set is left out`);
+      const wall = src("components/list/SetWall.tsx");
+      assert.match(wall, /all\.slice\(0, first\)\.map/);
+      assert.match(wall, /all\.slice\(first\)\.map/);
+      assert.equal(wall.match(/href=\{`\/sets\/\$\{s\.slug\}`\}/g)?.length, 2);
+    } else {
+      assert.match(page, /list\.map\(\(s, i\) =>/, `${file}: every row is rendered`);
+      assert.doesNotMatch(code(page), /list\.slice\(/, `${file}: no row is cut from the HTML`);
+    }
     assert.match(page, /<noscript><style>\{`\.ff-x\{display:flex!important\}/, `${file}: without scripts every row shows`);
     assert.match(page, /<FoldFinder /);
   }
