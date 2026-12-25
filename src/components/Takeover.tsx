@@ -94,7 +94,7 @@ async function loadTiles(url: string): Promise<TakeoverTile[]> {
 
 function TakeoverShown() {
   const pathname = usePathname() ?? "/";
-  const { market, fx } = useMarket();
+  const { market } = useMarket();
   const [tiles, setTiles] = useState<TakeoverTile[]>([]);
   const [open, setOpen] = useState(false);
   const [left, setLeft] = useState(CLOSE_LOCK_MS);
@@ -207,7 +207,7 @@ function TakeoverShown() {
   const mine = tiles.some((t) => t.from !== "hot");
   const us = market === "US";
   const price = (t: TakeoverTile) =>
-    t.src === "tcgplayer" ? tcgAdPrice(t.cents, market, fx) : !us && t.currency === "USD" ? `US${money(t.cents, "USD")}` : money(t.cents, t.currency);
+    t.src === "tcgplayer" ? tcgAdPrice(t.cents, market) : !us && t.currency === "USD" ? `US${money(t.cents, "USD")}` : money(t.cents, t.currency);
   const onTile = (t: TakeoverTile, pos: number) => {
     send({ k: "click", pos: pos + 1, src: t.src, from: t.from, cents: t.cents, nth: nthRef.current });
     // Back from the partner's tab, they can leave at once.
@@ -251,7 +251,7 @@ function TakeoverShown() {
           {mine ? "🔥 Picked for you on eBay and TCGplayer" : "🔥 Hot sealed on eBay and TCGplayer right now"}
         </h2>
         <p style={{ margin: 0, color: "#52525b", fontSize: 13.5 }}>
-          Live listings from today&apos;s check. eBay prices are the listing&apos;s own; TCGplayer prices are its market price{us ? "" : ", ≈ converted from US$"}. Prices can change.
+          Live listings from today&apos;s check. eBay prices are the listing&apos;s own; TCGplayer prices are its market price{us ? "" : ", in US$"}. Prices can change.
         </p>
         <div className="tko-grid">
           {tiles.map((t, i) => (
