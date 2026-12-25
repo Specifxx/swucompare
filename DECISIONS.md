@@ -3702,6 +3702,20 @@ convert to any money as none will be buying at this time", "We want to leverage 
 - Undo: `if (d >= 24 && d <= 26)` back to `d === 26`, `OFFER_BAR_PHASES` back to the three sale days, the Christmas window back to
   26 December. Pinned by `tests/offer-calendar.test.ts` and the season tests.
 
+## 2026-12-25: The full-screen hero and scroll motion
+
+Owner, 25 Dec: "I like the old hero was better, where it's just one massive screen, and it filled up the entire screen. And I want
+more scroll animations ... whilst keeping our ads there as well". Ported from TCG Prices (its DECISIONS.md, same day). It reverses
+the "no glow, short hero" look of 22 Dec.
+
+- The hero fills the window under the header. Same h1, sentence, search and pill; under them a hand of up to five real products, the
+  most opened ones with their cheapest price in the visitor's market (`lib/hero-hand.ts`), fanned out by the scroll, and the ways in
+  as one bar at its foot. The old banner panel, its three products, the painted art (`public/art/`) and Penny's search tips left the hero.
+- One block at the end of `globals.css`, `show:start ... show:end`: blue, cyan and yellow light behind the hero and, softer, behind the top of every
+  other page; rows, tiles, guides and price tables settle into place as they come into view. CSS scroll timelines only: no script,
+  transforms only, never opacity, so nothing is ever hidden. Reduced motion turns all of it off. Delete the block to undo the look.
+- Unchanged: URLs, titles, h1, h2 outline, JSON-LD, ads and paid rows.
+
 ## 2026-12-25: Bronze, Silver, Gold and Diamond, and a Premium drop-down (owner)
 
 Bill, 25 Dec 2026: "It should be bronze. Bronze is free tier. Bronze, silver, gold, and then diamond ... diamond is the LGS functionality, and it
