@@ -4,7 +4,7 @@
 // pages are `dynamic = "force-dynamic"` and Vercel's CDN keeps each rendered copy for a day, serving it stale for another
 // day while one render refreshes it. No ISR write, nothing prerendered at build. The header never covers /go or /api.
 const CDN_CACHE = "public, s-maxage=86400, stale-while-revalidate=86400";
-const CDN_PAGES = ["/card/:slug", "/sets/:slug", "/sealed/:type", "/games/:slug", "/games/:slug/:type", "/preorders/:slug", "/stores/:key"];
+const CDN_PAGES = ["/premium/:tool", "/card/:slug", "/sets/:slug", "/sealed/:type", "/games/:slug", "/games/:slug/:type", "/preorders/:slug", "/stores/:key"];
 
 module.exports = {
   reactStrictMode: true,
