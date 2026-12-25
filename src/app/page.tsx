@@ -1,3 +1,4 @@
+import { HomePeek } from "@/components/plans/HomePeek";
 import { LOGO_SRC } from "@/lib/logo-src";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
@@ -211,6 +212,9 @@ export default function Home() {
       )}
 
       {/* Guides and price analysis, right after the two product rows (owner, 2026-12-20: "very easily accessible"). */}
+      {/* The look inside Premium (owner, 2026-12-25: "premium features … locked behind an opacity screen"), after the first products. */}
+      <div className="mt-10 sm:mt-16"><HomePeek /></div>
+
       <HomeGuides />
 
       {hero.preorders.length > 0 && (
