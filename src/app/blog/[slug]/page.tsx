@@ -42,13 +42,13 @@ export default function PostPage({ params }: { params: { slug: string } }) {
         </Link>
         , {SITE.name} · {p.updated ? `Updated ${shortDate(p.updated)}` : shortDate(p.date)} · Prices from our daily store check (<Link className="link" href="/methodology">how we check</Link>)
       </p>
-      <h1 className="mt-2 font-display text-3xl font-black md:text-4xl">{p.title}</h1>
+      <h1 className="pp-title mt-2 font-display font-black">{p.title}</h1>
       <p className="mt-3 text-lg text-muted">{p.description}</p>
       <ShareButton path={`/blog/${p.slug}`} name={p.title} medium="guide" text={`${p.title}, on ${SITE.name}`} className="mt-3" />
       {p.image && (
         // The post's own thumbnail, a static file in public/blog: no optimiser, no function.
         // eslint-disable-next-line @next/next/no-img-element
-        <BlogThumb slug={p.slug} image={p.image} className="mt-6 aspect-[1200/630] w-full rounded-xl border border-ink-800 object-cover" />
+        <BlogThumb slug={p.slug} image={p.image} className="guide-photo mt-6 w-full object-cover" />
       )}
       <div className="prose-site mt-6 overflow-x-auto" dangerouslySetInnerHTML={{ __html: renderPost(p.html) }} />
       <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE} className="my-6" />
