@@ -35,7 +35,7 @@ export function HolidayStrip() {
       href="/black-friday"
       evergreen={{
         tcgplayer: true,
-        title: "Sealed deals for every card game",
+        title: `${SITE.gameShort} sealed deals`,
         line: "store prices under TCGplayer today",
         href: "/drops",
         ad: (
@@ -48,7 +48,7 @@ export function HolidayStrip() {
         </a>
         ),
       }}
-      title={"Sealed deals for every card game"}
+      title={`${SITE.gameShort} sealed deals`}
       line="store prices under TCGplayer today"
       ad={
         <a
