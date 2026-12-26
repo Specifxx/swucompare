@@ -1,0 +1,13 @@
+{
+  "game": "Star Wars Unlimited",
+  "poster": [721888,626543,710961,680638,693390],
+  "lights": ["20 120 200","255 196 80","20 150 130"],
+  "items": [
+    {"id":721888,"name":"Homeworlds Spotlight Deck: Chewbacca","slug":"homeworlds-spotlight-deck-chewbacca","r":{"US":[14.99,"Gaming Giant",14.99],"CA":[21.99,"Boutique Awesome",25.59],"UK":[18,"Grim Dice Tabletop Gaming",19.75],"EU":[22.5,"Card-Knights",21],"AU":[21.99,"Vault Games",35]}},
+    {"id":710961,"name":"Homeworlds Booster Box","slug":"homeworlds-booster-display","r":{"US":[64.99,"Zulus Games",49.99],"CA":[109.99,"3 Mana",79.99],"UK":[79.99,"Pendulum Gaming",79.99],"EU":[95,"Card Collector",84.95],"AU":[155,"Shuffle n Cut Melbourne",155]}},
+    {"id":693390,"name":"Ashes of the Empire Booster Box","slug":"ashes-of-the-empire-booster-display","r":{"US":[68.99,"J and J Gaming Factory",59.99],"CA":[109.99,"Le Chevalier",109.99],"UK":[70,"Chester Le Geek",70],"EU":[82.5,"Deichcards",84.95],"AU":[135,"Shuffle n Cut Melbourne",135]}},
+    {"id":626543,"name":"Legends of the Force Booster Box","slug":"legends-of-the-force-booster-display","r":{"US":[40,"Grognard Games",39.99],"CA":[71,"MK Cards",79.99],"UK":[79.95,"Athena Games Ltd",null],"EU":[75,"Deichcards",90],"AU":[160,"Reefside Games",null]}},
+    {"id":680638,"name":"Twin Suns: Against the Odds Deck","slug":"twin-suns-against-the-odds-deck","r":{"US":[19.95,"Galactic Toys & Collectibles",24],"CA":[31.99,"Boutique Awesome",35.19],"UK":[24.99,"Toys N Geek",24.99],"EU":[28.99,"Gamers Academy",28.99],"AU":[55,"Raptor Games",55]}},
+    {"id":654606,"name":"Secrets of Power Spotlight Deck: Padmé Amidala","slug":"secrets-of-power-spotlight-deck-padme-amidala","r":{"US":[11.99,"Games and Stuff",10],"CA":[14.9,"The Mana Lounge",14.99],"UK":[18,"Dice Saloon",18],"EU":[19.9,"Ludus Belli",19.9],"AU":[32,"Just Card Stuff",32]}}
+  ]
+}
