@@ -39,6 +39,11 @@ empty with one line, so the home page uses its one-game branch, and set breadcru
 - No Amazon in pop-ups. The takeover shows sealed only, cases and boxes first; Premium members get no pop-ups.
 - Premium and passes come from RiftCompare's shared account (`premium-member.ts`, key `swu`).
 
+## Hidden from Google only, from January (owner, 2026-12-28, "one site per game"; DECISIONS.md)
+
+`lib/google-site.ts` `HIDDEN_FROM_GOOGLE` is off until the read after 4 January 2027, then on: noindex for Google by name, open to every
+other engine. TCG Prices then shows Google this game.
+
 ## Deploys are gated: never add `[deploy]` to a commit subject
 
 Production builds only a commit whose SUBJECT carries `[deploy]` (`scripts/vercel-ignore-build.sh`). The daily data

@@ -3847,3 +3847,17 @@ The owner, 27 Dec: "boxing day is now over so the sites should now go back to de
 - **Kept off:** the top banner, the side rails and the eBay strips. Tags are unchanged (`<page>-phone-tcg`), so clicks compare by date: before 27 Dec
   against after. No A/B test. Still behind the traffic gate
   (`ADS_ON`): nothing shows until the site has the visitors for it.
+
+## 2026-12-28 · The switch that hides this site from Google only, still off
+
+The owner's card, 28 Dec: "Yes, one site per game" (YGO, SWU, Fab, Gundam cards and release-date product pages hidden from Google only;
+links between our sites stop counting; all stay open, and it can be undone). Why: a dozen of our sites carry the same prices of the same
+products and mostly link to each other, and Google has taken most of them out whole. That this is the cause is our best reading, not proven.
+
+- **`lib/google-site.ts`:** one switch, `HIDDEN_FROM_GOOGLE`, **off** until the read after 4 January. When on, every page says noindex to Google by name (`googlebot`) and stays
+  open to Bing, ChatGPT and everyone else. It is a meta tag, never a header or robots.txt: Google has to read a page to see it.
+- The sitemap keeps its full list: Bing reads it, and Google sees the tag sooner.
+- Undo: set the switch to `false`. `tests/google-site.test.ts`.
+- On that day the matching line leaves `SISTER_RANKED_LINES` in TCG Prices, so its set pages take over.
+- **Links between our own sites are `nofollow`** (the sister row and the footer cluster and `/our-sites`). They look and work the same for people. Rift Compare's change waits for
+  February (its release push). Undo: take `nofollow` off again; the tests that pin it say where.
