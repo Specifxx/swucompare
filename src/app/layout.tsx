@@ -13,6 +13,7 @@ import "@/components/vault/vault.css";
 import "@/components/site-reviews/site-reviews.css";
 // The site's own look on top of the shared one (src/content/site.css; empty on a site that needs none).
 import "@/content/site.css";
+import { SITE_ROBOTS } from "@/lib/google-site";
 import { SITE } from "@/site.config";
 import { SITE_URL } from "@/lib/site";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
@@ -90,7 +91,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/", types: { "application/rss+xml": "/feed.xml" } },
   // Large image previews and full snippets in Google (Search, Discover, Images), as RiftCompare does.
   // A page that sets its own `robots` (noindex) replaces this whole object.
-  robots: { googleBot: { "max-image-preview": "large", "max-snippet": -1 } },
+  robots: SITE_ROBOTS,
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
     other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } : undefined,
