@@ -3861,3 +3861,9 @@ products and mostly link to each other, and Google has taken most of them out wh
 - On that day the matching line leaves `SISTER_RANKED_LINES` in TCG Prices, so its set pages take over.
 - **Links between our own sites are `nofollow`** (the sister row and the footer cluster and `/our-sites`). They look and work the same for people. Rift Compare's change waits for
   February (its release push). Undo: take `nofollow` off again; the tests that pin it say where.
+
+## 2026-12-28 · Wrong-price reports and feedback are saved
+
+- This Vercel project had no `REPORTS_GITHUB_TOKEN`, so `/api/report` answered 503 to everything but a store suggestion. The key is set now.
+- `SITE_REPOS` had no line for this site either. Reports go on RiftCompare's `reports` branch, under `inbox/swucompare/`, as TCG Prices' do.
+- RiftCompare's ops monitor is red when a site's key is missing (TCGEmpire DECISIONS.md, same date).
