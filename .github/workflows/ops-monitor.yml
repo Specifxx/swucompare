@@ -1,12 +1,12 @@
 name: Ops monitor
-# Every three hours, from GitHub (so it works when the site or database is what
+# Once a day (every three hours until 2026-12-28: private repository, metered minutes), from GitHub (so it works when the site or database is what
 # broke): live site, data freshness, store imports and the eBay budget.
 # Fails (and GitHub emails the owner) only when a check is red; every result,
 # amber included, goes to the `ops-status` branch for Empire HQ and the Monday report.
 # SWUCompare: live pages, the alert feed, the sitemap and the daily sync's freshness.
 on:
   schedule:
-    - cron: "40 */3 * * *"
+    - cron: "40 12 * * *"
   workflow_dispatch:
 permissions:
   contents: write # the ops-status branch only
@@ -22,7 +22,14 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - run: npm ci
+      # The installed packages are kept between runs, so npm ci (about a minute) runs only when package-lock.json changes.
+      - uses: actions/cache@v4
+        id: mods
+        with:
+          path: node_modules
+          key: mods-${{ runner.os }}-node20-${{ hashFiles('package-lock.json') }}
+      - if: steps.mods.outputs.cache-hit != 'true'
+        run: npm ci
       - env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
         run: npx tsx scripts/ops-monitor.ts

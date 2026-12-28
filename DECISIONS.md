@@ -3897,3 +3897,13 @@ place of, the gradients, medals and graphics of 25 Dec. The same change on every
 - **Dashboard:** a plain heading, and the tools as a list of names.
 - **The header's own Premium link** below the menu's width is plain text; its gold pill and star, and the bordered box around "Premium", are gone.
 - Plans, prices, what each plan includes, checkout, and every address are unchanged. `tests/premium-quiet.test.ts` keeps the look.
+
+## 2026-12-28: Actions minutes cut, because this repository is private
+
+Owner: "can we cut down on github usage pls - we've used 90% of action minutes used this cycle. We want to avoid ever going over limit".
+Public repositories run free; FabCompare and SWUCompare are private and had used about 565 minutes each since 18 December, out of 2,000 a
+month for the whole account. About 70% was CI, half of that the same tests run again on `main` after the merge.
+- CI runs on pull requests only, in one job (the stray-paths check is its first step), and a newer push cancels the older run.
+- `node_modules` is cached by lockfile: `npm ci` was the longest step of every job, 70 seconds of the monitor's 80.
+- The ops monitor runs once a day, not eight times. The daily price job is unchanged and still runs the tests before it commits.
+- `tests/actions-minutes.test.ts` keeps it so. If the repository is ever made public, none of this is needed.
