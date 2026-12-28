@@ -11,11 +11,11 @@ const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 const css = read("src/app/globals.css");
 const block = css.slice(css.indexOf("/* winter-wt1:start"), css.indexOf("/* winter-wt1:end */"));
 
-test("wt1 is a two-arm test that ends with the year", () => {
+test("wt1 is a two-arm test, ended after Boxing Day", () => {
   const t = XP_TESTS.find((x) => x.id === "wt1");
   assert.ok(t);
   assert.deepEqual([...t.arms], ["off", "on"]);
-  assert.ok(Date.parse(t.end) <= Date.parse("2027-01-01T00:00:00Z"), "the winter look never outlives the season");
+  assert.ok(Date.parse(t.end) <= Date.parse("2026-12-28T00:00:00Z"), "the winter look never outlives the season");
 });
 
 test("the boot script stamps the visitor's wt1 arm on <html>, and only inside the test's dates", () => {
