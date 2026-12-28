@@ -9,7 +9,7 @@ then the newest entries of `DECISIONS.md` (entries before 2026-12-18 are TCG Pri
 
 - `scripts/sync-tcgprices.ts` (run daily by `.github/workflows/sync.yml`) copies the `swu` line from TCG Prices' public
   data: catalogue, store offers, history, store lows, culled and restock files. It never visits a store and never matches by
-  title. TCG Prices' eBay and Amazon rows are dropped. Never edit `data/` by hand; never write anything private to it.
+  title. TCG Prices' eBay listings are KEPT, retagged `swu-<id>` (since 2026-12-18); its Amazon rows are dropped. Never edit `data/` by hand; never write anything private to it.
 - `data/demand.json` is borrowed from TCG Prices until this site has its own visitors (`borrowed: true`).
 - The import, crawl, AI-match, new-games and sniper machinery of TCG Prices is not used here; its files may remain in
   `src/lib/import/` but no workflow runs them.
@@ -33,8 +33,13 @@ empty with one line, so the home page uses its one-game branch, and set breadcru
 ## Money
 
 - Paid rows (eBay, TCGplayer) sit at the top of every price table as ordinary rows with a small Ad tag; never "the cheapest".
-- Quick view (owner, 2026-12-28): eBay's live listings top right, TCGplayer's under the photo (both under the traffic gate), then a short
+- Quick view (owner, 2026-12-28): eBay's live listings top right, TCGplayer's under the photo (both always shown, never behind the
+  traffic gate; a block with nothing in it is not drawn), then a short
   price history, then the price rows. `tests/quick-view-order.test.ts`.
+- Home (owner, 2026-12-28): hero with real cards falling into focus, then `HomeMoving` ("See what's moving before you buy": only boards with 3+ real rows,
+  `lib/home-moving.ts`), then the rest. Behind the ads gate (`ADS_ON`): `HeroAd` in the hero and `BrowseAds` right under it. Behind the pop-up gate
+  (`POPUPS_ON`): the "Suggested for you" panel, never on a visit's first page. `lib/suggest-panel.ts` and `SuggestPanel.tsx` are DexCompare's, byte for byte.
+  No giveaway here. `tests/home-ads.test.ts`, `tests/home-moving.test.ts`, `tests/suggest-panel.test.ts`.
 - eBay: campaign 5339155912, customid prefix `swu` (`SITE.key`). No eBay Browse calls unless the owner gives a keyset share.
 - Amazon row on every sealed product: Amazon's API price wins; with none, OUR estimate 2.5% under the cheapest in-stock store
   (`lib/estimate.ts`), labelled "Estimate · not Amazon's price" (owner, 2026-12-18: an exception for this site and FabCompare only).

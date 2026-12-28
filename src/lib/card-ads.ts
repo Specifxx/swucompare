@@ -283,6 +283,26 @@ export function quickAds(p: Pick<Product, "id" | "setId" | "kind">, limit = 8): 
   return topUp(own, more, limit);
 }
 
+/**
+ * The home page's ads (components/HomeAds.tsx; owner, 2026-12-28): the most opened sealed products, each at TCGplayer's market price, and
+ * each market's own eBay listings of the same products, one a product, from the import. A market with none is absent.
+ */
+export function homeAdTiles(limit = 14): CardAds {
+  const ebay: Partial<Record<Market, AdTile[]>> = {};
+  const tcgplayer: AdTile[] = [];
+  for (const r of popularSealed()) {
+    const first = new Set<Market>();
+    for (const o of [...r.ebay].sort((a, b) => a.cents - b.cents)) {
+      const list = (ebay[o.market] ??= []);
+      if (o.stale || first.has(o.market) || list.length >= limit) continue;
+      first.add(o.market);
+      list.push(tile(r.p, o, r.ref, cleanEbayUrl(o.url)));
+    }
+    if (r.tcgplayer && r.ref != null && r.ref >= 100 && tcgplayer.length < limit) tcgplayer.push(tile(r.p, { ...r.tcgplayer, cents: r.ref }, r.ref));
+  }
+  return { ebay, tcgplayer };
+}
+
 export function takeoverPool(
   market: Market,
   goLink: (o: { url: string; source: string; market: string }, productId: number, from: string) => string,

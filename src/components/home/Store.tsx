@@ -8,16 +8,26 @@ import type { ReactNode } from "react";
 
 /**
  * The hero: ONE FULL SCREEN (owner, 2026-12-25: "just one massive screen, and it filled up the entire screen"; DECISIONS.md). The words and
- * the search on a lit stage, `hand` (today's most-opened products, HeroHand) under them, `ways` as a glass bar over its foot.
+ * the search on a lit stage, cards falling behind them, `hand` (today's most-opened products, HeroHand) landed under them, `ways` as a glass bar over its foot.
  */
-export function StoreHero({ children, hand, ways }: { children?: ReactNode; hand?: ReactNode; ways?: ReactNode }) {
+export function StoreHero({ children, hand, ways, ad, art = [] }: { children?: ReactNode; hand?: ReactNode; ways?: ReactNode; /** The two products for sale (HomeAds.tsx HeroAd), behind the ads gate. */ ad?: ReactNode; /** Card photos that fall through the stage (content/hero-cards.ts); the first also tints its light. */ art?: readonly string[] }) {
   return (
     <section className="hero hero-full">
       <div className="show-stage" aria-hidden="true">
+        {art[0] && <img src={art[0]} alt="" aria-hidden="true" width={286} height={400} decoding="async" className="show-glow" />}
         <div className="show-beam" />
         <div className="show-floor" />
+        {/* Decoration only (owner, 2026-12-28: "the falling cards and … the gradients … blur and unblurred"): three on a phone, still under reduced motion. */}
+        {art.length > 0 && (
+          <div className="show-rain">
+            {art.map((src) => (
+              <img key={src} src={src} alt="" aria-hidden="true" width={190} height={265} loading="lazy" decoding="async" className="show-drop" />
+            ))}
+          </div>
+        )}
       </div>
       <div className="hero-in">{children}</div>
+      {ad}
       {hand}
       {ways}
     </section>

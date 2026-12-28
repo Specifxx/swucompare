@@ -27,6 +27,10 @@ test("right column: eBay, then the history, then the rows; left column: the phot
   assert.match(qv, /<QuickEbayAds [^\n]*order-1 /);
   assert.match(qv, /<QuickTcgAds [^\n]*order-2 /);
   assert.match(qv, /order-3 [^\n]*\n\s*<Chart /);
+  // Drawn whatever the traffic gate says (owner, 2026-12-28: "every single website"); the card-care picks stay behind it.
+  for (const block of ["QuickEbayAds", "QuickTcgAds"]) assert.match(qv, new RegExp(`\\{product && <${block} `));
+  assert.equal((qv.match(/ADS_ON/g) ?? []).length, 2, "the import and AmazonAccessories");
+  assert.match(qv, /\{ADS_ON && <AmazonAccessories /);
 });
 
 test("this product's own listing leads each block, then its set's, eight on eBay and five on TCGplayer at most", () => {

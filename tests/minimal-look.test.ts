@@ -156,7 +156,9 @@ test("Fold: reading matter stays in the HTML as a closed <details>, its heading 
 
 test("the home page as a shop window (owner, 2026-11-28): full-screen hero, feature banners, rows of products, the games, one ad block, the fold, the questions", () => {
   const page = src("app/page.tsx");
-  const order = ["<StoreHero", "</StoreHero>", 'id="boxes-h"', 'id="best-h"', "<HomeGuides", 'id="deals-h"', "<GameRows", "<InlineAds", "Frequently asked questions"];
+  // One section of moving prices took the place of the boxes shelf, the Premium block and the deals row (owner, 2026-12-28).
+  const order = ["<StoreHero", "</StoreHero>", "<BrowseAds ", "<HomeMoving", 'id="best-h"', "<HomeGuides", "<GameRows", "<InlineAds", "Frequently asked questions"];
+  for (const gone of ['id="boxes-h"', 'id="deals-h"', "<HomePeek"]) assert.ok(!page.includes(gone), gone);
   let at = -1;
   for (const k of order) {
     const i = page.indexOf(k, at + 1);
@@ -164,8 +166,9 @@ test("the home page as a shop window (owner, 2026-11-28): full-screen hero, feat
     at = i;
   }
   const hero = code(page.slice(page.indexOf("<StoreHero"), page.indexOf("</StoreHero>")));
-  // The hero may show today's most-opened products (owner, 2026-11-28: "like TCG Player"), never an ad.
-  assert.doesNotMatch(hero, /InlineAds|EbayCallout|AdSlot|cardAds/, "no ad in the hero");
+  // The hero may show today's most-opened products (owner, 2026-11-28: "like TCG Player") and, behind the ads gate, two products for
+  // sale (owner, 2026-12-28; tests/home-ads.test.ts). No other ad.
+  assert.doesNotMatch(hero, /InlineAds|EbayCallout|AdSlot|cardAds/, "no other ad in the hero");
   assert.match(hero, /<h1 className="hero-h1 rise-solid">\s*<span className="text-brand">\{SITE\.gameShort\}<\/span> Booster Box Prices\s*<\/h1>/, "the same headline");
   assert.match(hero, /<SearchBox big \/>/);
   assert.doesNotMatch(hero, /<MascotGuide /, "Penny left the hero (2026-12-25), as on the other sites");
@@ -191,18 +194,17 @@ test("the home page as a crawler reads it: one h1, every row's products in the H
   assert.doesNotMatch(hero, /ebay\.[a-z.]+\/|rel="[^"]*sponsored|<canvas/i, "no ad in the hero");
   // One game: no game row, and nothing links the retired /games hubs.
   assert.doesNotMatch(html, /href="\/games/, "no link to /games");
-  // The rows: boxes and cases first (owner, 2026-12-18), each with its products in the HTML.
-  for (const id of ["boxes-h", "best-h", "deals-h"]) {
+  // The rows: moving prices first (owner, 2026-12-28), then the best sellers, each with its products in the HTML.
+  for (const id of ["mv-h", "best-h"]) {
     const at = html.indexOf(`id="${id}"`);
     assert.ok(at > heroEnd, `${id} is a row under the hero`);
     const row = html.slice(at, html.indexOf("</section>", at));
     assert.ok(count(row, /href="\/card\/[a-z0-9-]+"/g) >= 1, `the ${id} row's products are in the HTML`);
   }
   // Every product link the quick view can open: the row cards and the hero's hand.
-  assert.equal(count(html, /data-qv="[a-z0-9-]+"/g), count(html, /class="group pc-link"/g) + count(html, /class="show-card"/g));
+  assert.equal(count(html, /data-qv="[a-z0-9-]+"/g), count(html, /class="group pc-link"/g) + count(html, /class="show-card"/g) + count(html, /class="mv-item/g));
   const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]));
-  assert.equal(h2[0], "The most in-demand booster boxes and cases", "boxes and cases first (owner, 2026-12-18), best sellers next");
-  assert.equal(h2[1], "What shoppers are buying");
+  assert.deepEqual(h2.slice(0, 2), ["See what's moving before you buy", "What shoppers are buying"], "moving prices (owner, 2026-12-28), then the best sellers");
   assert.ok(!h2.includes("Pick your game"), "one game: no game picker");
   assert.equal(h2.at(-1), "Frequently asked questions");
   assert.ok(h2.length <= 10, `${h2.length} headings`);
