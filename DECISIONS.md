@@ -3868,6 +3868,13 @@ products and mostly link to each other, and Google has taken most of them out wh
 - `SITE_REPOS` had no line for this site either. Reports go on RiftCompare's `reports` branch, under `inbox/swucompare/`, as TCG Prices' do.
 - RiftCompare's ops monitor is red when a site's key is missing (TCGEmpire DECISIONS.md, same date).
 
+## 2026-12-28 · The snowfall is off
+
+Owner, 2026-12-27: "boxing day is now over so the sites should now go back to default theme". The winter look (test wt1: a snowfall and
+ice-blue surfaces for half the visitors) was cut on DexCompare, MTG Compare and TCG Prices on 21 December because people bought less
+with it, but this site is a copy with its own `lib/xp.ts` and still ran it to the end of the year. Its end date is now 28 December;
+the CSS block stays, unused, as on the other three.
+
 ## 2026-12-28 · Premium, quieter (owner)
 
 "i feel like premium has too much now and looks way too flashy. I want it more subtle and the same vibe as mtgstocks". Newer than, and in
