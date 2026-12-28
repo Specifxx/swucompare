@@ -213,9 +213,9 @@ export function QuickView() {
           <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4 lg:p-5">
             {ADS_ON && product && <QuickEbayAds product={product} ads={got.ads} query={got.ebayQuery ?? got.adSearch?.ebayQuery} className="order-1 shrink-0 px-3 py-3 sm:px-5 lg:p-0" />}
             {ADS_ON && loading && <div className="qv-shimmer order-1 mx-3 my-3 h-48 shrink-0 rounded-lg sm:mx-5 lg:m-0" aria-hidden="true" />}
-            {loading && <div className="qv-shimmer order-3 mx-3 mb-3 h-44 shrink-0 rounded-lg sm:mx-5 lg:m-0 lg:h-56" aria-hidden="true" />}
+            {loading && <div className={`qv-shimmer order-3 mx-3 mb-3 h-44 shrink-0 rounded-lg sm:mx-5 lg:m-0 lg:h-56 ${ADS_ON ? "" : "mt-3"}`} aria-hidden="true" />}
             {got && Chart && got.through != null && (
-              <div className="order-3 shrink-0 px-3 pb-3 empty:hidden sm:px-5 lg:p-0">
+              <div className={`order-3 shrink-0 px-3 pb-3 empty:hidden sm:px-5 lg:p-0 ${ADS_ON ? "" : "pt-3"}`}>
                 <Chart tcg={got.history} lows={got.lows} fx={got.fx} through={got.through} compact />
               </div>
             )}

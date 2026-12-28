@@ -3911,5 +3911,5 @@ small pair under the rows and "the chart is on the full page only".
 - A block with nothing in it is not drawn. With no eBay listing at all there is one "Search eBay" line, with no price.
 - The cheapest price beside the name is the row the table crowns, at the figure that row shows.
 - **The traffic gate still decides** (`ADS_ON`, owner, 2026-12-19: ads at 100 visitors a day): under it neither block is drawn and the panel
-  opens on the price history and the rows. The gate turns both on by itself.
+  opens on the price history and the rows. On this date the published gates file has no `swu` entry, so the committed fallback (off) applies.
 - Unchanged: placements (`quickview-mini-…`), the price rows, their order and Ad tags, and every page's server HTML. `tests/quick-view-order.test.ts`.
