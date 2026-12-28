@@ -42,7 +42,14 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - run: npm ci
+      # The installed packages are kept between runs, so npm ci (about a minute) runs only when package-lock.json changes.
+      - uses: actions/cache@v4
+        id: mods
+        with:
+          path: node_modules
+          key: mods-${{ runner.os }}-node20-${{ hashFiles('package-lock.json') }}
+      - if: steps.mods.outputs.cache-hit != 'true'
+        run: npm ci
       - name: "Sync Star Wars: Unlimited from TCG Prices"
         run: npx tsx scripts/sync-tcgprices.ts
         env:
