@@ -52,7 +52,9 @@ export const XP_TESTS: readonly XpTest[] = [
   //    light snowfall in the top band and Penny in a hat and scarf. Prices, buttons, paid rows and the layout never change. Against
   //    today's look (off). Exposure: every page (layout.tsx). Goals: buy clicks per visit, then a second page in the visit (`deep`,
   //    the opposite of a bounce), sign-ups and coming back. SEQUENTIAL. It ends on 1 January, and the winter look with it.
-  { id: "wt1", arms: ["off", "on"], start: "2026-12-18T00:00:00Z", end: "2027-01-01T00:00:00Z" },
+  // wt1 ENDED here 28 Dec 2026: the winter look lost where it had the visitors to read (DexCompare, MTG Compare, TCG Prices, cut there
+  //    21 Dec), and the owner asked for the everyday look after Boxing Day (27 Dec). This copy had kept its own end date.
+  { id: "wt1", arms: ["off", "on"], start: "2026-12-18T00:00:00Z", end: "2026-12-28T00:00:00Z" },
   // f1 REVENUE (owner, 2026-12-17: "80% of the buy clicks to be on eBay or TCG Player or Amazon ... we're giving the other ones too
   //    much room"): 3-16 Dec 53% of this site's buy clicks reached a paid row, the stores from the table's third row down took the
   //    rest. "fold": a price table shows the paid rows, then ONLY the first store (its price and button untouched: the cheapest price
