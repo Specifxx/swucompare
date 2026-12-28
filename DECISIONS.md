@@ -3897,3 +3897,19 @@ place of, the gradients, medals and graphics of 25 Dec. The same change on every
 - **Dashboard:** a plain heading, and the tools as a list of names.
 - **The header's own Premium link** below the menu's width is plain text; its gold pill and star, and the bordered box around "Premium", are gone.
 - Plans, prices, what each plan includes, checkout, and every address are unchanged. `tests/premium-quiet.test.ts` keeps the look.
+
+## 2026-12-28 · The quick view opens on the ad listings (owner)
+
+"why did they add listings at the very bottom of the quick view now? They should be at the very, very top ... on the right side, and they should
+be above the price rows ... for TCG Player it can be on the left side ... under the image of the product". Replaces, in the quick view only, the
+small pair under the rows and "the chart is on the full page only".
+
+- **Computer:** the photo, name and cheapest price with TCGplayer's listings under them on the left; eBay's live listings, a short price history,
+  then the price rows on the right. **Phone and tablet:** name, eBay, TCGplayer, history, rows, in one list; the name stays on top.
+- **What a tile is:** this product's own listing first, then its set's, then the game's most opened products (`quickAds`). TCGplayer tiles now show its lowest
+  listing, not its market price. No new eBay call. A market with no eBay listing takes eBay US's, in US$, and the header says so.
+- A block with nothing in it is not drawn. With no eBay listing at all there is one "Search eBay" line, with no price.
+- The cheapest price beside the name is the row the table crowns, at the figure that row shows.
+- **The traffic gate still decides** (`ADS_ON`, owner, 2026-12-19: ads at 100 visitors a day): under it neither block is drawn and the panel
+  opens on the price history and the rows. The gate turns both on by itself.
+- Unchanged: placements (`quickview-mini-…`), the price rows, their order and Ad tags, and every page's server HTML. `tests/quick-view-order.test.ts`.

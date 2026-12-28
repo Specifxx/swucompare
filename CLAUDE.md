@@ -33,6 +33,8 @@ empty with one line, so the home page uses its one-game branch, and set breadcru
 ## Money
 
 - Paid rows (eBay, TCGplayer) sit at the top of every price table as ordinary rows with a small Ad tag; never "the cheapest".
+- Quick view (owner, 2026-12-28): eBay's live listings top right, TCGplayer's under the photo (both under the traffic gate), then a short
+  price history, then the price rows. `tests/quick-view-order.test.ts`.
 - eBay: campaign 5339155912, customid prefix `swu` (`SITE.key`). No eBay Browse calls unless the owner gives a keyset share.
 - Amazon row on every sealed product: Amazon's API price wins; with none, OUR estimate 2.5% under the cheapest in-stock store
   (`lib/estimate.ts`), labelled "Estimate · not Amazon's price" (owner, 2026-12-18: an exception for this site and FabCompare only).
