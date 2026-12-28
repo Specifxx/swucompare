@@ -1,4 +1,4 @@
-// Runs in GitHub Actions every three hours (ops-monitor.yml). Each check
+// Runs in GitHub Actions once a day (ops-monitor.yml). Each check
 // returns ok / warn / fail. Every result is written to ops-status.json, which the
 // workflow publishes on this repo's `ops-status` branch for Empire HQ
 // (riftcompare.com/admin/hq) and the one Monday report (owner, 2026-11-02:
@@ -12,7 +12,7 @@ import { SITE_HOST } from "@/lib/site";
 type Result = { name: string; status: "ok" | "warn" | "fail"; detail: string };
 const site = (process.env.NEXT_PUBLIC_SITE_URL || `https://${SITE_HOST}`).replace(/\/$/, "");
 // Until the site is live (the SITE_URL repository variable is set at launch),
-// the live checks warn instead of failing every three hours.
+// the live checks warn instead of failing every day.
 const live = !!process.env.NEXT_PUBLIC_SITE_URL;
 
 async function check(name: string, fn: () => Promise<Omit<Result, "name">>): Promise<Result> {
