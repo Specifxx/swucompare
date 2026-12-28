@@ -8,8 +8,8 @@ import { join } from "node:path";
 const read = (p: string) => readFileSync(p, "utf8");
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 
-test("no page or component draws a photo with empty alt text (share images, the quick view and the decorative fan aside)", () => {
-  for (const f of walk("src").filter((f) => /\.(tsx|ts)$/.test(f) && !f.includes("opengraph-image") && !f.endsWith("og-photo-card.tsx") && !f.endsWith("QuickView.tsx") && !f.endsWith("list/PageFan.tsx"))) {
+test("no page or component draws a photo with empty alt text (share images, the quick view, and the decorative cards of the hero and the fan aside)", () => {
+  for (const f of walk("src").filter((f) => /\.(tsx|ts)$/.test(f) && !f.includes("opengraph-image") && !f.endsWith("og-photo-card.tsx") && !f.endsWith("QuickView.tsx") && !f.endsWith("list/PageFan.tsx") && !f.endsWith("home/Store.tsx"))) {
     assert.ok(!/<img[^>]*alt=""/.test(read(f)), f);
   }
 });
@@ -57,4 +57,11 @@ test("card pages with no price and no listing are kept out of the index", async 
   // the block is rendered only when an in-stock US offer backs it.
   assert.match(src, /\{usOffers\.length > 0 && \(\s*<JsonLd/);
   assert.doesNotMatch(src, /offers: usOffers\.length\s*\?/);
+});
+
+test("the home hero's one photo with empty alt text is the falling cards, hidden from readers as well", () => {
+  const store = read("src/components/home/Store.tsx");
+  const bare = store.match(/<img[^>]*alt=""[^>]*>/g) ?? [];
+  assert.ok(bare.length > 0);
+  for (const img of bare) assert.match(store.slice(0, store.indexOf(img)).slice(-400) + img, /aria-hidden/);
 });

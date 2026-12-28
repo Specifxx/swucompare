@@ -1,11 +1,9 @@
-import { HomePeek } from "@/components/plans/HomePeek";
 import { LOGO_SRC } from "@/lib/logo-src";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { SearchBox } from "@/components/SearchBox";
 import { MarketChooser } from "@/components/ClientPrefs";
-import { DealGrid } from "@/components/ProductTile";
-import { deals, latestReleasedSet, meta, products, refCents, setById, worthFeaturing } from "@/lib/data";
+import { latestReleasedSet, meta, products, refCents, setById, worthFeaturing } from "@/lib/data";
 import { ago, money } from "@/lib/format";
 import { LiveAgo } from "@/components/LiveAgo";
 import { posts } from "@/lib/posts";
@@ -18,11 +16,15 @@ import { featuredSealed, sealedHubs, sealedInSet, sealedSets } from "@/lib/hubs"
 import { isPreorder, longDate, preorderPath } from "@/lib/preorders";
 import { openPreorder } from "@/lib/preorder-nav";
 import { imageAt } from "@/lib/image";
-import { heroItem, sealedHero } from "@/lib/sealed-hero";
+import { heroItem, sealedHero, withSetCases } from "@/lib/sealed-hero";
 import { SealedShelf } from "@/components/home/SealedShelf";
 import { HeroPill, riseAt, WaysIn, type Way, type WayShape } from "@/components/home/Hero";
 import { Row, StoreHero } from "@/components/home/Store";
 import { HomeGuides } from "@/components/home/HomeGuides";
+import { HomeMoving } from "@/components/home/HomeMoving";
+import { BrowseAds, HeroAd } from "@/components/HomeAds";
+import { HERO_CARDS } from "@/content/hero-cards";
+import { ADS_ON } from "@/lib/traffic-gate";
 import { AnswerLine } from "@/components/AnswerLine";
 import { homeLine } from "@/lib/home-line";
 import { HeroHand } from "@/components/home/HeroHand";
@@ -31,11 +33,11 @@ import { GameBar } from "@/components/GameBar";
 import { InlineAds } from "@/components/InlineAds";
 import { inlineReady } from "@/lib/inline-ads";
 import { Section } from "@/components/Section";
-import { adSearch, cardAds } from "@/lib/card-ads";
+import { adSearch, cardAds, homeAdTiles } from "@/lib/card-ads";
 import { GameRows } from "@/components/GameRows";
 import { gameViews } from "@/lib/game-hubs";
 import { homeDescription } from "@/lib/site-copy";
-import { HOME_DEMAND, rankBy, rankProducts } from "@/lib/home-demand";
+import { HOME_DEMAND, rankProducts } from "@/lib/home-demand";
 import { heroGames } from "@/lib/hero-games";
 
 // The homepage leads with "<game> Booster Box Prices" (sealed only since 2026-11-06) and the number of stores compared.
@@ -72,9 +74,9 @@ const shortDate = (iso: string | null) => (iso ? new Date(`${iso}T00:00:00Z`).to
 
 /**
  * The home page as a shop window (owner, 2026-11-28: "it should look more like a store, similar to how TCG Player structures their
- * homepage"; DECISIONS.md). In order: the full-screen hero (words, the search, the most-opened products as a hand of cards, the ways in), the game tiles on a phone (the game bar under the header does it from md up), two feature banners (the release
- * on pre-order and today's deals), rows of products (best sellers, booster boxes, pre-orders, deals, the newest set), every game,
- * the page's one ad block, the guides folded to a line and the questions. This replaces the minimal look of 2026-11-13.
+ * homepage"; DECISIONS.md). In order: the full-screen hero (words, the search, the most-opened products, the ways in), the ads (behind
+ * their gate) and the one section of moving prices (owner, 2026-12-28), the best sellers, the guides, the sets on pre-order, the latest
+ * sets, the page's one ad block and the questions. This replaces the minimal look of 2026-11-13.
  */
 export default function Home() {
   const m = meta();
@@ -91,23 +93,18 @@ export default function Home() {
   )
     .map(heroItem)
     .filter((i) => Object.keys(i.prices).length > 0);
-  const popular = inDemand.slice(0, 12);
+  // Cases beside their boxes (owner, 2026-12-18: "cases are important"): the boxes shelf left the page on 2026-12-28, its cases did not.
+  const popular = withSetCases(inDemand.slice(0, 12), (i) => Object.keys(i.prices).length > 0).slice(0, 12);
   const hubs = sealedHubs();
   // The shelf's market-priced lists (lib/sealed-hero.ts): the newest boxes, then each set on pre-order.
   const hero = sealedHero();
-  // Today's deals, one card a product (a product two stores discount keeps its bigger saving).
-  const dealt = new Set<number>();
-  // Most likely to earn first (owner, 2026-11-18; lib/home-rank.ts), the saving order breaking ties.
-  const topDeals = rankBy(
-    deals(24)
-      .filter((d) => !dealt.has(d.p.id) && dealt.add(d.p.id)),
-    (d) => d.p,
-  ).slice(0, 8);
   const storeCount = SITE.stores.length;
   const line = homeLine();
   // The hero's one pill: the Christmas gift guide in its season (owner, 2026-11-12), else the release on pre-order.
   const preorder = openPreorder();
   const ads = cardAds({ limit: 10 });
+  // The ads at the top (owner, 2026-12-28), behind the ads gate: their tiles are not even in the page until it opens.
+  const topAds = ADS_ON ? homeAdTiles() : null;
   const faqs = [
     { q: `What is ${SITE.name}?`, a: `${SITE.name} is a free ${SITE.game} sealed price comparison site. It compares prices for every ${SITE.gameShort} booster box, case, pack, Spotlight deck and starter box across TCGplayer, eBay and ${storeCount} online game stores in the US, UK, Canada, Australia, Europe and Singapore, and updates them twice a day.` },
     { q: `Where is the cheapest place to buy a ${SITE.gameShort} booster box?`, a: `It changes box by box. Search a set on ${SITE.name} to see every store's price for its booster box, cheapest in-stock first, in your own currency, with a direct link to buy.` },
@@ -138,7 +135,6 @@ export default function Home() {
   const releasedSets = newestSets.filter((s) => !isPreorder(s));
   const latestSets = [...releasedSets.slice(0, 1), ...upcomingSets, ...releasedSets.slice(1)];
 
-  const boxes = hubs.some((h) => h.slug === "booster-box");
   // The hero's hand: the most-opened products with a photo (lib/hero-hand.ts).
   const hand = heroHand(inDemand);
 
@@ -152,8 +148,8 @@ export default function Home() {
       )}
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
 
-      {/* The hero: one full screen (owner, 2026-12-25): the words and the search, then real products fanned out by the scroll. */}
-      <StoreHero hand={<HeroHand items={hand} />} ways={<WaysIn links={ways} label={`Popular ${SITE.gameShort} pages`} />}>
+      {/* The hero: one full screen (owner, 2026-12-25): the words and the search, real cards falling behind them, then real products landed across the width. */}
+      <StoreHero art={HERO_CARDS} ad={topAds && <HeroAd ads={topAds} />} hand={<HeroHand items={hand} />} ways={<WaysIn links={ways} label={`Popular ${SITE.gameShort} pages`} />}>
         {preorder && (
           <HeroPill href={preorderPath(preorder)}>
             <span>
@@ -198,12 +194,9 @@ export default function Home() {
         </p>
       </StoreHero>
 
-      {/* Boxes and cases first (owner, 2026-12-18, TCG Prices #429: "cases are important"): each box followed by its set's case. */}
-      {hero.featured.length > 0 && (
-        <Row id="boxes-h" kicker={boxes ? "Booster boxes and cases" : "Sealed"} title={boxes ? "The most in-demand booster boxes and cases" : `The newest ${SITE.gameShort} sealed products`} href={boxes ? "/sealed/booster-box" : "/sealed"} linkLabel={boxes ? "All booster boxes" : "All sealed products"}>
-          <SealedShelf items={hero.featured} strip />
-        </Row>
-      )}
+      {/* Right under the hero (owner, 2026-12-28: "move the ad positions to the very, very top"), then the page's one section of moving prices. */}
+      {topAds && <BrowseAds ads={topAds} tcgUrl={adSearch().tcgplayerUrl} />}
+      <HomeMoving />
 
       {popular.length > 0 && (
         <Row id="best-h" kicker="Best sellers" title="What shoppers are buying" href="/sealed" linkLabel="All sealed products">
@@ -211,10 +204,7 @@ export default function Home() {
         </Row>
       )}
 
-      {/* Guides and price analysis, right after the two product rows (owner, 2026-12-20: "very easily accessible"). */}
-      {/* The look inside Premium (owner, 2026-12-25: "premium features … locked behind an opacity screen"), after the first products. */}
-      <div className="mt-10 sm:mt-16"><HomePeek /></div>
-
+      {/* Guides and price analysis, right after the best sellers (owner, 2026-12-20: "very easily accessible"). */}
       <HomeGuides />
 
       {hero.preorders.length > 0 && (
@@ -222,14 +212,6 @@ export default function Home() {
           <SealedShelf items={hero.preorders.flatMap((s) => s.items)} sub={hero.preorders.map((s) => `${s.name} is out ${shortDate(s.releasesOn)}`).join(", ")} strip />
         </Row>
       )}
-
-      {topDeals.length > 0 && (
-        <Row id="deals-h" kicker="Deals" title="Today's top deals" href="/tools/deal-finder" linkLabel="Browse all deals">
-          <p className="-mt-1 mb-5 text-sm text-muted">In-stock listings below TCGplayer market, refreshed daily.</p>
-          <DealGrid items={topDeals} strip />
-        </Row>
-      )}
-
 
       {games.length > 0 && (
         <div className="mt-16 sm:mt-20">

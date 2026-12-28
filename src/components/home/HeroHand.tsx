@@ -1,6 +1,6 @@
 "use client";
 // The hero's hand of products (owner, 2026-12-25: "one massive screen … much better scroll animations"): today's most-opened boxes, one
-// a game first so the hand says what this site is, fanned in 3D on lit cards. Each is one link to its product page with its cheapest
+// a game first so the hand says what this site is, fallen across the whole width on lit cards. Each is one link to its product page with its cheapest
 // price in the visitor's market. Every market's price is in the props (one cached page for everyone); the market is picked on hydration,
 // as in SealedShelf. The motion is CSS only (globals.css, `show:start`).
 import type { CSSProperties } from "react";

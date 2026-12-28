@@ -3907,3 +3907,35 @@ month for the whole account. About 70% was CI, half of that the same tests run a
 - `node_modules` is cached by lockfile: `npm ci` was the longest step of every job, 70 seconds of the monitor's 80.
 - The ops monitor runs once a day, not eight times. The daily price job is unchanged and still runs the tests before it commits.
 - `tests/actions-minutes.test.ts` keeps it so. If the repository is ever made public, none of this is needed.
+
+## 2026-12-28 · The quick view opens on the ad listings (owner)
+
+"why did they add listings at the very bottom of the quick view now? They should be at the very, very top ... on the right side, and they should
+be above the price rows ... for TCG Player it can be on the left side ... under the image of the product". Replaces, in the quick view only, the
+small pair under the rows and "the chart is on the full page only".
+
+- **Computer:** the photo, name and cheapest price with TCGplayer's listings under them on the left; eBay's live listings, a short price history,
+  then the price rows on the right. **Phone and tablet:** name, eBay, TCGplayer, history, rows, in one list; the name stays on top.
+- **What a tile is:** this product's own listing first, then its set's, then the game's most opened products (`quickAds`). TCGplayer tiles now show its lowest
+  listing, not its market price. No new eBay call. A market with no eBay listing takes eBay US's, in US$, and the header says so.
+- A block with nothing in it is not drawn. With no eBay listing at all there is one "Search eBay" line, with no price.
+- The cheapest price beside the name is the row the table crowns, at the figure that row shows.
+- **The traffic gate still decides** (`ADS_ON`, owner, 2026-12-19: ads at 100 visitors a day): under it neither block is drawn and the panel
+  opens on the price history and the rows. On this date the published gates file has no `swu` entry, so the committed fallback (off) applies.
+- Unchanged: placements (`quickview-mini-…`), the price rows, their order and Ad tags, and every page's server HTML. `tests/quick-view-order.test.ts`.
+
+## 2026-12-28 · The new home page, and the quick view's listings for every site (owner)
+
+Owner, the same day: the quick view layout is for "every single website". The home page parts are DexCompare's, in this site's own look.
+
+- **Quick view:** TCGplayer's and eBay's listings no longer wait for the ads gate; this replaces "The traffic gate still decides" above. Only the Amazon
+  picks still do. eBay's listings are the ones TCG Prices found (kept here since 2026-12-18; CLAUDE.md said dropped and is corrected); with none, one slim "Search eBay" line, no price.
+- **Hero:** eight real cards fall in out of focus and sharpen, over the full width; three on a phone; a still picture under reduced motion. One screen high.
+- **Two ad places at the top**, behind the ads gate: a small case of two products in the hero, and two wide cards (TCGplayer, eBay) right under it. Off today: the
+  gate opens at 100 visitors a day.
+- **"See what's moving before you buy"** replaces the boxes shelf, the Premium block and "Today's top deals". A board needs three real rows. The US fills all six, the UK, Canada and Australia two, Europe one and Singapore none today;
+  a market that fills none shows the US boards, in US$. The boxes, deals and movers pages stay linked from the hero, the menu and the boards.
+- **Best sellers keep cases beside their boxes** (owner, 2026-12-18: "cases are important"): the boxes shelf used to do that and is gone, so the best-seller row adds them.
+- **"Suggested for you"** panel for everyone without Premium, behind the pop-up gate (off today). From a visit's second page, no timer, nothing locked, minimised
+  stays minimised, and it gives way to a buy button. One prompt a visit still holds.
+- **No giveaway sign:** this site runs no giveaway. Titles, descriptions, h1, canonicals, structured data, addresses and caching are unchanged.

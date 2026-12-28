@@ -55,6 +55,8 @@ export interface AdScope {
   fill?: boolean;
   /** Multi-game sites (SITE.lines): only this game's products; a set's top-up stays in its game. */
   line?: string;
+  /** TCGplayer tiles carry its lowest listing (the quick view's "live listings"), not its market price. */
+  listing?: boolean;
   /** Only these sets (filled from `line` by cardAds). */
   setIds?: number[];
 }
@@ -110,7 +112,7 @@ export function selectCardAds(rows: AdRow[], scope: AdScope = {}): CardAds {
   const tcgplayer = pool
     .filter((r) => r.tcgplayer && (r.ref ?? 0) >= 100)
     .slice(0, limit)
-    .map((r) => tile(r.p, { ...r.tcgplayer!, cents: r.ref ?? r.tcgplayer!.cents }, r.ref));
+    .map((r) => tile(r.p, scope.listing ? r.tcgplayer! : { ...r.tcgplayer!, cents: r.ref ?? r.tcgplayer!.cents }, r.ref));
   const amazon = scope.amazon
     ? pool
         .filter((r) => r.asin && amazonItemUrl(r.asin, "US"))
@@ -259,6 +261,46 @@ function popularSealed(): AdRow[] {
     .sort((a, b) => b.p - a.p)
     .map(({ r }) => r);
   return popMemo;
+}
+
+/**
+ * The quick view's tiles (owner, 2026-12-28): the product's own set, then its game's most opened sealed products to fill the row. Not
+ * cardAds' `fill`, which tops up with the game's dearest: a US$5 pack was followed by an US$8,800 case.
+ */
+export function quickAds(p: Pick<Product, "id" | "setId" | "kind">, limit = 8): CardAds {
+  const line = sets().find((s) => s.id === p.setId)?.line;
+  const game = new Set(sets().filter((s) => s.line === line).map((s) => s.id));
+  const own = cardAds({ setId: p.setId, kind: p.kind, exclude: p.id, limit, listing: true });
+  const more: CardAds = { ebay: {}, tcgplayer: [] };
+  for (const r of popularSealed()) {
+    if (r.p.id === p.id || r.p.setId === p.setId || !game.has(r.p.setId)) continue;
+    for (const o of r.ebay) {
+      const list = (more.ebay[o.market] ??= []);
+      if (list.length < limit) list.push(tile(r.p, o, r.ref, cleanEbayUrl(o.url)));
+    }
+    if (r.tcgplayer && more.tcgplayer.length < limit) more.tcgplayer.push(tile(r.p, r.tcgplayer, r.ref));
+  }
+  return topUp(own, more, limit);
+}
+
+/**
+ * The home page's ads (components/HomeAds.tsx; owner, 2026-12-28): the most opened sealed products, each at TCGplayer's market price, and
+ * each market's own eBay listings of the same products, one a product, from the import. A market with none is absent.
+ */
+export function homeAdTiles(limit = 14): CardAds {
+  const ebay: Partial<Record<Market, AdTile[]>> = {};
+  const tcgplayer: AdTile[] = [];
+  for (const r of popularSealed()) {
+    const first = new Set<Market>();
+    for (const o of [...r.ebay].sort((a, b) => a.cents - b.cents)) {
+      const list = (ebay[o.market] ??= []);
+      if (o.stale || first.has(o.market) || list.length >= limit) continue;
+      first.add(o.market);
+      list.push(tile(r.p, o, r.ref, cleanEbayUrl(o.url)));
+    }
+    if (r.tcgplayer && r.ref != null && r.ref >= 100 && tcgplayer.length < limit) tcgplayer.push(tile(r.p, { ...r.tcgplayer, cents: r.ref }, r.ref));
+  }
+  return { ebay, tcgplayer };
 }
 
 export function takeoverPool(
