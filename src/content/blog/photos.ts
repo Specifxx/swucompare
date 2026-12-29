@@ -3,6 +3,7 @@
 // from the catalogue. A post with no entry keeps its drawn cover (public/blog).
 // Owner, 2026-12-18: EVERY guide carries real product photos (tests/blog-photos.test.ts fails on a post without an entry).
 export const BLOG_PHOTOS: Record<string, number[]> = {
+  "legacy-of-skywalker-booster-box-pre-order-or-wait": [719671, 710961, 693390],
   "star-wars-unlimited-booster-box-guide": [710961, 710968, 693390],
   "ashes-of-the-empire-vs-homeworlds": [693390, 710961],
   "star-wars-unlimited-spotlight-decks-which-to-buy": [721888, 722196, 693638],

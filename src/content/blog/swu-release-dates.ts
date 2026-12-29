@@ -25,7 +25,7 @@ export const swuReleaseDates: Post = {
 <tr><td><b>Icons 2028 Edition</b> and <b>Galaxy at War</b></td><td>2027, no date yet</td><td>Named on Fantasy Flight's 2027 calendar</td></tr>
 </tbody>
 </table>
-<p>Legacy of Skywalker's booster box is on pre-order now: TCGplayer's market price is {{price:739308}}, and every store taking orders is on the <a href="/preorders">pre-orders page</a>. A pre-order price is not always the best price: compare it with each set's price history on its product page, and look again once every store has stock. Set a price alert on the box and we will email you when a store drops below your number.</p>
+<p>Legacy of Skywalker's booster box is on pre-order now: TCGplayer's market price is {{price:739308}}, and every store taking orders is on the <a href="/preorders">pre-orders page</a>. A pre-order price is not always the best price: compare it with each set's price history on its product page, and look again once every store has stock. Our own answer is in <a href="/blog/legacy-of-skywalker-booster-box-pre-order-or-wait">pre-order now or wait?</a> Set a price alert on the box and we will email you when a store drops below your number.</p>
 
 <h2>Every Star Wars Unlimited set in order</h2>
 <table>
