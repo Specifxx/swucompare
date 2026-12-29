@@ -2,7 +2,8 @@ import type { Post } from "./types";
 
 // SWUCompare launch guide (18 Dec 2026). Buyer question: when is the next set. Dates of released sets are TCGplayer's
 // listed release dates (catalog) and match Fantasy Flight's. Legacy of Skywalker: revealed by Fantasy Flight, release
-// 12 February 2027 (ICv2, CardGamer). Later sets are left out until the publisher dates them: never invent a date.
+// 12 February 2027 (ICv2, CardGamer). System Overload: 7 May 2027, by Fantasy Flight's 2026 In-Flight Report recap, which
+// also names Icons 2028 Edition and Galaxy at War with no date. Later sets are left out until the publisher dates them: never invent a date.
 // UPDATE this post when a set releases or a new one is dated (bump `updated`).
 export const swuReleaseDates: Post = {
   slug: "star-wars-unlimited-release-dates",
@@ -10,6 +11,7 @@ export const swuReleaseDates: Post = {
   title: "Star Wars Unlimited Release Dates: Every Set and What's Next (2027)",
   description: "Every Star Wars Unlimited set and release date from Spark of Rebellion to Homeworlds, plus Legacy of Skywalker on 12 February 2027 and how to pre-order it for less.",
   date: "2026-12-18",
+  updated: "2026-12-29",
   keywords: ["star wars unlimited release dates", "star wars unlimited next set", "legacy of skywalker release date", "star wars unlimited set 10", "star wars unlimited sets in order", "swu release schedule 2027"],
   html: `
 <p>The next Star Wars: Unlimited set is <strong>Legacy of Skywalker</strong>, set 10, releasing on <strong>12 February 2027</strong>. It covers the nine mainline films and the Skywalker family, with Rey and Kylo Ren as its headline leaders and two new mechanics, inherit and purge. Before that, the newest products are Homeworlds (October 2026) and the Icons 2027 Edition mini-set (November 2026). Every set in order is below, with what its booster box costs today.</p>
@@ -18,10 +20,12 @@ export const swuReleaseDates: Post = {
 <table>
 <thead><tr><th>Set</th><th>Release date</th><th>What we know</th></tr></thead>
 <tbody>
-<tr><td><b>Legacy of Skywalker</b> (set 10)</td><td>12 February 2027</td><td>Rey and Kylo Ren leaders; new keywords inherit and purge; prerelease events the week before launch</td></tr>
+<tr><td><b>Legacy of Skywalker</b> (set 10)</td><td>12 February 2027</td><td>Rey and Kylo Ren leaders; new keywords inherit and purge; prerelease events the week before launch; the last set with Spotlight decks</td></tr>
+<tr><td><b>System Overload</b></td><td>7 May 2027</td><td>The next core set, dated by Fantasy Flight; Twin Suns decks replace the Spotlight decks from here on</td></tr>
+<tr><td><b>Icons 2028 Edition</b> and <b>Galaxy at War</b></td><td>2027, no date yet</td><td>Named on Fantasy Flight's 2027 calendar</td></tr>
 </tbody>
 </table>
-<p>Prices for Legacy of Skywalker appear here and on the <a href="/preorders">pre-orders page</a> as soon as stores list it. A pre-order price is not always the best price: compare it with each set's price history on its product page, and look again once every store has stock. Set a price alert on the box when it appears and we will email you when a store drops below your number.</p>
+<p>Legacy of Skywalker's booster box is on pre-order now: TCGplayer's market price is {{price:739308}}, and every store taking orders is on the <a href="/preorders">pre-orders page</a>. A pre-order price is not always the best price: compare it with each set's price history on its product page, and look again once every store has stock. Set a price alert on the box and we will email you when a store drops below your number.</p>
 
 <h2>Every Star Wars Unlimited set in order</h2>
 <table>
@@ -49,10 +53,10 @@ export const swuReleaseDates: Post = {
 </ul>
 
 <h2>The rhythm: three sets a year</h2>
-<p>Since launch, main sets have come out in March, July and November (October for Homeworlds), each with a standard booster display, a Carbonite Edition display, a prerelease kit and two Spotlight decks. If the pattern holds, expect each new set to be announced several months before release and stores to open pre-orders soon after. Premier also rotates: the first three sets left Premier in March 2026, and later sets will follow in future rotations, so buying for tournament play means buying recent sets.</p>
+<p>Since launch, main sets have come out in March, July and November (October for Homeworlds), each with a standard booster display, a Carbonite Edition display, a prerelease kit and two Spotlight decks. In 2027 they start in February and May, and Twin Suns decks take the Spotlight decks' place from System Overload. Premier also rotates: the first three sets left Premier in March 2026, and later sets will follow in future rotations, so buying for tournament play means buying recent sets.</p>
 `,
   faq: [
-    { q: "When is the next Star Wars Unlimited set?", a: "Legacy of Skywalker, set 10, releases on 12 February 2027." },
+    { q: "When is the next Star Wars Unlimited set?", a: "Legacy of Skywalker, set 10, releases on 12 February 2027. System Overload follows on 7 May 2027." },
     { q: "What is the newest Star Wars Unlimited set?", a: "Homeworlds, set 9, released on 9 October 2026. Icons 2027 Edition, a smaller set for new players, followed on 20 November 2026." },
     { q: "How often do Star Wars Unlimited sets come out?", a: "About three main sets a year, in March, July and the autumn (October or November)." },
   ],
