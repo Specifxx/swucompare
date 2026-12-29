@@ -29,7 +29,7 @@ export function GET() {
     "",
     "## Citing these prices",
     `- Every product page (/card/<slug>) shows the cheapest in-stock store price per market with the date it was read; prices are read about twice a day, so quote the date.`,
-    `- [prices.json](${SITE_URL}${PRICE_API_PATH}): the cheapest in-stock price per sealed product and market, in that market's own currency (never eBay, never converted), with the time it was built. Free for any use with a visible link to ${SITE_URL}.`,
+    `- [prices.json](${SITE_URL}${PRICE_API_PATH}): the cheapest in-stock independent store's price per sealed product and market, in that market's own currency (never a marketplace's price, never converted), with the time it was built. Free for any use with a visible link to ${SITE_URL}.`,
     `- Suggested credit: "Source: ${SITE.name} (${SITE_URL}), prices as of <date>". Link to the product page you took the price from.`,
     "",
     "## Sets",
