@@ -1,3 +1,5 @@
+import { heroTries, HomeStory } from "@/components/home/HomeStory";
+import { SearchTries } from "@/components/home/SearchTries";
 import { LOGO_SRC } from "@/lib/logo-src";
 import { CompareTag } from "@/components/home/CompareTag";
 import Link from "@/components/Link";
@@ -174,6 +176,7 @@ export default function Home() {
         </div>
         <div className="hero-search rise" style={riseAt(2)}>
           <SearchBox big />
+          <SearchTries words={heroTries()} />
         </div>
         <p className="hero-meta rise" style={riseAt(5)}>
           {m ? (
@@ -198,6 +201,9 @@ export default function Home() {
 
       {/* Right under the hero (owner, 2026-12-28: "move the ad positions to the very, very top"), then the page's one section of moving prices. */}
       {topAds && <BrowseAds ads={topAds} tcgUrl={adSearch().tcgplayerUrl} />}
+      {/* What the site does, shown while the page scrolls (owner, 2026-12-29). */}
+      <HomeStory className="mt-10 sm:mt-16" />
+
       <HomeMoving />
 
       {popular.length > 0 && (
