@@ -204,7 +204,8 @@ test("the home page as a crawler reads it: one h1, every row's products in the H
   // Every product link the quick view can open: the row cards and the hero's hand.
   assert.equal(count(html, /data-qv="[a-z0-9-]+"/g), count(html, /class="group pc-link"/g) + count(html, /class="show-card"/g) + count(html, /class="mv-item/g));
   const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]));
-  assert.deepEqual(h2.slice(0, 2), ["See what's moving before you buy", "What shoppers are buying"], "moving prices (owner, 2026-12-28), then the best sellers");
+  // What the site does, shown while the page scrolls, leads (owner, 2026-12-29; price-story.test.ts).
+  assert.deepEqual(h2.slice(0, 3), ["One search. Every store. Cheapest first.", "See what's moving before you buy", "What shoppers are buying"], "moving prices (owner, 2026-12-28), then the best sellers");
   assert.ok(!h2.includes("Pick your game"), "one game: no game picker");
   assert.equal(h2.at(-1), "Frequently asked questions");
   assert.ok(h2.length <= 10, `${h2.length} headings`);
