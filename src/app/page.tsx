@@ -201,9 +201,6 @@ export default function Home() {
 
       {/* Right under the hero (owner, 2026-12-28: "move the ad positions to the very, very top"), then the page's one section of moving prices. */}
       {topAds && <BrowseAds ads={topAds} tcgUrl={adSearch().tcgplayerUrl} />}
-      {/* What the site does, shown while the page scrolls (owner, 2026-12-29). */}
-      <HomeStory className="mt-10 sm:mt-16" />
-
       <HomeMoving />
 
       {popular.length > 0 && (
@@ -246,6 +243,10 @@ export default function Home() {
           <InlineAds ads={ads} search={adSearch()} page="home" />
         </div>
       )}
+
+      {/* What the site does, shown while the page scrolls: after the ads, the prices and the guides, which stay the page's
+          main focus (owner, 2026-12-29). */}
+      <HomeStory className="mt-16 sm:mt-24" />
 
       <section className="mx-auto mt-16 max-w-3xl sm:mt-24" aria-labelledby="faq-h">
         <h2 id="faq-h" className="mb-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">
