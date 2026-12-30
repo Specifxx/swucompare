@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { setRead } from "@/lib/buyer-read";
 import { historyThrough as _ht, priceOf as _po, refCents as _rc } from "@/lib/data";
 import { money } from "@/lib/format";
@@ -31,8 +32,7 @@ import { todayIso } from "@/lib/preorders";
 import { postsAbout } from "@/lib/posts";
 import { imageAt } from "@/lib/image";
 import { SealedQuickBuy } from "@/components/SealedQuickBuy";
-import { InlineAds } from "@/components/InlineAds";
-import { adSearch, cardAds } from "@/lib/card-ads";
+import { cardAds } from "@/lib/card-ads";
 import { sealedSets } from "@/lib/hubs";
 import { Fold, Folds } from "@/components/Fold";
 import { packOfBox } from "@/lib/packs";
@@ -132,6 +132,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
           {preorderSetList().some((x) => x.id === s.id) && (
             <p className="mt-3 text-sm"><Link className="link font-semibold" href={preorderPath(s)}>{isPreorder(s) ? `${s.name} pre-order prices at every store →` : `${s.name} booster box prices at every store →`}</Link></p>
           )}
+          <TitleAds own={cardAds({ setId: s.id, fill: true, limit: 10 }).tcgplayer} about={{ id: s.id, name: s.name }} />
         </header>
       </div>
       <SealedQuickBuy
@@ -152,7 +153,6 @@ export default function SetPage({ params }: { params: { slug: string } }) {
         <TileGrid items={sealed} />
       </section>
       {!isPreorder(s) && <ChaseCards groupId={s.id} setName={s.name} page="set" />}
-      <InlineAds ads={cardAds({ setId: s.id, fill: true, limit: 10 })} search={adSearch(s.name, s)} page="set" about={{ id: s.id, name: s.name }} />
       {glance.length > 0 && (
         <section className="prose-site max-w-none text-sm">
           <h2>{s.name} prices at a glance</h2>

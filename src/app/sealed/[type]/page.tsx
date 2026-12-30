@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { MoreRow } from "@/components/MoreRow";
 import { abs } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
@@ -6,8 +7,6 @@ import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
-import { InlineAds } from "@/components/InlineAds";
-import { adSearch, cardAds } from "@/lib/card-ads";
 import { sealedHubs, sealedHubIndexable } from "@/lib/hubs";
 import { rankProducts } from "@/lib/home-demand";
 import { PageFan } from "@/components/list/PageFan";
@@ -50,6 +49,7 @@ export default function SealedHub({ params }: { params: { type: string } }) {
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} {h.label.toLowerCase()}</h1>
         <AnswerLine lines={byMarket((mk) => gameAnswer({ short: SITE.gameShort, items: h.items.map(hubItem), type: h.type, day: dayOf(meta()?.updatedAt), today: todayIso() }, mk))} />
         <p className="mt-2 text-sm text-muted">{h.items.length.toLocaleString()} products, most popular first. Filter by stock or sort by price. <Link className="link" href="/methodology">How it works</Link></p>
+        <TitleAds />
       </header>
       {others.length > 0 && (
         <nav aria-label="Other product types">
@@ -72,7 +72,6 @@ export default function SealedHub({ params }: { params: { type: string } }) {
         <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${SITE.gameShort} ${h.label.toLowerCase()}`, numberOfItems: items.length, itemListElement: rankProducts(items).slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: abs(`/card/${p.slug}`) })) }} />
       )}
       <FilterGrid items={items} games noun={h.label.toLowerCase()} />
-      <InlineAds ads={cardAds({ kind: "sealed", limit: 10 })} search={adSearch()} page="sealed-type" />
     </div>
   );
 }
