@@ -1,4 +1,6 @@
 import { SetOption } from "@/components/SetOption";
+import { windowPoints } from "@/lib/history-access";
+import { freeLows, recordedByMarket } from "@/lib/history-chart";
 import { setOptions } from "@/lib/set-option";
 import type { Metadata } from "next";
 import { DiscordCta } from "@/components/DiscordCta";
@@ -266,7 +268,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           <div className="order-2 min-w-0 empty:hidden lg:order-none" data-item="ebay"><QuickEbayAds page product={adProduct} ads={ads} query={ebayQuery} /></div>
           <section id="history" className="card-surface order-4 scroll-mt-28 p-4 lg:order-none">
             <h2 className="mb-2 text-lg font-bold">Price history</h2>
-            <PriceHistory tcg={series} lows={storeLowsOf(p)} fx={m?.fx} through={historyThrough()} days={365} />
+            <PriceHistory tcg={windowPoints(series, historyThrough())} lows={freeLows(storeLowsOf(p), historyThrough())} recorded={recordedByMarket(storeLowsOf(p), historyThrough())} src={`/api/price-history/${p.slug}`} fx={m?.fx} through={historyThrough()} />
           </section>
           <section id="prices" className="order-6 min-w-0 scroll-mt-28 lg:order-none">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
