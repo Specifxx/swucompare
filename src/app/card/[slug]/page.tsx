@@ -20,10 +20,9 @@ import { MARKETS, MARKET_LABEL, type Market, type Offer } from "@/lib/site-types
 import { shortName } from "@/lib/names";
 import { ebayQueryOf, lineOfSet, tcgplayerSlugOf } from "@/lib/lines";
 import { isPreorder } from "@/lib/preorders";
-import { ebayQueryFor, jsonLdOffers, orderable, productOffers, storeCounts } from "@/lib/product-page";
+import { ebayQueryFor, jsonLdOffers, productOffers, storeCounts } from "@/lib/product-page";
+import { QuickEbayAds, QuickTcgAds } from "@/components/CardAds";
 import { PriceTable } from "@/components/PriceTable";
-import { BestNow, type Best } from "@/components/BestNow";
-import { deliveredTotalOf, priceRows } from "@/lib/price-rows";
 import { VaultOwn } from "@/components/vault/VaultOwn";
 import { PriceAlert } from "@/components/PriceAlert";
 import { KeepUpStrip } from "@/components/KeepUpStrip";
@@ -38,7 +37,7 @@ import { ChaseCards } from "@/components/ChaseCards";
 import { JsonLd } from "@/components/JsonLd";
 import { AdSlot } from "@/components/AdSlot";
 import { InlineAds } from "@/components/InlineAds";
-import { adSearch, cardAds } from "@/lib/card-ads";
+import { quickAds, adSearch, cardAds } from "@/lib/card-ads";
 import { amazonSearchUrls, goHref } from "@/lib/affiliate";
 import { TcgplayerCyberBanner } from "@/components/TcgplayerCyberBanner";
 import { cyberBannerState } from "@/lib/tcgplayer-cyber";
@@ -55,7 +54,6 @@ import { cardIndexable, priceValidUntil } from "@/lib/indexing";
 import { gtinLabel, gtinLd } from "@/lib/gtin";
 import { storeCheckedMap } from "@/lib/store-checked";
 import { shippedOffers } from "@/lib/store-shipping";
-import { JumpLinks } from "@/components/JumpLinks";
 import { buyTiming } from "@/lib/buy-timing";
 import { productDescription, productStoreQuote } from "@/lib/hub-snippet";
 import { byMarket, dayOf, productAnswer } from "@/lib/answer-lines";
@@ -135,8 +133,6 @@ export default function CardPage({ params }: { params: { slug: string } }) {
     (id) => summaryOf(id).inStockSources > 0,
   );
   const options = setOptions(p, e.offers, siblings, id => summaryOf(id).best, !!set?.upcoming);
-  const inStock = e.offers.filter((o) => orderable(o) && !o.preorder);
-  const preorders = e.offers.filter((o) => orderable(o) && o.preorder);
   // In-stock US-dollar offers, never eBay or Amazon: no structured data carries an eBay price (2026-11-14).
   const usOffers = jsonLdOffers(e.offers);
   const read = buyerRead({
@@ -155,6 +151,9 @@ export default function CardPage({ params }: { params: { slug: string } }) {
     ebayPrices: true, // eBay prices from this site's own pass (owner, 2026-12-09; src/lib/ebay-prices.ts)
     marketName: (mk) => (mk === "US" || mk === "UK" ? `the ${MARKET_LABEL[mk as Market]}` : MARKET_LABEL[mk as Market] ?? String(mk)),
   });
+  // The two listing blocks need this product's own eBay and TCGplayer rows only.
+  const adProduct = { id: p.id, name, img: p.image ? imageAt(p.image, "400w") : null, offers: e.offers.filter((o) => o.source === "ebay" || o.source === "tcgplayer") };
+  const ads = quickAds(p);
   // Sealed only: the markets' tagged searches, upgraded to the item's own page and this build's price where the API found them.
   // When each store's price was read (owner's UX review, P0 2): the row says "Checked 3 hours ago".
   const checked = storeCheckedMap(m, SITE.stores, e.offers.map((o) => o.source));
@@ -165,12 +164,6 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const timing = buyTiming({ heading: name, series: storeLowsOf(p).US ?? [], today: historyThrough(), now: usLow ? { cents: usLow.cents, store: sourceNameServer(usLow) } : null, money: (c) => money(c) });
   // Every sealed product gets an Amazon row (owner, 2026-12-18), a priced one only with a live API price.
   const shipped = shippedOffers(e.offers);
-  // The headline price of every market: the row the table marks "Best price" (components/BestNow.tsx).
-  const best: Partial<Record<Market, Best>> = {};
-  for (const mk of MARKETS) {
-    const { cheapest: o, cheapestBasis: basis } = priceRows(shipped.offers, mk);
-    if (o) best[mk] = { cents: basis === "delivered" ? deliveredTotalOf(o) ?? o.cents : o.cents, currency: o.currency, store: sourceNameServer(o as Offer), basis, from: basis === "delivered" && o.shippingMaxCents != null && o.shippingMaxCents !== o.shippingCents, preorder: !!o.preorder };
-  }
   const amazon = p.kind === "sealed" ? amazonCells(p.id, amazonSearchUrls(`${SITE.game} ${name}`)) : null;
   return (
     <article className="flex flex-col gap-8 max-sm:[&>nav[aria-label=Breadcrumb]]:-mb-5 max-sm:[&>nav[aria-label=Breadcrumb]]:-mt-4">
@@ -205,46 +198,23 @@ export default function CardPage({ params }: { params: { slug: string } }) {
       )}
       {/* Game, then set, then product (Cardmarket's hierarchy, DECISIONS.md 2026-11-18): each crumb is a real hub. */}
       <Breadcrumbs items={[(set && lineOfSet(set) && (gameHubOfLine(lineOfSet(set)!.id) ?? "/") !== "/") ? { name: lineOfSet(set)!.short, href: gameHubOfLine(lineOfSet(set)!.id)! } : { name: "Sealed", href: "/sealed" }, ...(set ? [{ name: set.name, href: `/sets/${set.slug}` }] : []), { name }]} />
-      {/* Sticky jump links (owner's UX review, P1 13: the page was ~9,500px tall). */}
-      <JumpLinks className="hidden md:block" links={[{ id: "prices", label: "Prices" }, { id: "history", label: "History" }, { id: "facts", label: "Facts" }, { id: "faq", label: "Is it worth it?" }]} />
-      {/* Phones: the two columns are `contents`, so their parts interleave by `order`: the name and price, the prices, the price
-          history, the price alert, the facts, the read (Fiverr usability review, 2026-11-25: "the price history should really be
-          above" the email form). From md the columns are boxes again and the orders reset. */}
-      <div className="grid gap-6 md:grid-cols-[minmax(0,320px)_1fr] md:gap-8">
-        <div className="contents md:order-1 md:flex md:flex-col md:gap-4">
-          {p.image && <img src={imageAt(p.image, "400w")!} alt={`${name} ${SITE.gameShort} card`} className="pp-photo hidden w-full md:block" width={400} height={560} />}
-          {/* Price history beside the best price (P1 13): the left column on a desktop, right under the prices on a phone. */}
-          <section id="history" className="card-surface order-3 scroll-mt-28 p-4 md:order-none">
-            <h2 className="mb-2 text-lg font-bold">Price history</h2>
-            <PriceHistory tcg={series} lows={storeLowsOf(p)} fx={m?.fx} through={historyThrough()} days={365} />
-          </section>
-          <h2 id="facts" className="sr-only order-5 scroll-mt-28 md:order-none">Product facts</h2>
-          <dl className="card-surface order-5 grid md:order-none grid-cols-2 gap-x-3 gap-y-1.5 p-4 text-sm">
-            {set && (<><dt className="text-muted">Set</dt><dd><Link className="link" href={`/sets/${set.slug}`}>{set.name}</Link></dd></>)}
-            {p.number && (<><dt className="text-muted">Number</dt><dd>{p.number}</dd></>)}
-            {p.rarity && (<><dt className="text-muted">Rarity</dt><dd>{rarityHref(p.rarity) ? <Link className="link" href={rarityHref(p.rarity)!}>{p.rarity}</Link> : p.rarity}</dd></>)}
-            {p.upc && (<><dt className="text-muted">{gtinLabel(p.upc)} barcode</dt><dd className="tabular-nums">{p.upc}</dd></>)}
-            <dt className="text-muted">TCGplayer ID</dt><dd className="tabular-nums">{p.id}</dd>
-            {p.sealedType && (<><dt className="text-muted">Type</dt><dd>{sealedHref(p.sealedType) ? <Link className="link" href={sealedHref(p.sealedType)!}>{p.sealedType}</Link> : p.sealedType}</dd></>)}
-            {Object.entries(p.attrs).slice(0, 8).map(([k, v]) => { const hubs = attrHref(k, v); return (<Fragment key={k}><dt className="text-muted">{k.replace(/([a-z])([A-Z])/g, "$1 $2")}</dt><dd>{hubs ? hubs.map((l, i) => <Fragment key={l.label}>{i > 0 ? ", " : ""}{l.href ? <Link className="link" href={l.href}>{l.label}</Link> : l.label}</Fragment>) : v}</dd></Fragment>); })}
-          </dl>
-        </div>
-        <div className="contents md:order-2 md:flex md:min-w-0 md:flex-col md:gap-6">
-          <header className="order-1 min-w-0 md:order-none">
-            {/* The Share button wraps under the name on a narrow phone rather than sitting on top of it (2026-12-07). */}
-            <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
-              {p.image && <img src={imageAt(p.image, "200w")!} alt={name} className="pp-photo w-28 shrink-0 md:hidden" width={112} height={157} />}
-              <h1 className="min-w-[11rem] flex-1 font-display pp-title">{name}{p.number && <> <span className="text-muted">{p.number}</span></>} price</h1>
-              <ShareButton path={`/card/${p.slug}`} name={`${name}${p.number ? ` ${p.number}` : ""}`} medium={p.kind === "sealed" ? "sealed" : "card"} offers={e.offers} image={imageAt(p.image, "400w")} refUsd={ref} compact className="mt-1" />
+      {/* The quick view's order (owner, 2026-12-30). Left: the photo, the name and TCGplayer's listings, then what to do with it, the alert and the
+          facts. Right: eBay's listings, the price history, every price, then the read. No best-price box. Phones: the two columns are
+          `contents`, so their parts are one list by `order`. */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-8" data-item-page="">
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-5">
+          {/* A div, not a header element: programs that turn a page into text for an assistant often drop a page's headers whole. */}
+          <div className="order-1 flex min-w-0 items-start gap-4 lg:order-none lg:flex-col" data-item="head">
+            {p.image && <img src={imageAt(p.image, "400w")!} alt={p.kind === "card" ? `${name} ${SITE.gameShort} card` : `${name} (${SITE.gameShort})`} className="pp-photo w-28 shrink-0 lg:w-full" width={400} height={560} />}
+            <div className="min-w-0 flex-1">
+              <h1 className="font-display pp-title">{name}{p.number && <> <span className="text-muted">{p.number}</span></>} price</h1>
+              <AnswerLine lines={byMarket((mk) => productAnswer({ name, upcoming: !!set && isPreorder(set), offers: e.offers, day: dayOf(m?.updatedAt), dayRead: (o) => dayOf(checked[o.source]), storeName: sourceNameServer }, mk))} className="mt-2 text-sm" />
+              <a href="#prices" className="link mt-2 inline-flex min-h-8 items-center text-sm font-semibold">See every store&rsquo;s price&nbsp;<span aria-hidden="true">↓</span></a>
             </div>
-            {/* One quotable sentence, straight after the name (GEO, Bill 18 Dec 2026; the first line since 22 Dec, lib/answer-lines.ts):
-                price, store, the day and who checked. Phones skip it: the price table comes first there. */}
-            <AnswerLine lines={byMarket((mk) => productAnswer({ name, upcoming: !!set && isPreorder(set), offers: e.offers, day: dayOf(m?.updatedAt), dayRead: (o) => dayOf(checked[o.source]), storeName: sourceNameServer }, mk))} className="mt-2 hidden text-sm sm:grid" />
-            <div className="mt-3 flex flex-col gap-1">
-              <BestNow best={best} reference={marketPrice(ref)} />
-              <p className="text-sm text-muted">{Object.keys(best).length > 0 && ref != null && <>TCGplayer market <b className="tabular font-semibold text-ink">{marketPrice(ref)}</b> · </>}7d <span className={(e.change7d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={(e.change30d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
-              {inStock.length + preorders.length === 0 && <p className="text-sm text-muted">No current listings</p>}
-            </div>
+          </div>
+          <div className="order-3 min-w-0 empty:hidden lg:order-none" data-item="tcg"><QuickTcgAds page product={adProduct} ads={ads} search={adSearch(set?.name, set).tcgplayerUrl} /></div>
+          <div className="order-5 min-w-0 lg:order-none" data-item="actions">
+            <p className="text-sm text-muted">{ref != null && <>TCGplayer market <b className="tabular font-semibold text-ink">{marketPrice(ref)}</b> · </>}7d <span className={(e.change7d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={(e.change30d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
             {pack && packCents != null && (
               <p className="mt-2 text-sm text-muted">Single pack: <b className="tabular text-ink">{marketPrice(packCents)}</b> TCGplayer market · <Link className="link" href={`/card/${pack.slug}`}>compare single pack prices</Link></p>
             )}
@@ -257,6 +227,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
                   <WatchPrice site={SITE.key} productId={p.id} prices={lowestByMarket(e.offers)} />
                 </div>
               )}
+              <ShareButton path={`/card/${p.slug}`} name={`${name}${p.number ? ` ${p.number}` : ""}`} medium={p.kind === "sealed" ? "sealed" : "card"} offers={e.offers} image={imageAt(p.image, "400w")} refUsd={ref} compact />
             </div>
             {Object.keys(e.tcg).length > 1 && (
               <p className="mt-2 flex flex-wrap gap-2 text-xs">
@@ -266,8 +237,38 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               </p>
             )}
             {SITE.priceAlerts && <SeenPrice productId={p.id} prices={lowestByMarket(e.offers)} />}
-          </header>
-          <section id="prices" className="order-2 min-w-0 scroll-mt-28 md:order-none">
+          </div>
+          {/* The alert: after the prices on a phone, under TCGplayer's listings on a desktop. */}
+          <div className="order-7 min-w-0 lg:order-none">
+            {SITE.priceAlerts && <PriceAlert site={SITE.key} productId={p.id} prices={lowestByMarket(e.offers)} />}
+            {/* The test kit's t1 (lib/xp.ts, retention, 5-19 Dec): the weekly price drops email under the alert, for half of the visitors. */}
+            {SITE.priceAlerts && (
+              <>
+                <XpShow id="t1" arm="on">
+                  <KeepUpStrip site={SITE.key} siteName={SITE.name} placement="card" className="mt-4" buttonClassName="btn-primary" />
+                </XpShow>
+                <XpSeen id="t1" />
+              </>
+            )}
+          </div>
+          <h2 id="facts" className="sr-only order-8 scroll-mt-28 lg:order-none">Product facts</h2>
+          <dl className="card-surface order-8 grid lg:order-none grid-cols-2 gap-x-3 gap-y-1.5 p-4 text-sm">
+            {set && (<><dt className="text-muted">Set</dt><dd><Link className="link" href={`/sets/${set.slug}`}>{set.name}</Link></dd></>)}
+            {p.number && (<><dt className="text-muted">Number</dt><dd>{p.number}</dd></>)}
+            {p.rarity && (<><dt className="text-muted">Rarity</dt><dd>{rarityHref(p.rarity) ? <Link className="link" href={rarityHref(p.rarity)!}>{p.rarity}</Link> : p.rarity}</dd></>)}
+            {p.upc && (<><dt className="text-muted">{gtinLabel(p.upc)} barcode</dt><dd className="tabular-nums">{p.upc}</dd></>)}
+            <dt className="text-muted">TCGplayer ID</dt><dd className="tabular-nums">{p.id}</dd>
+            {p.sealedType && (<><dt className="text-muted">Type</dt><dd>{sealedHref(p.sealedType) ? <Link className="link" href={sealedHref(p.sealedType)!}>{p.sealedType}</Link> : p.sealedType}</dd></>)}
+            {Object.entries(p.attrs).slice(0, 8).map(([k, v]) => { const hubs = attrHref(k, v); return (<Fragment key={k}><dt className="text-muted">{k.replace(/([a-z])([A-Z])/g, "$1 $2")}</dt><dd>{hubs ? hubs.map((l, i) => <Fragment key={l.label}>{i > 0 ? ", " : ""}{l.href ? <Link className="link" href={l.href}>{l.label}</Link> : l.label}</Fragment>) : v}</dd></Fragment>); })}
+          </dl>
+        </div>
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6" data-item="main">
+          <div className="order-2 min-w-0 empty:hidden lg:order-none" data-item="ebay"><QuickEbayAds page product={adProduct} ads={ads} query={ebayQuery} /></div>
+          <section id="history" className="card-surface order-4 scroll-mt-28 p-4 lg:order-none">
+            <h2 className="mb-2 text-lg font-bold">Price history</h2>
+            <PriceHistory tcg={series} lows={storeLowsOf(p)} fx={m?.fx} through={historyThrough()} days={365} />
+          </section>
+          <section id="prices" className="order-6 min-w-0 scroll-mt-28 lg:order-none">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
               <h2 className="text-lg font-bold">{storesOpen > 0 ? `Where to buy it now: ${storesOpen} store${storesOpen === 1 ? "" : "s"} in stock worldwide` : storesPre > 0 ? `Pre-order at ${storesPre} store${storesPre === 1 ? "" : "s"} worldwide` : "Compare prices"}</h2>
               <CheckedAgo at={m?.updatedAt} />
@@ -290,19 +291,8 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             </p>
           </section>
           {/* The page's one ad block, right after the prices (2026-12-27: it sat at the very end, where few got to); never above them or beside a buy button. */}
-          <InlineAds ads={cardAds({ setId: p.setId, kind: p.kind, exclude: p.id, fill: true, limit: 10 })} search={adSearch(set?.name, set)} page="card" about={set ? { id: set.id, name: set.name, skip: p.id } : null} className="order-2 md:order-none" />
-          {/* The alert and the promos: after the price history on a phone, under the prices on a desktop. */}
-          <div className="order-4 min-w-0 md:order-none">
-            {SITE.priceAlerts && <PriceAlert site={SITE.key} productId={p.id} prices={lowestByMarket(e.offers)} />}
-            {/* The test kit's t1 (lib/xp.ts, retention, 5-19 Dec): the weekly price drops email under the alert, for half of the visitors. */}
-            {SITE.priceAlerts && (
-              <>
-                <XpShow id="t1" arm="on">
-                  <KeepUpStrip site={SITE.key} siteName={SITE.name} placement="card" className="mt-4" buttonClassName="btn-primary" />
-                </XpShow>
-                <XpSeen id="t1" />
-              </>
-            )}
+          <InlineAds ads={cardAds({ setId: p.setId, kind: p.kind, exclude: p.id, fill: true, limit: 10 })} search={adSearch(set?.name, set)} page="card" about={set ? { id: set.id, name: set.name, skip: p.id } : null} className="order-7 lg:order-none" />
+          <div className="order-10 min-w-0 empty:hidden lg:order-none">
             {/* TCGplayer's Cyber Weekend banner (lib/tcgplayer-cyber.ts): under the price table, 22 Nov to 1 Dec, labelled Ad. */}
             <TcgplayerCyberBanner
               href={goHref(
@@ -317,8 +307,8 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             {/* Page budget rule 4 (one promo per page; Noor, 22 Nov): the extension card waits until the Cyber banner has gone. */}
             {cyberBannerState(Date.now()) === "off" && <ExtensionCta className="mt-4" from="card" />}
           </div>
-          <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_CARD} className="order-6 md:order-none" />
-          <section id="faq" className="prose-site order-6 max-w-none scroll-mt-28 text-sm md:order-none">
+          <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_CARD} className="order-9 lg:order-none" />
+          <section id="faq" className="prose-site order-9 max-w-none scroll-mt-28 text-sm lg:order-none">
             <h2>Is {name} worth it?</h2>
             {/* Written from this product's own prices, stock and history (lib/buyer-read.ts, 2026-11-23 SEO quality pass). */}
             {read.map((t, k) => <p key={k}>{t}</p>)}

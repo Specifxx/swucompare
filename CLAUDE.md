@@ -33,6 +33,8 @@ empty with one line, so the home page uses its one-game branch, and set breadcru
 ## Money
 
 - Paid rows (eBay, TCGplayer) sit at the top of every price table as ordinary rows with a small Ad tag; never "the cheapest".
+- Product page (owner, 2026-12-30): the quick view's order. Left photo and name, TCGplayer's listings, the alert; right eBay's listings, price history, then
+  the price rows. No best-price box, no jump links. `tests/item-page-order.test.ts`.
 - Quick view (owner, 2026-12-28): eBay's live listings top right, TCGplayer's under the photo (both always shown, never behind the
   traffic gate; a block with nothing in it is not drawn), then a short
   price history, then the price rows. `tests/quick-view-order.test.ts`.
