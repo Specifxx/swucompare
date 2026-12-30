@@ -56,11 +56,11 @@ test("each store row says when its price was read: the crawl's last read, else i
   assert.deepEqual(storeCheckedMap(null, stores, ["a"]), {});
 });
 
-test("the product page: the marketplaces lead the one table (owner, 2026-12-02), jump links, history beside the price", () => {
+test("the product page: the marketplaces lead the one table (owner, 2026-12-02), a link to the prices, the history before them", () => {
   const page = src("src/app/card/[slug]/page.tsx");
   assert.doesNotMatch(page, /marketplacesBelow/);
-  assert.match(page, /<JumpLinks /);
-  assert.ok(page.indexOf('id="history"') < page.indexOf('id="prices"'), "history sits in the first column, beside the prices");
+  assert.match(page, /href="#prices"/);
+  assert.ok(page.indexOf('id="history"') < page.indexOf('id="prices"'), "history, then prices (owner, 2026-12-30; tests/item-page-order.test.ts)");
   const table = src("src/components/PriceTable.tsx");
   assert.doesNotMatch(table, /data-marketplaces/);
 });
