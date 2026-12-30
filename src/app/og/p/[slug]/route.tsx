@@ -2,7 +2,6 @@ import { ImageResponse } from "next/og";
 import { SITE } from "@/site.config";
 import { priceOf, productBySlug } from "@/lib/data";
 import { money } from "@/lib/format";
-import { storeName } from "@/lib/share";
 import { photoCard, plateData } from "@/lib/og-photo-card";
 
 // /og/p/<slug>: a product page's og:image with the product's own photo and the cheapest in-stock US store price (owner, 2026-12-18:
@@ -27,7 +26,7 @@ export async function GET(_req: Request, { params }: { params: { slug: string } 
       ? photoCard({
           photo,
           name: p.name,
-          best: cheapest ? { price: money(cheapest.cents, cheapest.currency), store: storeName(cheapest) } : null,
+          best: cheapest ? { price: money(cheapest.cents, cheapest.currency) } : null,
           compared: stores ? `${stores} US ${stores === 1 ? "store" : "stores"} in stock · checked daily` : "US, UK, Canada and Australia stores compared",
         })
       : new ImageResponse(

@@ -163,7 +163,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const { available: storesOpen, preorders: storesPre } = storeCounts(e.offers);
   const quote = productStoreQuote(e.offers);
   const usLow = quote?.preorder ? null : quote;
-  const timing = buyTiming({ heading: name, series: storeLowsOf(p).US ?? [], today: historyThrough(), now: usLow ? { cents: usLow.cents, store: sourceNameServer(usLow) } : null, money: (c) => money(c) });
+  const timing = buyTiming({ heading: name, series: storeLowsOf(p).US ?? [], today: historyThrough(), now: usLow ? { cents: usLow.cents } : null, money: (c) => money(c) });
   // Every sealed product gets an Amazon row (owner, 2026-12-18), a priced one only with a live API price.
   const shipped = shippedOffers(e.offers);
   const amazon = p.kind === "sealed" ? amazonCells(p.id, amazonSearchUrls(`${SITE.game} ${name}`)) : null;
@@ -210,7 +210,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             {p.image && <img src={imageAt(p.image, "400w")!} alt={p.kind === "card" ? `${name} ${SITE.gameShort} card` : `${name} (${SITE.gameShort})`} className="pp-photo w-28 shrink-0 lg:w-full" width={400} height={560} />}
             <div className="min-w-0 flex-1">
               <h1 className="font-display pp-title">{name}{p.number && <> <span className="text-muted">{p.number}</span></>} price</h1>
-              <AnswerLine lines={byMarket((mk) => productAnswer({ name, upcoming: !!set && isPreorder(set), offers: e.offers, day: dayOf(m?.updatedAt), dayRead: (o) => dayOf(checked[o.source]), storeName: sourceNameServer }, mk))} className="mt-2 text-sm" />
+              <AnswerLine lines={byMarket((mk) => productAnswer({ name, upcoming: !!set && isPreorder(set), offers: e.offers, day: dayOf(m?.updatedAt), dayRead: (o) => dayOf(checked[o.source]) }, mk))} className="mt-2 text-sm" />
               <a href="#prices" className="link mt-2 inline-flex min-h-8 items-center text-sm font-semibold">See every store&rsquo;s price&nbsp;<span aria-hidden="true">↓</span></a>
             </div>
           </div>

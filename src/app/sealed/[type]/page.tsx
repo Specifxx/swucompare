@@ -19,7 +19,6 @@ import { byMarket, dayOf, gameAnswer } from "@/lib/answer-lines";
 import { meta } from "@/lib/data";
 import { hubItem } from "@/lib/game-hubs";
 import { todayIso } from "@/lib/preorders";
-import { storeName } from "@/lib/share";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
@@ -49,7 +48,7 @@ export default function SealedHub({ params }: { params: { type: string } }) {
         <PageFan srcs={rankProducts(items).slice(0, 12).map((p) => p.image)} />
         <Breadcrumbs items={[{ name: "Sealed", href: "/sealed" }, { name: h.label }]} />
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} {h.label.toLowerCase()}</h1>
-        <AnswerLine lines={byMarket((mk) => gameAnswer({ short: SITE.gameShort, items: h.items.map(hubItem), type: h.type, day: dayOf(meta()?.updatedAt), today: todayIso(), storeName }, mk))} />
+        <AnswerLine lines={byMarket((mk) => gameAnswer({ short: SITE.gameShort, items: h.items.map(hubItem), type: h.type, day: dayOf(meta()?.updatedAt), today: todayIso() }, mk))} />
         <p className="mt-2 text-sm text-muted">{h.items.length.toLocaleString()} products, most popular first. Filter by stock or sort by price. <Link className="link" href="/methodology">How it works</Link></p>
       </header>
       {others.length > 0 && (

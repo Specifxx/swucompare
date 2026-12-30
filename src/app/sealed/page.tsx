@@ -45,7 +45,7 @@ export default function Sealed() {
       <header className="page-fan-host list-head">
         <PageFan srcs={rankProducts(groups.flatMap((g) => g.items)).slice(0, 12).map((p) => p.image)} />
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} booster box and sealed prices</h1>
-        <AnswerLine lines={byMarket((mk) => gameAnswer({ short: SITE.gameShort, items: sealed.map(hubItem), day: dayOf(meta()?.updatedAt), today: todayIso(), storeName }, mk))} />
+        <AnswerLine lines={byMarket((mk) => gameAnswer({ short: SITE.gameShort, items: sealed.map(hubItem), day: dayOf(meta()?.updatedAt), today: todayIso() }, mk))} />
         <p className="mt-2 text-sm text-muted">The most popular products of each type. Open any product to compare every store, or a type for all of it. Upcoming sets are on the <Link href="/preorders" className="underline">pre-orders</Link> page.</p>
       </header>
       <div>

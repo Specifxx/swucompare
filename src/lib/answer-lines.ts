@@ -17,7 +17,6 @@ import { orderable } from "@/lib/product-page";
 import { longDate } from "@/lib/preorders";
 import { CURRENCY, MARKETS, type Market, type Offer } from "@/lib/site-types";
 
-type NameOf = (o: Offer) => string;
 const PLACE: Record<Market, { place: string; adjective: string }> = {
   US: { place: "the US", adjective: "US" },
   UK: { place: "the UK", adjective: "UK" },
@@ -49,7 +48,7 @@ const rank = (type: string): number => ASKED_FOR.indexOf(type) + 1 || ASKED_FOR.
 /** The product people mean by a type: the booster box, not the Collector, Double Pack or mini one filed beside it. */
 const PLAIN = /^(?:play )?(?:booster (?:box|display|pack)|bundle|elite trainer box|starter deck)(?: \[1st edition\])?$/i;
 
-interface Row { type: string; label: string; cents: number; store: string }
+interface Row { type: string; label: string; cents: number }
 
 /** One row per type, what people ask for first: the plain product when the set has it open, else the cheapest. */
 export function askedFirst<T extends Pick<Row, "type" | "label" | "cents">>(rows: readonly T[], n = 2): T[] {
@@ -104,11 +103,10 @@ export interface SetInput {
   upcoming: boolean;
   products: readonly AnswerProduct[];
   day: string | null;
-  storeName: NameOf;
 }
 
 /**
- * /sets/<set> and /preorders/<set>: the cheapest booster box and Elite Trainer Box (or what the set has), each with the store that has it.
+ * /sets/<set> and /preorders/<set>: the cheapest booster box and Elite Trainer Box (or what the set has), never the store that has it.
  * With no store in the market, TCGplayer's market price (what copies lately sold for), and that no store does.
  */
 export function setAnswer(i: SetInput, market: Market): Part[] {
@@ -120,12 +118,12 @@ export function setAnswer(i: SetInput, market: Market): Part[] {
   const top = askedFirst(
     typed.flatMap((p): Row[] => {
       const o = storeRows(p.offers, market, false)[0] ?? (i.upcoming ? storeRows(p.offers, market, true)[0] : undefined);
-      return o ? [{ type: p.type, label: labelOf(p), cents: o.cents, store: i.storeName(o).trim() }] : [];
+      return o ? [{ type: p.type, label: labelOf(p), cents: o.cents }] : [];
     }),
   );
   const what = i.upcoming ? "pre-orders" : "prices";
   const state = i.upcoming ? "open for pre-order" : "in stock";
-  if (top.length) return fitted(i.heading, `Cheapest ${i.phrase} ${what}`, `Cheapest ${what}`, [` in ${m.adjective} stores`, ...checkedBy(i.day), ...list(top.map((x) => [`${x.label} `, price(x.cents, CURRENCY[market]), ` at ${x.store}`])), "."]);
+  if (top.length) return fitted(i.heading, `Cheapest ${i.phrase} ${what}`, `Cheapest ${what}`, [` in ${m.adjective} stores`, ...checkedBy(i.day), ...list(top.map((x) => [`${x.label} `, price(x.cents, CURRENCY[market])])), "."]);
   const ref = askedFirst(typed.flatMap((p) => (p.tcgCents ? [{ type: p.type, label: labelOf(p), cents: p.tcgCents }] : [])), 1)[0];
   const sold = "TCGplayer's market price";
   if (ref) return fitted(i.heading, `${sold} for ${i.phrase}`, sold, [...onDay(i.day), `: ${ref.label} `, price(ref.cents), `. No ${m.adjective} store ${SITE.name} checks has any of it ${state}.`]);
@@ -159,7 +157,6 @@ export interface GameInput {
   type?: string;
   day: string | null;
   today: string;
-  storeName: NameOf;
 }
 /** "booster box", "prerelease kit"; "Illumineer's Trove" keeps its capitals. */
 const typeWord = (type: string) => (type === "Prerelease" ? "prerelease kit" : /[A-Z].*'/.test(type) ? type : type.toLowerCase());
@@ -170,7 +167,7 @@ export function gameAnswer(i: GameInput, market: Market): Part[] {
   const out = i.items.filter((x) => !x.upcoming && !!x.releasedOn && x.releasedOn <= i.today && !!x.sealedType && (i.type ? x.sealedType === i.type : x.sealedType !== "Other"));
   const open = out.flatMap((x): Row[] => {
     const o = storeRows(x.best, market, false)[0];
-    return o ? [{ type: x.sealedType as string, label: x.name, cents: o.cents, store: i.storeName(o).trim() }] : [];
+    return o ? [{ type: x.sealedType as string, label: x.name, cents: o.cents }] : [];
   });
   const first = askedFirst(open, 1)[0];
   if (!first) {
@@ -190,7 +187,7 @@ export function gameAnswer(i: GameInput, market: Market): Part[] {
     ...checkedBy(i.day),
     `${low.label}, `,
     price(low.cents, CURRENCY[market]),
-    ` at ${low.store}.`,
+    ".",
     ...(same.length > 1 ? [` ${count(same.length)} are in stock, up to `, price(same[same.length - 1].cents, CURRENCY[market]), "."] : []),
   ];
 }
@@ -202,7 +199,6 @@ export interface ProductInput {
   day: string | null;
   /** The day a store was last read, when known (lib/store-checked.ts). */
   dayRead: (o: Offer) => string | null;
-  storeName: NameOf;
 }
 
 /**
@@ -221,11 +217,11 @@ export function productAnswer(i: ProductInput, market: Market): Part[] {
   if (o) {
     const cheapest = `Cheapest ${o.preorder ? "pre-order" : "in-stock"} price`;
     const under: Part[] = tcg && tcg.cents < o.cents ? [" (", price(tcg.cents, tcg.currency), " on TCGplayer)"] : [];
-    return fitted(heading, `${cheapest} for ${i.name}`, cheapest, [` in ${PLACE[market].adjective} stores`, ...checkedBy(i.dayRead(o) ?? i.day), price(o.cents, o.currency), ` at ${i.storeName(o).trim()}`, ...under, ", before shipping."]);
+    return fitted(heading, `${cheapest} for ${i.name}`, cheapest, [` in ${PLACE[market].adjective} stores`, ...checkedBy(i.dayRead(o) ?? i.day), price(o.cents, o.currency), ...under, ", before shipping."]);
   }
   const state = i.upcoming ? "open for pre-order" : "in stock";
   const other = MARKETS.flatMap((m) => best(m) ?? [])[0];
-  const abroad: Part[] = other ? [` In ${PLACE[other.market].place}: `, price(other.cents, other.currency), ` at ${i.storeName(other).trim()}.`] : [];
+  const abroad: Part[] = other ? [` In ${PLACE[other.market].place}: `, price(other.cents, other.currency), "."] : [];
   if (tcg) return fitted(heading, `${i.name} on TCGplayer`, "On TCGplayer", [...checkedBy(i.dayRead(tcg) ?? i.day), price(tcg.cents, tcg.currency), `, before shipping. No ${PLACE[market].adjective} store we check has it ${state}.`, ...abroad]);
   const none = (whose: string) => `${SITE.name} found no ${whose}store with ${i.name} ${state}`;
   if (other) return [none(`${PLACE[market].adjective} `), ...onDay(i.day), ".", ...abroad];
@@ -249,27 +245,27 @@ export function nearLowest(o: Offer, offers: readonly Offer[]): boolean {
 }
 
 /**
- * The home page: the booster box people open most that a store in the market has in stock, and that store. Of the three they open most the
+ * The home page: the booster box people open most that a store in the market has in stock, never the store's name. Of the three they open most the
  * plain one speaks for the game, and one that a second store backs goes before one a single store has. Never "the cheapest box": that is
  * often a listing filed as the wrong product.
  */
-export function wantedAnswer(boxes: readonly WantedBox[], market: Market, day: string | null, storeName: NameOf): Part[] {
+export function wantedAnswer(boxes: readonly WantedBox[], market: Market, day: string | null): Part[] {
   const open = boxes.flatMap((b) => { const low = lowest(b.offers, market); return low ? [{ ...b, ...low }] : []; });
   const sure = open.filter((b) => b.sure);
   const first = (sure.length ? sure : open).slice(0, 3);
   const box = first.find((b) => PLAIN.test(b.label)) ?? first[0];
-  return box ? [`Cheapest ${box.name} in ${PLACE[market].adjective} stores`, ...checkedBy(day), price(box.o.cents, CURRENCY[market]), ` at ${storeName(box.o).trim()}.`] : [];
+  return box ? [`Cheapest ${box.name} in ${PLACE[market].adjective} stores`, ...checkedBy(day), price(box.o.cents, CURRENCY[market]), "."] : [];
 }
 
 /** /restocks: what people open most of what came back to a store in the last days and is still there, at about its lowest price. */
-export function restocksAnswer(back: readonly { name: string; cents: number; store: string }[], market: Market, day: string | null): Part[] {
+export function restocksAnswer(back: readonly { name: string; cents: number; }[], market: Market, day: string | null): Part[] {
   if (!back.length) return [];
-  return [`Back in stock in ${PLACE[market].adjective} stores`, ...checkedBy(day), ...list(back.slice(0, 2).map((x) => [`${x.name} `, price(x.cents, CURRENCY[market]), ` at ${x.store}`])), "."];
+  return [`Back in stock in ${PLACE[market].adjective} stores`, ...checkedBy(day), ...list(back.slice(0, 2).map((x) => [`${x.name} `, price(x.cents, CURRENCY[market])])), "."];
 }
 
 /** /tools/deal-finder: the US store deal people want most, under TCGplayer's market price like every row of the tool. */
-export function dealAnswer(d: { name: string; cents: number; store: string; pct: number } | null, day: string | null): Part[] {
-  return d ? ["Top US deal", ...checkedBy(day), `${d.name}, `, price(d.cents), ` at ${d.store}, ${d.pct}% under TCGplayer's market price.`] : [];
+export function dealAnswer(d: { name: string; cents: number; pct: number } | null, day: string | null): Part[] {
+  return d ? ["Top US deal", ...checkedBy(day), `${d.name}, `, price(d.cents), `, ${d.pct}% under TCGplayer's market price.`] : [];
 }
 
 export interface Moved { name: string; cents: number; change: number }

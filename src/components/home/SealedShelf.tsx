@@ -41,7 +41,7 @@ function ShelfCard({ i, market }: { i: HeroItem; market: Market }) {
               `Not in ${market} stores yet`
             )}
           </p>
-          <p className="pc-row" title={pr ? `${money(pr.cents, pr.currency)} at ${pr.store}` : undefined}>
+          <p className="pc-row" title={pr ? `From ${money(pr.cents, pr.currency)}` : undefined}>
             {pr && <span className="pc-per">From</span>}
             <span className="pc-price">{pr ? money(pr.cents, pr.currency) : "Compare"}</span>
           </p>
