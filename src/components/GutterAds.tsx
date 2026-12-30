@@ -11,10 +11,12 @@ import { ADS_ON } from "@/lib/traffic-gate";
 //   • Never in the app (.capacitor-native). Static: nothing animates, opens or covers anything.
 //   • `sides`: "both" (the default) draws the left and right rails from the same tiles; "right" draws the right rail only.
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import type { AdTile, CardAds } from "@/lib/card-ads";
 import { goHref } from "@/lib/affiliate";
 import { money } from "@/lib/format";
 import { tcgAdPrice, TCG_USD_NOTE } from "@/lib/ad-price";
+import { useRailTop } from "@/lib/use-rail-top";
 import { useMarket } from "./ClientPrefs";
 
 /** The narrowest window with room for a rail either side of the page's 1152px content (about 144px each): 1440px laptops up. */
@@ -25,8 +27,10 @@ export const GUTTER_TILES = 10;
 export const PER_SIDE = 5;
 
 /** ON since 2026-12-06 (owner: side rails on the empty wide-screen sides, two TCGplayer cards each side). */
-// Side rails OFF (owner, 2026-12-21: "too much of us, repels people"; 6-20 Dec they earned A$128 tagged). Flip to true to restore.
-export const GUTTER_ADS_ON = (false) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
+// Side rails OFF 21 to 30 Dec 2026 ("too much of us, repels people").
+/** ON again (owner, 2026-12-30: "Why are the TCGPlayer ads listings at the bottom of every page. They should be higher up or on the sides"; "for
+ *  pages like the homepage … put it on the sides"). */
+export const GUTTER_ADS_ON = (true) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
 export function GutterAds(props: { ads: CardAds; search?: { ebayQuery: string; tcgplayerUrl: string }; sides?: "both" | "right" }) {
   if (!GUTTER_ADS_ON) return null;
@@ -45,7 +49,8 @@ function GutterAdsOn({ ads, sides = "both" }: { ads: CardAds; sides?: "both" | "
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
-  if (!wide) return null;
+  const top = useRailTop(wide, usePathname() || "/");
+  if (!wide || top === null) return null;
 
   const tiles = ads.tcgplayer.filter((t) => t.image).slice(0, GUTTER_TILES);
   const { left, right } = splitSides(tiles);
@@ -53,8 +58,8 @@ function GutterAdsOn({ ads, sides = "both" }: { ads: CardAds; sides?: "both" | "
   const note = market === "US" ? undefined : TCG_USD_NOTE;
   return (
     <>
-      {sides === "both" && left.length >= PER_SIDE && <Rail side="left" tiles={left} price={price} note={note} />}
-      {right.length >= PER_SIDE && <Rail side="right" tiles={right} price={price} note={note} />}
+      {sides === "both" && left.length >= PER_SIDE && <Rail side="left" tiles={left} price={price} note={note} top={top} />}
+      {right.length >= PER_SIDE && <Rail side="right" tiles={right} price={price} note={note} top={top} />}
     </>
   );
 }
@@ -75,9 +80,9 @@ export function splitSides<T>(tiles: T[]): { left: T[]; right: T[] } {
   return { left, right };
 }
 
-function Rail({ side, tiles, price, note }: { side: "left" | "right"; tiles: AdTile[]; price: (t: AdTile) => string; note?: string }) {
+function Rail({ side, tiles, price, note, top }: { side: "left" | "right"; tiles: AdTile[]; price: (t: AdTile) => string; note?: string; top: number }) {
   return (
-    <div className={`gutter-ads gutter-ads-${side}`} data-ad="gutter">
+    <div className={`gutter-ads gutter-ads-${side}`} data-ad="gutter" style={top ? { top } : undefined}>
       <p className="gutter-ad-label" title={note}>Ad</p>
       <ul role="list" className="gutter-list">
         {tiles.map((t) => (

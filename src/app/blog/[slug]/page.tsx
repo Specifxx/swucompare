@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { LOGO_SRC } from "@/lib/logo-src";
 import type { Metadata } from "next";
 import { shortDate } from "@/lib/format";
@@ -47,6 +48,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
       </p>
       <h1 className="pp-title mt-2 font-display font-black">{p.title}</h1>
       <p className="mt-3 text-lg text-muted">{p.description}</p>
+      <TitleAds />
       <ShareButton path={`/blog/${p.slug}`} name={p.title} medium="guide" text={`${p.title}, on ${SITE.name}`} className="mt-3" />
       {p.image && (
         // The post's own thumbnail, a static file in public/blog: no optimiser, no function.

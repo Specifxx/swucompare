@@ -207,7 +207,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
         <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-5">
           {/* A div, not a header element: programs that turn a page into text for an assistant often drop a page's headers whole. */}
           <div className="order-1 flex min-w-0 items-start gap-4 lg:order-none lg:flex-col" data-item="head">
-            {p.image && <img src={imageAt(p.image, "400w")!} alt={p.kind === "card" ? `${name} ${SITE.gameShort} card` : `${name} (${SITE.gameShort})`} className="pp-photo w-28 shrink-0 lg:w-full" width={400} height={560} />}
+            {p.image && <img src={imageAt(p.image, "400w")!} alt={p.kind === "card" ? `${name} ${SITE.gameShort} card` : `${name} (${SITE.gameShort})`} className="pp-photo w-28 shrink-0 object-contain lg:!h-[220px] lg:w-full" width={400} height={560} />}
             <div className="min-w-0 flex-1">
               <h1 className="font-display pp-title">{name}{p.number && <> <span className="text-muted">{p.number}</span></>} price</h1>
               <AnswerLine lines={byMarket((mk) => productAnswer({ name, upcoming: !!set && isPreorder(set), offers: e.offers, day: dayOf(m?.updatedAt), dayRead: (o) => dayOf(checked[o.source]) }, mk))} className="mt-2 text-sm" />

@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
@@ -59,6 +60,7 @@ export default function PriceReport() {
           {SITE.game} prices across {SITE.stores.length} stores in {MARKETS.length} markets, compared with TCGplayer. Rebuilt from each day&apos;s prices{asOf ? `; last updated ${asOf}` : ""}.
           Free to quote with a link.
         </p>
+        <TitleAds />
       </header>
 
       <section className="card-surface flex flex-col gap-3 p-4">

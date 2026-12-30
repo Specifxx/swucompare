@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { MoreRow } from "@/components/MoreRow";
 import type { Metadata } from "next";
 import { SITE } from "@/site.config";
@@ -6,8 +7,6 @@ import { byValue, meta, products } from "@/lib/data";
 import { byMarket, dayOf, gameAnswer } from "@/lib/answer-lines";
 import { AnswerLine } from "@/components/AnswerLine";
 import { rankProducts } from "@/lib/home-demand";
-import { InlineAds } from "@/components/InlineAds";
-import { adSearch, cardAds } from "@/lib/card-ads";
 import { SEALED_ORDER as ORDER, SEALED_PLURAL as PLURAL, sealedHref } from "@/lib/hubs";
 import Link from "@/components/Link";
 import { PageFan } from "@/components/list/PageFan";
@@ -47,6 +46,7 @@ export default function Sealed() {
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} booster box and sealed prices</h1>
         <AnswerLine lines={byMarket((mk) => gameAnswer({ short: SITE.gameShort, items: sealed.map(hubItem), day: dayOf(meta()?.updatedAt), today: todayIso() }, mk))} />
         <p className="mt-2 text-sm text-muted">The most popular products of each type. Open any product to compare every store, or a type for all of it. Upcoming sets are on the <Link href="/preorders" className="underline">pre-orders</Link> page.</p>
+        <TitleAds />
       </header>
       <div>
         {types.length > 1 && (
@@ -86,7 +86,6 @@ export default function Sealed() {
           </section>
         );
       })}
-      <InlineAds ads={cardAds({ kind: "sealed", limit: 10 })} search={adSearch()} page="sealed" />
     </div>
   );
 }
