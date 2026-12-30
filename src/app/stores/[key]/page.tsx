@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "@/components/Link";
@@ -43,6 +44,7 @@ export default function StorePage({ params }: { params: { key: string } }) {
         <p className="mt-2 text-muted">
           A {where} store we compare. <a className="link" href={store.base} rel="noopener nofollow">Visit {store.name}</a>
         </p>
+        <TitleAds />
       </div>
 
       {s && s.inStock > 0 ? (

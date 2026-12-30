@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { shortDate } from "@/lib/format";
 import { BlogThumb } from "@/components/BlogThumb";
@@ -17,6 +18,7 @@ export default function Blog() {
   return (
     <div className="max-w-3xl">
       <h1 className="mb-6 font-display text-3xl font-black">{SITE.gameShort} guides</h1>
+      <TitleAds />
       <ul className="flex flex-col gap-4">
         {posts().map((p) => (
           <li key={p.slug} className="card-surface p-5">
