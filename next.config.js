@@ -19,7 +19,7 @@ module.exports = {
       // The stores' measured shipping (lib/store-shipping.ts, copied from TCG Prices by the daily sync), only where a price table draws it.
       "/card/**": ["./data/shipping/borrowed.json"],
       "/*/quick/**": ["./data/shipping/borrowed.json"],
-      "/**": ["./data/public/**/*", "./data/history/**/*", "./data/store-lows/**/*", "./data/amazon/*.json", "./data/amazon-live/*.json", "./data/redirects/*.json"],
+      "/**": ["./data/public/**/*", "./data/history/**/*", "./data/store-lows/**/*", "./data/amazon/*.json", "./data/launch/*.json", "./data/amazon-live/*.json", "./data/redirects/*.json"],
     },
   },
   async redirects() {
