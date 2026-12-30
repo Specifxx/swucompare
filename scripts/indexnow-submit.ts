@@ -20,7 +20,6 @@ import { sealedHubs, sealedSets, setAnswerInput } from "@/lib/hubs";
 import { indexNowKey } from "@/lib/indexnow-key";
 import { posts } from "@/lib/posts";
 import { preorderPath, todayIso } from "@/lib/preorders";
-import { storeName } from "@/lib/share";
 import { SITE_URL } from "@/lib/site";
 import type { Offer } from "@/lib/site-types";
 import { SITE } from "@/site.config";
@@ -63,7 +62,7 @@ const wordsOf = (parts: readonly Part[]): string => fingerprint(partsText(parts)
 /** The sentence every product page carries, written for one made-up product: when it reads differently, all of them do. */
 export function productWords(): string {
   const offer = { source: "store", market: "US", currency: "USD", cents: 100, inStock: true } as Offer;
-  return wordsOf(productAnswer({ name: "Product", upcoming: false, offers: [offer], day: null, dayRead: () => null, storeName: () => "Store" }, "US"));
+  return wordsOf(productAnswer({ name: "Product", upcoming: false, offers: [offer], day: null, dayRead: () => null }, "US"));
 }
 
 /** Every page the sitemap lists, with what to compare it by. */
@@ -79,7 +78,7 @@ export function pages(): Page[] {
     is.set(`/sets/${s.slug}`, words).set(preorderPath(s), words);
   }
   const typeWords = (items: ReturnType<typeof products>, type?: string) =>
-    wordsOf(gameAnswer({ short: SITE.gameShort, items: items.map(hubItem), type, day: null, today: todayIso(), storeName }, "US"));
+    wordsOf(gameAnswer({ short: SITE.gameShort, items: items.map(hubItem), type, day: null, today: todayIso() }, "US"));
   is.set("/sealed", typeWords(products().filter((p) => p.kind === "sealed")));
   for (const h of sealedHubs()) is.set(`/sealed/${h.slug}`, typeWords(h.items, h.type));
   return [...new Set(sitemap().map((e) => e.url))].map((url) => ({ url, is: is.get(new URL(url).pathname) ?? null }));

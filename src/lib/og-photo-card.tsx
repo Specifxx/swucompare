@@ -38,7 +38,7 @@ const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimE
 export interface PhotoCard {
   photo: string;
   name: string;
-  best: { price: string; store: string } | null;
+  best: { price: string; } | null;
   compared: string;
 }
 
@@ -63,7 +63,6 @@ export function photoCard({ photo, name, best, compared }: PhotoCard): ImageResp
                 <div style={{ display: "flex" }}>
                   <div style={{ display: "flex", padding: "6px 22px", borderRadius: 20, background: t.brand, color: "#ffffff", fontSize: 76, fontWeight: 800 }}>{best.price}</div>
                 </div>
-                <div style={{ display: "flex", fontSize: 28, fontWeight: 600 }}>at {cut(best.store, 30)}</div>
               </div>
             ) : (
               <div style={{ display: "flex", fontSize: 30, fontWeight: 600, color: "#6b6670" }}>Every store&apos;s price, compared</div>

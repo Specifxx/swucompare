@@ -9,7 +9,6 @@ import { seoSet, setPhrase } from "@/lib/game-seo";
 import { rankBy, rankProducts } from "@/lib/home-demand";
 import { shortName } from "@/lib/names";
 import { readRestocks } from "@/lib/restocks";
-import { storeName } from "@/lib/share";
 import { CURRENCY, type Product } from "@/lib/site-types";
 
 /** "Star Wars Unlimited Homeworlds Booster Display": the set as its players name it, then the product without it. */
@@ -28,7 +27,7 @@ export function homeLine(): MarketLines {
   const boxes = rankProducts(products().filter((p) => p.kind === "sealed" && p.sealedType === "Booster Box" && worthFeaturing(p.id) && !setById(p.setId)?.upcoming));
   const wanted = boxes.slice(0, 12).map(boxOf);
   const day = checkedDay();
-  return byMarket((m) => wantedAnswer(wanted, m, day, storeName));
+  return byMarket((m) => wantedAnswer(wanted, m, day));
 }
 
 /** Past 45% under, a listing is far likelier the wrong product than a deal (lib/data.ts storeDealsIn). */
@@ -42,7 +41,7 @@ export function dealLine(): Part[] {
     const low = lowest(offers, "US");
     return !!low?.sure && low.o.cents === offer.cents && !offers.some((o) => o.source === "tcgplayer" && o.market === "US" && o.inStock && o.currency === "USD" && o.cents < offer.cents);
   });
-  return dealAnswer(d ? { name: spoken(d.p), cents: d.offer.cents, store: storeName(d.offer).trim(), pct: d.saving } : null, checkedDay());
+  return dealAnswer(d ? { name: spoken(d.p), cents: d.offer.cents, pct: d.saving } : null, checkedDay());
 }
 
 const asMoved = (m: Mover): Moved => ({ name: spoken(m.p), cents: m.cents, change: m.change });
@@ -64,5 +63,5 @@ export function restocksLine(): MarketLines {
   });
   const ranked = rankBy(back, (b) => b.p).filter((b, k, all) => all.findIndex((x) => x.p.id === b.p.id && x.o.market === b.o.market) === k);
   const day = checkedDay();
-  return byMarket((m) => restocksAnswer(ranked.filter((b) => b.o.market === m).map((b) => ({ name: spoken(b.p), cents: b.o.cents, store: storeName(b.o).trim() })), m, day));
+  return byMarket((m) => restocksAnswer(ranked.filter((b) => b.o.market === m).map((b) => ({ name: spoken(b.p), cents: b.o.cents })), m, day));
 }
