@@ -1,3 +1,4 @@
+import { DayBar } from "@/components/plans/DayBar";
 import { heroTries, HomeStory } from "@/components/home/HomeStory";
 import { SearchTries } from "@/components/home/SearchTries";
 import { LOGO_SRC } from "@/lib/logo-src";
@@ -201,6 +202,8 @@ export default function Home() {
 
       {/* Right under the hero (owner, 2026-12-28: "move the ad positions to the very, very top"), then the page's one section of moving prices. */}
       {topAds && <BrowseAds ads={topAds} tcgUrl={adSearch().tcgplayerUrl} />}
+      {/* A free day of Premium for coming back (owner, 2026-12-30; components/plans/DayBar.tsx): one slim row, as tall in every state. */}
+      <DayBar place="home" className="pl-daily-home pl-daily-gap" />
       <HomeMoving />
 
       {popular.length > 0 && (
