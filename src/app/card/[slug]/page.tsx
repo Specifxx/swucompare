@@ -33,6 +33,8 @@ import { SeenPrice } from "@/components/SinceLastVisit";
 import { lowestByMarket } from "@/lib/alert-feed";
 import { CheckedAgo } from "@/components/CardBuy";
 import { PriceHistory } from "@/components/PriceHistory";
+import { windowPoints } from "@/lib/history-access";
+import { freeLows, recordedByMarket } from "@/lib/history-chart";
 import { TileGrid } from "@/components/ProductTile";
 import { ChaseCards } from "@/components/ChaseCards";
 import { JsonLd } from "@/components/JsonLd";
@@ -216,7 +218,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           {/* Price history beside the best price (P1 13): the left column on a desktop, right under the prices on a phone. */}
           <section id="history" className="card-surface order-3 scroll-mt-28 p-4 md:order-none">
             <h2 className="mb-2 text-lg font-bold">Price history</h2>
-            <PriceHistory tcg={series} lows={storeLowsOf(p)} fx={m?.fx} through={historyThrough()} days={365} />
+            <PriceHistory tcg={windowPoints(series, historyThrough())} lows={freeLows(storeLowsOf(p), historyThrough())} recorded={recordedByMarket(storeLowsOf(p), historyThrough())} src={`/api/price-history/${p.slug}`} fx={m?.fx} through={historyThrough()} />
           </section>
           <h2 id="facts" className="sr-only order-5 scroll-mt-28 md:order-none">Product facts</h2>
           <dl className="card-surface order-5 grid md:order-none grid-cols-2 gap-x-3 gap-y-1.5 p-4 text-sm">
