@@ -33,6 +33,8 @@ empty with one line, so the home page uses its one-game branch, and set breadcru
 ## Money
 
 - Paid rows (eBay, TCGplayer) sit at the top of every price table as ordinary rows with a small Ad tag; never "the cheapest".
+- Product page (owner, 2026-12-30): the quick view's order. Left photo and name, TCGplayer's listings, the alert; right eBay's listings, price history, then
+  the price rows. No best-price box, no jump links. `tests/item-page-order.test.ts`.
 - Quick view (owner, 2026-12-28): eBay's live listings top right, TCGplayer's under the photo (both always shown, never behind the
   traffic gate; a block with nothing in it is not drawn), then a short
   price history, then the price rows. `tests/quick-view-order.test.ts`.
@@ -84,6 +86,19 @@ size) and publishes to the `ops-status` branch for Empire HQ. A new scheduled jo
 - Public URLs are frozen: no mass path change without a 301 map and a test. Hosts never change.
 - No pop-unders, no `window.open` on load, no cross-host redirects, no interstitials.
 - Trading-card side of the network: at most ONE link to another Compare Empire site, in the footer (`/our-sites`).
+
+## Price history is a Premium feature (owner, 2026-12-30)
+
+Everyone sees 1D and 7D, 7D first; 30D, 3M and All are locked and a press opens a quiet Premium line in place, never by itself
+(`lib/history-access.ts`, `components/premium/HistoryGate.tsx`). Never send more than the free week in a page or the quick view's data. A paid
+range draws the shops' own prices only, never TCGplayer's, eBay's or Amazon's. `tests/history-access.test.ts`.
+
+## No best-price spotlight (owner, 2026-12-30)
+
+"We should not have like an area ... spotlighting the best price, like buy from, like cheapest at this site ... It should be like a non-biased price row where
+you have all the price rows, and we still just have eBay and TCG Play at the very top." No box, sticky bar, button, tile, sentence, title or link picture
+names ONE store as the cheapest or the place to buy. Say "From $X · N stores" and link to the rows. Only the rows name stores, with their small tag; a list
+of deals on several products may name each row's store. `tests/no-price-spotlight.test.ts`.
 
 ## Checks
 

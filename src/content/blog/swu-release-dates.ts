@@ -11,7 +11,7 @@ export const swuReleaseDates: Post = {
   title: "Star Wars Unlimited Release Dates: Every Set and What's Next (2027)",
   description: "Every Star Wars Unlimited set and release date from Spark of Rebellion to Homeworlds, plus Legacy of Skywalker on 12 February 2027 and how to pre-order it for less.",
   date: "2026-12-18",
-  updated: "2026-12-29",
+  updated: "2026-12-30",
   keywords: ["star wars unlimited release dates", "star wars unlimited next set", "legacy of skywalker release date", "star wars unlimited set 10", "star wars unlimited sets in order", "swu release schedule 2027"],
   html: `
 <p>The next Star Wars: Unlimited set is <strong>Legacy of Skywalker</strong>, set 10, releasing on <strong>12 February 2027</strong>. It covers the nine mainline films and the Skywalker family, with Rey and Kylo Ren as its headline leaders and two new mechanics, inherit and purge. Before that, the newest products are Homeworlds (October 2026) and the Icons 2027 Edition mini-set (November 2026). Every set in order is below, with what its booster box costs today.</p>
@@ -20,7 +20,7 @@ export const swuReleaseDates: Post = {
 <table>
 <thead><tr><th>Set</th><th>Release date</th><th>What we know</th></tr></thead>
 <tbody>
-<tr><td><b>Legacy of Skywalker</b> (set 10)</td><td>12 February 2027</td><td>Rey and Kylo Ren leaders; new keywords inherit and purge; prerelease events the week before launch; the last set with Spotlight decks</td></tr>
+<tr><td><b>Legacy of Skywalker</b> (set 10)</td><td>12 February 2027</td><td>Rey and Kylo Ren leaders (<a href="/blog/legacy-of-skywalker-card-list-spoilers">every card shown so far</a>); new keywords inherit and purge; prerelease events the week before launch; the last set with Spotlight decks</td></tr>
 <tr><td><b>System Overload</b></td><td>7 May 2027</td><td>The next core set, dated by Fantasy Flight; Twin Suns decks replace the Spotlight decks from here on</td></tr>
 <tr><td><b>Icons 2028 Edition</b> and <b>Galaxy at War</b></td><td>2027, no date yet</td><td>Named on Fantasy Flight's 2027 calendar</td></tr>
 </tbody>

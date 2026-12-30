@@ -10,7 +10,7 @@ import { ADS_ON } from "@/lib/traffic-gate";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@/components/Link";
 import type { Market, Offer } from "@/lib/site-types";
-import { PriceTable, sourceName } from "./PriceTable";
+import { PriceTable } from "./PriceTable";
 import type { Series } from "@/lib/series";
 import { QuickEbayAds, QuickTcgAds } from "./CardAds";
 import { useMarket } from "./ClientPrefs";
@@ -40,6 +40,8 @@ interface Data {
   /** The cheapest store price per market, and the data's last day (absent in an older cached response). */
   lows?: Record<string, Series>;
   through?: number;
+  /** Days of store prices recorded per market: which Premium ranges exist (lib/history-access.ts). */
+  recorded?: Record<string, number>;
   amazon: Partial<Record<Market, string>> | null;
   /** the pinned eBay search and TCGplayer link rows (owner, 2026-11-14) */
   ebayQuery?: string | null;
@@ -216,7 +218,7 @@ export function QuickView() {
             {loading && <div className="qv-shimmer order-3 mx-3 mb-3 h-44 shrink-0 rounded-lg sm:mx-5 lg:m-0 lg:h-56" aria-hidden="true" />}
             {got && Chart && got.through != null && (
               <div className="order-3 shrink-0 px-3 pb-3 empty:hidden sm:px-5 lg:p-0">
-                <Chart tcg={got.history} lows={got.lows} fx={got.fx} through={got.through} compact />
+                <Chart tcg={got.history} lows={got.lows} fx={got.fx} through={got.through} recorded={got.recorded} src={`/api/price-history/${encodeURIComponent(head.slug)}`} compact />
               </div>
             )}
             <div className="order-4 min-w-0 shrink-0 px-3 pb-4 sm:px-5 lg:p-0">
@@ -254,12 +256,10 @@ function CheapestLine({ offers }: { offers: Offer[] }) {
   if (!o) return null;
   const total = mode === "total" ? deliveredTotalOf(o) : null;
   const ship = total != null && total > o.cents;
-  const range = total != null && o.shippingMaxCents != null && o.shippingMaxCents !== o.shippingCents;
   return (
     <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-sm">
-      <span className="text-xs text-muted">Cheapest price</span>
-      <b className="whitespace-nowrap text-lg font-bold leading-6 tabular text-ink">{range && <span className="text-xs font-normal text-muted">from </span>}{money(total ?? o.cents, o.currency)}</b>
-      <span className="font-semibold">{sourceName(o)}</span>
+      <span className="text-xs text-muted">From</span>
+      <b className="whitespace-nowrap text-lg font-bold leading-6 tabular text-ink">{money(total ?? o.cents, o.currency)}</b>
       {ship && <span className="text-xs text-muted">with shipping</span>}
     </p>
   );

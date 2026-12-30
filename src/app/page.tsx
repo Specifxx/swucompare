@@ -1,3 +1,6 @@
+import { DayBar } from "@/components/plans/DayBar";
+import { heroTries, HomeStory } from "@/components/home/HomeStory";
+import { SearchTries } from "@/components/home/SearchTries";
 import { LOGO_SRC } from "@/lib/logo-src";
 import { CompareTag } from "@/components/home/CompareTag";
 import Link from "@/components/Link";
@@ -174,6 +177,7 @@ export default function Home() {
         </div>
         <div className="hero-search rise" style={riseAt(2)}>
           <SearchBox big />
+          <SearchTries words={heroTries()} />
         </div>
         <p className="hero-meta rise" style={riseAt(5)}>
           {m ? (
@@ -198,6 +202,8 @@ export default function Home() {
 
       {/* Right under the hero (owner, 2026-12-28: "move the ad positions to the very, very top"), then the page's one section of moving prices. */}
       {topAds && <BrowseAds ads={topAds} tcgUrl={adSearch().tcgplayerUrl} />}
+      {/* A free day of Premium for coming back (owner, 2026-12-30; components/plans/DayBar.tsx): one slim row, as tall in every state. */}
+      <DayBar place="home" className="pl-daily-home pl-daily-gap" />
       <HomeMoving />
 
       {popular.length > 0 && (
@@ -240,6 +246,10 @@ export default function Home() {
           <InlineAds ads={ads} search={adSearch()} page="home" />
         </div>
       )}
+
+      {/* What the site does, shown while the page scrolls: after the ads, the prices and the guides, which stay the page's
+          main focus (owner, 2026-12-29). */}
+      <HomeStory className="mt-16 sm:mt-24" />
 
       <section className="mx-auto mt-16 max-w-3xl sm:mt-24" aria-labelledby="faq-h">
         <h2 id="faq-h" className="mb-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">
