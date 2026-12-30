@@ -53,7 +53,8 @@ export default function PostPage({ params }: { params: { slug: string } }) {
         // eslint-disable-next-line @next/next/no-img-element
         <BlogThumb slug={p.slug} image={p.image} className="guide-photo mt-6 w-full object-cover" />
       )}
-      <PostBody post={p} className="prose-site mt-6 overflow-x-auto" />
+      {/* A box that scrolls sideways would hold the story blocks' scroll animations still, so a post with them clips instead. */}
+      <PostBody post={p} className={`prose-site mt-6 ${p.html.includes('class="st ') ? "overflow-x-clip" : "overflow-x-auto"}`} />
       <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE} className="my-6" />
       {p.faq && (
         <section className="mt-8">

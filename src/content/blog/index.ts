@@ -9,4 +9,5 @@ import { swuTwinSuns } from "./swu-twin-suns";
 
 // A post here answers one Star Wars Unlimited buyer's question that the day's prices answer, written around real numbers
 // (tokens, lib/game-study.ts). Every post is SWUCompare's own: never a copy of a TCG Prices guide (one network, two hosts).
-export const POSTS: Post[] = [swuLegacyCards, swuBoosterBoxGuide, swuAshesVsHomeworlds, swuSpotlightDecks, swuBeginners, swuReleaseDates, swuTwinSuns];
+import { post as legacyPreorder } from "./swu-legacy-preorder";
+export const POSTS: Post[] = [swuLegacyCards, legacyPreorder, swuBoosterBoxGuide, swuAshesVsHomeworlds, swuSpotlightDecks, swuBeginners, swuReleaseDates, swuTwinSuns];
