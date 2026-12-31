@@ -1,5 +1,5 @@
 // "See what's moving before you buy" (owner, 2026-12-28; components/home/HomeMoving.tsx): the home page's one section of moving prices, up to
-// six boards of real products. Pure: the page hands in the market's prepared Gold file, its deals, its price drops and its restocks, and
+// seven boards of real products. Pure: the page hands in the market's prepared Gold file, its deals, its price drops and its restocks, and
 // nothing here reads or computes a price. A visitor without a plan reads the first two rows of each Gold tool, as in the Premium block this
 // replaced; deals, drops and restocks are free pages and stay free. Ported from DexCompare's lib/home-moving.ts.
 import { previewOf, type GoldFile, type ToolId } from "./gold-tools";
@@ -10,7 +10,7 @@ export const MOVING_ROWS = 4;
 /** A board with fewer real products than this is not drawn. */
 export const MOVING_MIN = 3;
 
-export type MovingId = "movers" | "vanishing-stock" | "price-gaps" | "savings" | "price-drops" | "back";
+export type MovingId = "cases" | "movers" | "vanishing-stock" | "price-gaps" | "savings" | "price-drops" | "back";
 export interface MovingRow {
   slug: string;
   title: string;
@@ -19,7 +19,7 @@ export interface MovingRow {
   price: string;
   /** What moved, in two or three words: "+34%", "9 → 4 stores", "44% under typical". */
   badge: string;
-  tone: "up" | "down" | "warn";
+  tone: "up" | "down" | "warn" | "plain";
 }
 export interface MovingBoard {
   id: MovingId;
@@ -32,6 +32,8 @@ export interface MovingBoard {
 }
 export interface MovingData {
   gold: GoldFile | null;
+  /** This market's cases (lib/moving-cases.ts). */
+  cases?: readonly MovingRow[];
   savings: readonly MovingRow[];
   drops: readonly MovingRow[];
   backs: readonly MovingRow[];
@@ -49,6 +51,8 @@ const slugOf = (href: string | null) => /^\/card\/([a-z0-9-]+)$/.exec(href ?? ""
 
 export function movingBoards(market: Market, d: MovingData): MovingBoard[] {
   const out: MovingBoard[] = [];
+  // First (owner, 2026-12-31: "Cases first as well. Big ticket items").
+  out.push({ id: "cases", label: "Cases", line: "Sealed cases you can order today", free: null, all: { href: "/sealed/case", text: "All cases" }, rows: [...(d.cases ?? [])] });
   for (const g of d.gold ? GOLD : []) {
     // The prepared file writes "US$"; US prices say "$" everywhere else.
     const cell = (v: string) => (market === "US" ? v.replace(/^US\$/, "$") : v);
