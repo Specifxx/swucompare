@@ -7,6 +7,7 @@ import { readGold } from "./gold-file";
 import { rankBy } from "./home-demand";
 import { movingBoards, MOVING_ROWS, type MovingBoard, type MovingRow } from "./home-moving";
 import { imageAt } from "./image";
+import { movingCases } from "./moving-cases";
 import { shortName } from "./names";
 import { readRestocks } from "./restocks";
 import { heroItem } from "./sealed-hero";
@@ -40,7 +41,7 @@ export function homeMoving(): Partial<Record<Market, MovingBoard[]>> {
   const drops = movers(7, 500).down.slice(0, MOVING_ROWS).map((x) => row(x.p, money(x.cents), `\u2212${Math.max(1, Math.round(Math.abs(x.change)))}%`, "down"));
   const out: Partial<Record<Market, MovingBoard[]>> = {};
   for (const m of MARKETS) {
-    const boards = movingBoards(m, { gold: readGold(m), savings: savings(m), drops: m === "US" ? drops : [], backs: backs(m) });
+    const boards = movingBoards(m, { cases: movingCases(m), gold: readGold(m), savings: savings(m), drops: m === "US" ? drops : [], backs: backs(m) });
     if (boards.length) out[m] = boards;
   }
   return out;

@@ -15,9 +15,13 @@ import { FilterGrid } from "@/components/FilterGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { AnswerLine } from "@/components/AnswerLine";
 import { byMarket, dayOf, gameAnswer } from "@/lib/answer-lines";
-import { meta } from "@/lib/data";
+import { meta, summaryOf } from "@/lib/data";
 import { hubItem } from "@/lib/game-hubs";
 import { todayIso } from "@/lib/preorders";
+import { SealedQuickBuy } from "@/components/SealedQuickBuy";
+import { ebayButtonOf, popularCases } from "@/lib/case-list";
+import { shortName } from "@/lib/names";
+import { imageAt } from "@/lib/image";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
@@ -71,6 +75,8 @@ export default function SealedHub({ params }: { params: { type: string } }) {
       {items.length > 0 && (
         <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${SITE.gameShort} ${h.label.toLowerCase()}`, numberOfItems: items.length, itemListElement: rankProducts(items).slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: abs(`/card/${p.slug}`) })) }} />
       )}
+      {/* The big ticket cases with their buy buttons before the list (owner, 2026-12-31). */}
+      {h.slug === "case" && <SealedQuickBuy title="Popular cases to buy today" from="big_cases" items={popularCases(8).map((p) => ({ id: p.id, slug: p.slug, name: shortName(p.name), image: imageAt(p.image, "200w"), best: summaryOf(p.id).best, stores: summaryOf(p.id).listedSources, ebay: ebayButtonOf(p) }))} />}
       <FilterGrid items={items} games noun={h.label.toLowerCase()} />
     </div>
   );

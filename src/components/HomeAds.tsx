@@ -4,6 +4,7 @@ import type { CardAds, AdTile as Product } from "@/lib/card-ads";
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { tcgAdPrice } from "@/lib/ad-price";
 import { money } from "@/lib/format";
+import { casesFirst, isCaseName, leadCase } from "@/lib/case-first";
 import { BROWSE_MAX } from "@/lib/home-ads";
 import { imageAt } from "@/lib/image";
 import type { Market } from "@/lib/site-types";
@@ -26,16 +27,14 @@ const ebaySearch = (words: string, m: Market, from: string, id?: number) => goHr
 
 /** eBay's tiles for one market: its live listings, else (under three) a search a product. */
 function ebayTiles(ads: CardAds, m: Market, from: string): { live: boolean; tiles: AdTile[] } {
-  const own = ads.ebay[m] ?? [];
+  const own = casesFirst(ads.ebay[m] ?? [], name, (t) => t.cents);
   if (own.length >= 3) return { live: true, tiles: own.map((t) => ({ key: `e${t.id}`, href: goHref({ url: t.url, source: "ebay", market: m }, t.id, from), img: photo(t), name: t.name, price: t.currency === "USD" ? tcgAdPrice(t.cents, m) : money(t.cents, t.currency) })) };
-  return { live: false, tiles: ads.tcgplayer.map((t) => ({ key: `s${t.id}`, href: ebaySearch(`${GAME} ${t.name}`, m, from, t.id), img: photo(t), name: t.name, price: null })) };
+  return { live: false, tiles: casesFirst(ads.tcgplayer, name, (t) => t.cents).map((t) => ({ key: `s${t.id}`, href: ebaySearch(`${GAME} ${t.name}`, m, from, t.id), img: photo(t), name: t.name, price: null })) };
 }
 
-/** Boxes, decks and packs before cases: nobody is met by a four-figure case first. */
-const casesLast = (rows: readonly AdTile[]): AdTile[] => {
-  const isCase = (t: AdTile) => /\bcase\b/i.test(t.name);
-  return [...rows.filter((t) => !isCase(t)), ...rows.filter(isCase)];
-};
+const name = (t: { name: string }) => t.name;
+/** eBay's product in the hero: its first case, else its first product. */
+const heroEbay = (tiles: readonly AdTile[]): AdTile | null => leadCase(tiles, name) ?? tiles[0] ?? null;
 
 const Buy: AdLink = ({ href, className, label, children }) => (
   <a href={href} target="_blank" rel="sponsored nofollow noopener" className={className} aria-label={label}>
@@ -52,15 +51,15 @@ export function BrowseAds({ ads, tcgUrl }: { ads: CardAds; /** the game on TCGpl
     sub: market === "US" ? "Market prices today" : "Prices in US$",
     cta: "Shop TCGplayer",
     href: goHref({ url: tcgUrl, source: "tcgplayer", market: "US" }, undefined, "home-browse-tcg"),
-    tiles: casesLast(ads.tcgplayer.map((t) => tcgTile(t, market, "home-browse-tcg"))).slice(0, BROWSE_MAX),
+    // Cases first, a box between each (owner, 2026-12-31; lib/case-first.ts).
+    tiles: casesFirst(ads.tcgplayer, name, (t) => t.cents).map((t) => tcgTile(t, market, "home-browse-tcg")).slice(0, BROWSE_MAX),
   };
   const ebay: AdSide = {
     title: e.live ? `Live ${GAME} listings on eBay` : `${GAME} on eBay`,
     sub: e.live ? "Buy It Now prices" : "Sealed boxes, packs and more",
     cta: "Shop eBay",
     href: ebaySearch(`${GAME} booster box`, market, "home-browse-ebay"),
-    // eBay's first product is in the hero, so its row starts at the next one.
-    tiles: casesLast(e.tiles).slice(1),
+    tiles: e.tiles.filter((t) => t.key !== heroEbay(e.tiles)?.key),
   };
   return <BrowseAdsView tcg={tcg} ebay={ebay} A={Buy} />;
 }
@@ -68,9 +67,9 @@ export function BrowseAds({ ads, tcgUrl }: { ads: CardAds; /** the game on TCGpl
 export function HeroAd({ ads }: { ads: CardAds }) {
   const { market } = useMarket();
   if (!ADS_ON) return null;
-  // A product most people would buy, not a four-figure case: the most opened one at US$40 to US$500.
-  const box = ads.tcgplayer.find((t) => t.cents >= 4000 && t.cents <= 50000) ?? ads.tcgplayer[0];
-  const ebay = casesLast(ebayTiles(ads, market, "home-hero-ebay").tiles);
-  const other = ebay.slice(0, 2).find((t) => t.key.slice(1) !== String(box?.id)) ?? null;
+  // eBay shows a sealed case (owner, 2026-12-31: "Cases first … Big ticket items"), TCGplayer the most opened box at US$40 to US$500.
+  const other = heroEbay(ebayTiles(ads, market, "home-hero-ebay").tiles);
+  const boxes = ads.tcgplayer.filter((t) => !isCaseName(t.name) && String(t.id) !== other?.key.slice(1));
+  const box = boxes.find((t) => t.cents >= 4000 && t.cents <= 50000) ?? boxes[0] ?? null;
   return <HeroAdView tcg={box ? tcgTile(box, market, "home-hero-tcg") : null} ebay={other} A={Buy} />;
 }

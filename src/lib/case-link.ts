@@ -9,6 +9,8 @@ import type { Product } from "@/lib/site-types";
 type Item = Pick<Product, "id" | "name" | "slug" | "kind" | "sealedType" | "setId">;
 
 const norm = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
+/** The same words with "case" before a closing edition tag both titles carry: "everfest booster box [1st edition]" -> "everfest booster box case [1st edition]". */
+const taggedCase = (n: string) => n.replace(/ (\[[^\]]+\])$/, " case $1");
 
 /**
  * The names `unit`'s own case can carry: "<unit> Case", and for a booster display its last word swapped for "Case" (Star Wars:
@@ -16,7 +18,7 @@ const norm = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
  */
 export function caseNames(unit: Pick<Product, "name" | "sealedType">): string[] {
   const n = norm(unit.name);
-  const out = [`${n} case`];
+  const out = [`${n} case`, taggedCase(n)];
   if (unit.sealedType === "Booster Box" && /\bbooster display$/.test(n)) out.push(n.replace(/display$/, "case"));
   return out;
 }
