@@ -14,6 +14,7 @@ import { money } from "@/lib/format";
 import { tcgAdPrice } from "@/lib/ad-price";
 import { useMarket } from "./ClientPrefs";
 import { EbayWord } from "./EbayCallout";
+import { CaseTag } from "./CaseTag";
 
 const EBAY_SEARCH_MARKETS = ["US", "UK", "AU", "CA"] as const;
 const REL = "sponsored nofollow noopener";
@@ -93,7 +94,7 @@ export function QuickEbayAds({ product, ads, query, page = false, className = ""
         {tiles.map((t, i) => (
           <li key={`${t.id}-${i}`}>
             <a href={goHref({ url: t.url, source: "ebay", market: from }, t.id, `${TAG}-ebay-strip`)} rel={REL} target="_blank" title={t.name} aria-label={`${t.name}, ${price(t)}, on eBay`} className={`${EDGE} flex h-full flex-col p-2`}>
-              <span className="plate block aspect-[5/4] w-full">{t.image && <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-1 mix-blend-multiply" />}</span>
+              <span className="plate relative block aspect-[5/4] w-full">{t.image && <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-1 mix-blend-multiply" />}<CaseTag name={t.name} /></span>
               <span className="mt-1.5 line-clamp-2 min-h-8 text-xs leading-4 text-muted">{t.name}</span>
               <span className="mt-1 whitespace-nowrap text-base font-bold leading-5 tabular text-ink">{price(t)}</span>
               <span className="mt-1.5 flex h-8 items-center justify-center whitespace-nowrap rounded-md bg-[#0064d2] text-xs font-bold text-[#ffffff]" aria-hidden="true">
@@ -129,7 +130,7 @@ export function QuickTcgAds({ product, ads, search, marketPrice = false, page = 
         {tiles.map((t) => (
           <li key={t.id} className="w-60 shrink-0 lg:w-full">
             <a href={goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, `${TAG}-tcg-strip`)} rel={REL} target="_blank" title={t.name} aria-label={`${t.name}, ${tcgAdPrice(t.cents, market)}, on TCGplayer`} className={`${EDGE} flex h-full items-center gap-2.5 p-1.5 pr-2.5`}>
-              <span className="plate block h-12 w-12 shrink-0">{t.image && <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-0.5 mix-blend-multiply" />}</span>
+              <span className="plate relative block h-12 w-12 shrink-0">{t.image && <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-0.5 mix-blend-multiply" />}<CaseTag name={t.name} /></span>
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 text-xs leading-4 text-muted">{t.name}</span>
                 <span className="block whitespace-nowrap text-sm font-bold leading-5 tabular text-ink">{tcgAdPrice(t.cents, market)}</span>

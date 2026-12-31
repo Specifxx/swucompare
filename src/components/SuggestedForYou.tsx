@@ -7,6 +7,7 @@
 import { usePathname } from "next/navigation";
 import { track } from "@vercel/analytics";
 import { ebaySearchUrl, goHref } from "@/lib/affiliate";
+import { casesFirst } from "@/lib/case-first";
 import { tcgAdPrice } from "@/lib/ad-price";
 import { money } from "@/lib/format";
 import { claimPromptSlot } from "@/lib/prompt-slot";
@@ -35,10 +36,11 @@ async function load(path: string, seen: readonly string[], market: Market): Prom
   const j = await fetch(`/api/takeover?${q}`)
     .then((r) => (r.ok ? (r.json() as Promise<{ ebay?: Tile[]; tcg?: Tile[] }>) : null))
     .catch(() => null);
-  const pool = (j?.tcg ?? []).filter((t) => t.from !== "page");
+  // Cases first, a box between each (owner, 2026-12-31; lib/case-first.ts).
+  const pool = casesFirst((j?.tcg ?? []).filter((t) => t.from !== "page"), (t) => t.name, (t) => t.cents);
   const tcg = pool.map((t) => ({ key: idOf(t), href: t.href.replace("from=takeover-tcg", "from=suggest-tcg"), image: t.image, name: t.name, price: tcgAdPrice(t.cents, market) as string | null }));
   // Listings on the visitor's own eBay only: elsewhere the pool falls back to US ones, which charge US$ and may not ship.
-  const live = (j?.ebay ?? []).filter((t) => t.from !== "page" && t.currency === CURRENCY[market]);
+  const live = casesFirst((j?.ebay ?? []).filter((t) => t.from !== "page" && t.currency === CURRENCY[market]), (t) => t.name, (t) => t.cents);
   const home = market === "UK" || market === "AU" || market === "CA" ? market : "US";
   const ebay = live.length
     ? live.map((t) => ({ key: idOf(t), href: t.href.replace("from=takeover-ebay", "from=suggest-ebay"), image: t.image, name: t.name, price: money(t.cents, t.currency) as string | null }))
