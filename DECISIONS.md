@@ -4239,3 +4239,10 @@ March 2027 please?" He set the month; the figures and the day are ours, and the 
   for a member.
 - `premium_press` in Vercel counts a press on any Premium link, with where it was. Google's count misses visitors who refuse its cookies.
 - Read two weeks after it goes live: presses, visits to /premium, checkouts. No presses on the line, and it goes. `tests/premium-item-line.test.ts`.
+
+## 2027-01-01: SWUCompare ranks by its own visitors
+
+- The home page, lists and ads put first what sells (`lib/home-rank.ts`), but the numbers were TCG Prices' few Star Wars: Unlimited shoppers: the daily job never asked
+  for this site's own, and RiftCompare's `/api/demand/swu` answered 404 until today.
+- `sync.yml` now pulls it after the sync (`scripts/pull-demand.sh`). Under 20 product page views in 28 days (a new site, or visitor counting that
+  is off) the file we have stays. Never fatal. No extra job and no extra schedule: Actions minutes are metered here. `tests/own-demand.test.ts`.
