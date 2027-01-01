@@ -7,7 +7,7 @@
 set -uo pipefail
 SITE="${1:?site key}"
 FILE="${2:?file}"
-URL="https://riftcompare.com/api/demand/${SITE}"
+URL="${DEMAND_URL:-https://riftcompare.com/api/demand/${SITE}}"
 TMP="$(mktemp)"
 if ! curl -fsS --max-time 90 -A "compare-empire-data-job" "$URL" -o "$TMP"; then
   echo "::warning::demand: $URL did not answer; keeping the last file."
@@ -15,6 +15,15 @@ if ! curl -fsS --max-time 90 -A "compare-empire-data-job" "$URL" -o "$TMP"; then
 fi
 if ! node -e "const d=JSON.parse(require('fs').readFileSync('$TMP','utf8'));if(!['ok','partial'].includes(d.status)){console.error('status',d.status,d.detail||'');process.exit(1)}" ; then
   echo "::warning::demand: $URL answered without data; keeping the last file."
+  exit 0
+fi
+# DEMAND_MIN_VIEWS: under this many product page views in 28 days the answer says nothing yet (a new site, or a counter that is off), so
+# the file we have stays (2027-01-01).
+if ! DEMAND_MIN_VIEWS="${DEMAND_MIN_VIEWS:-0}" node -e "
+const d=JSON.parse(require('fs').readFileSync('$TMP','utf8'));
+const n=Object.entries(d.views||{}).filter(([k])=>k.startsWith('/card/')).reduce((s,[,v])=>s+(Number(v&&v[0])||0),0);
+if(n<Number(process.env.DEMAND_MIN_VIEWS)){console.error('product page views',n);process.exit(1)}"; then
+  echo "demand: $URL has too few product page views yet; keeping the last file."
   exit 0
 fi
 # Stable output: sorted keys, so a day with the same numbers is no change.
