@@ -180,6 +180,10 @@ export default function Home() {
           <SearchBox big />
           <SearchTries words={heroTries()} />
         </div>
+        {/* The region row, phones only (owner, 2027-01-01): one line under the search, globals.css `region-strip`. */}
+        <div className="region-strip">
+          <MarketChooser bare />
+        </div>
         <p className="hero-meta rise" style={riseAt(5)}>
           {m ? (
             <>
