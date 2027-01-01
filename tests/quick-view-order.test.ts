@@ -24,8 +24,8 @@ test("right column: eBay, then the history, then the rows; left column: the phot
   assert.ok(at("<Chart ") < at("<PriceTable "));
   assert.ok(at("<PriceTable ") < at("<AmazonAccessories "));
   // Phones and tablets: one list in the same order, by the order classes.
-  assert.match(qv, /<QuickEbayAds [^\n]*order-1 /);
-  assert.match(qv, /<QuickTcgAds [^\n]*order-2 /);
+  assert.match(qv, /<QuickEbayAds [^\n]*order-2 /);
+  assert.match(qv, /<QuickTcgAds [^\n]*order-1 /);
   assert.match(qv, /order-3 [^\n]*\n\s*<Chart /);
   // Drawn whatever the traffic gate says (owner, 2026-12-28: "every single website"); the card-care picks stay behind it.
   for (const block of ["QuickEbayAds", "QuickTcgAds"]) assert.match(qv, new RegExp(`\\{product && <${block} `));
