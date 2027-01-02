@@ -87,11 +87,8 @@ test("every filled control in the stylesheet reads at 4.5:1 or better in the lig
   assert.deepEqual(hard, []);
 });
 
-test("the buy button is written in the surface colour, so its words turn dark when the green turns bright", () => {
-  const buy = filled().find((r) => r.rule === ".btn-buy");
-  assert.deepEqual(buy && [buy.bg, buy.text], ["open", "surface"]);
-  assert.ok(contrast(dark.get("open")!, dark.get("surface")!) > 8.7, "dark theme: 8.77:1");
-  assert.ok(contrast(light.get("open")!, light.get("surface")!) > 5.7, "light theme: 5.71:1, as it always was");
+test("the buy button is a fixed green with white words in both themes (owner, 2027-01-02)", () => {
+  assert.match(readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8"), /\.btn-buy \{\s*@apply btn border border-transparent bg-\[#15803d\] text-\[#ffffff\]/);
 });
 
 /** Every point of a `linear-gradient(<angle>, #hex p%, …)` sweep, sampled every 1%, interpolated in sRGB as the browser does. */

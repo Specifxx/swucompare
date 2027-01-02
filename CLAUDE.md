@@ -36,7 +36,7 @@ empty with one line, so the home page uses its one-game branch, and set breadcru
 - Product page (owner, 2026-12-30): the quick view's order. Left photo and name, TCGplayer's listings, the alert; right eBay's listings, price history, then
   the price rows. No best-price box, no jump links. `tests/item-page-order.test.ts`.
 - Quick view (owner, 2026-12-28): eBay's live listings top right, TCGplayer's under the photo (both always shown, never behind the
-  traffic gate; a block with nothing in it is not drawn), then a short
+  traffic gate; an empty TCGplayer block is not drawn, eBay's always is), then a short
   price history, then the price rows. `tests/quick-view-order.test.ts`.
 - Home (owner, 2026-12-28): hero with real cards falling into focus, then `HomeMoving` ("See what's moving before you buy": only boards with 3+ real rows,
   `lib/home-moving.ts`), then the rest. Behind the ads gate (`ADS_ON`): `HeroAd` in the hero and `BrowseAds` right under it. Behind the pop-up gate
@@ -108,6 +108,14 @@ of deals on several products may name each row's store. `tests/no-price-spotligh
 `GUTTER_ADS_ON` stays false. **TCGplayer first, eBay second, Amazon third (owner, 2027-01-02: "number 1 TCG Player, number 2 would be
 eBay, and then number 3 would be Amazon"):** in every strip, ad, pinned row, listing block and buy button. The strip's tiles still take turns, TCGplayer's first. Replaces every older
 "eBay first" line. Computer item pages keep their two columns; on a phone TCGplayer's block comes before eBay's. `tests/ebay-attention.test.ts`.
+
+## Three rows first, one button (owner, 2027-01-02)
+
+"CAN WE MAKE THE BUTTON THE SAME - View Deal ... ALL OTHER VIEW DEALS SHOULD BE GREY - BUT THE EBAY AND TCG PLAYER AND AMAZON ONES ARE GREEN"; "EVEN IF THERE ISNT A
+PRICE - THE TOP THREE ROWS SHOULD BE 1. TCGPLAYER, 2. EBAY, 3. AMAZON - AND IF THERE IS NO PRICE JUST MAKE THE BUTTON SAY "CHECK ON XXX"". Every price table and quick
+view opens with those three rows, always. A price: "View deal". None: a tagged search with "Check on TCGplayer / eBay / Amazon" and no number. Those three buttons are
+green, every other store's is grey. With no eBay listing stored, the eBay block shows tagged search tiles (never an API call, never a price). Amazon shows its API's price or our labelled estimate.
+Replaces every older line on button words and colours, "an empty block is not drawn" for eBay, and "no Amazon" in price rows. `tests/three-rows.test.ts`.
 
 ## Cases first in every ad (owner, 2026-12-31)
 
