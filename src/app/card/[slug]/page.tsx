@@ -215,7 +215,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <a href="#prices" className="link mt-2 inline-flex min-h-8 items-center text-sm font-semibold">See every store&rsquo;s price&nbsp;<span aria-hidden="true">↓</span></a>
             </div>
           </div>
-          <div className="order-3 min-w-0 empty:hidden lg:order-none" data-item="tcg"><QuickTcgAds page product={adProduct} ads={ads} search={adSearch(set?.name, set).tcgplayerUrl} /></div>
+          <div className="order-2 min-w-0 empty:hidden lg:order-none" data-item="tcg"><QuickTcgAds page product={adProduct} ads={ads} search={adSearch(set?.name, set).tcgplayerUrl} /></div>
           <div className="order-5 min-w-0 lg:order-none" data-item="actions">
             <p className="text-sm text-muted">{ref != null && <>TCGplayer market <b className="tabular font-semibold text-ink">{marketPrice(ref)}</b> · </>}7d <span className={(e.change7d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={(e.change30d ?? 0) >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
             {pack && packCents != null && (
@@ -266,7 +266,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           </dl>
         </div>
         <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6" data-item="main">
-          <div className="order-2 min-w-0 empty:hidden lg:order-none" data-item="ebay"><QuickEbayAds page product={adProduct} ads={ads} query={ebayQuery} /></div>
+          <div className="order-3 min-w-0 empty:hidden lg:order-none" data-item="ebay"><QuickEbayAds page product={adProduct} ads={ads} query={ebayQuery} /></div>
           <section id="history" className="card-surface order-4 scroll-mt-28 p-4 lg:order-none">
             <h2 className="mb-2 text-lg font-bold">Price history</h2>
             <PriceHistory tcg={windowPoints(series, historyThrough())} lows={freeLows(storeLowsOf(p), historyThrough())} recorded={recordedByMarket(storeLowsOf(p), historyThrough())} src={`/api/price-history/${p.slug}`} fx={m?.fx} through={historyThrough()} />
