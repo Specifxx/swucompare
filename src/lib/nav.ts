@@ -59,6 +59,7 @@ export function navGroups(o: NavOptions = {}): NavGroup[] {
   // Three tools and the tools page, not every tool on every page (2026-11-19, "Fewer links on every page").
   const tools: NavLink[] = [...TOOLS.filter((t) => t.href !== "/tools/deal-finder").slice(0, 3).map((t) => ({ href: t.href, label: t.name })), { href: "/tools", label: "All free tools" }];
   const guides: NavLink[] = [
+    { href: "/events", label: "Events near you" },
     { href: "/stores", label: "Stores we track" },
     { href: "/price-report", label: "Monthly price report" },
     { href: "/about", label: "Who runs this site" },

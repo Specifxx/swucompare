@@ -75,6 +75,8 @@ jobs:
         continue-on-error: true
         run: npx tsx scripts/launch-cards.ts
       - run: npm test
+      - name: Local events (tcgcompare's daily read of shops' own tickets; never fatal)
+        run: npx tsx scripts/events-sync.ts swu || true
       - name: Commit
         run: |
           rm -rf tcgprices-data
