@@ -41,7 +41,7 @@ export function HotBuy({ item }: { item: HotBuyItem }) {
         data-qv-sub={item.sub}
         data-qv-img={item.img ?? undefined}
         data-hot-buy=""
-        className="btn-buy min-h-9 whitespace-nowrap px-3 py-1 text-xs">
+        className="btn-primary min-h-9 whitespace-nowrap px-3 py-1 text-xs">
         Buy{o ? <span className="ml-1 tabular-nums sm:hidden">{money(o.cents, o.currency)}</span> : null}
       </Link>
     </span>
