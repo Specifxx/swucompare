@@ -207,7 +207,7 @@ test("the home page as a crawler reads it: one h1, every row's products in the H
   // What the site does, shown while the page scrolls, comes after all of it (owner, 2026-12-29; home-story-place.test.ts).
   assert.deepEqual(h2.slice(0, 2), ["See what's moving before you buy", "What shoppers are buying"], "moving prices (owner, 2026-12-28), then the best sellers");
   assert.ok(!h2.includes("Pick your game"), "one game: no game picker");
-  assert.deepEqual(h2.slice(-2), ["One search. Every store. Cheapest first.", "Frequently asked questions"]);
+  assert.deepEqual(h2.slice(-3), ["One search. Every store. Cheapest first.", "More than a list of prices", "Frequently asked questions"]);
   assert.ok(h2.length <= 10, `${h2.length} headings`);
   // The guides: a row of their own after the product rows (owner, 2026-12-20), no longer a folded line at the foot.
   if (html.includes("data-home-guides")) assert.match(html, /data-home-guides=""[\s\S]*?href="\/blog\//, "the guides row links guides");
