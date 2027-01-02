@@ -1,3 +1,4 @@
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import { PremiumLine } from "@/components/plans/PremiumLine";
 import type { Metadata } from "next";
@@ -32,6 +33,7 @@ export default function Movers() {
           <ShareButton path="/movers" name={`${SITE.gameShort} price movers`} medium="movers" text={`This week's biggest ${SITE.gameShort} price moves, from daily TCGplayer market prices`} />
         </div>
         {w.up.length > 0 && <p className="max-w-3xl text-muted" data-answer=""><AnswerParts parts={moversLine(w)} /></p>}
+        <RegionLine />
         <TitleAds />
       </header>
       <MoversTable rows={tableRows(w, mo)} noun="products" />

@@ -1,3 +1,4 @@
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -19,6 +20,7 @@ export default function SearchPage() {
   return (
     <div className="mx-auto w-full max-w-3xl">
       <h1 className="mb-3 font-display text-3xl font-black">Search</h1>
+      <RegionLine />
       <TitleAds />
       <Suspense fallback={null}>
         <SearchResults />

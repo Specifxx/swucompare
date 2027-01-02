@@ -1,3 +1,4 @@
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import { MoreRow } from "@/components/MoreRow";
 import type { Metadata } from "next";
@@ -58,6 +59,7 @@ export default function Sets() {
       <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">{heading}</h1>
       {answer && <AnswerLine lead={lead} lines={byMarket((m) => setAnswer(answer, m))} className="mt-3 max-w-3xl text-muted" />}
       <p className="mt-2 text-sm text-muted">{listed.length.toLocaleString()} sets{groups.length > 1 ? ` across ${groups.length} games` : ""}, newest first.</p>
+      <RegionLine />
       <TitleAds />
       <div className="mt-5 max-w-xl"><FoldFinder placeholder={`Find a set, e.g. ${listed.find((s) => !s.upcoming)?.name ?? "a set name"}`} noun="sets" /></div>
       {groups.length > 1 && (
