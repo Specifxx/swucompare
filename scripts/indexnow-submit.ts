@@ -71,7 +71,7 @@ export function pages(): Page[] {
   const is = new Map<string, Sent>();
   for (const p of products()) if (p.kind === "sealed") is.set(`/card/${p.slug}`, cheapestStore(p.id));
   // The home page and the lists that show each day's prices.
-  for (const p of ["/", "/sets", "/preorders"]) is.set(p, today);
+  for (const p of ["/", "/sets", "/preorders", "/events"]) is.set(p, today);
   for (const p of posts()) is.set(`/blog/${p.slug}`, fingerprint(JSON.stringify(p)));
   for (const s of sealedSets()) {
     const words = wordsOf(setAnswer({ ...setAnswerInput(s), day: null }, "US"));

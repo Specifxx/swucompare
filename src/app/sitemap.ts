@@ -36,7 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   };
   // A new site (2026-12-18, Google's core update): only pages with something of their own. No tool, movers or seasonal page
   // until it has history and visitors; store pages only past storeIndexable.
-  const fixed = ["", "/sealed", "/sets", "/preorders", ...(saleIndexable("boxing-day", today) ? ["/boxing-day"] : []), ...(posts().length ? ["/blog"] : []), "/stores", "/about", "/methodology", "/tools/is-this-a-good-price", "/list-your-store", ...(creatorsOn() ? ["/creators"] : [])];
+  const fixed = ["", "/sealed", "/sets", "/preorders", "/events", ...(saleIndexable("boxing-day", today) ? ["/boxing-day"] : []), ...(posts().length ? ["/blog"] : []), "/stores", "/about", "/methodology", "/tools/is-this-a-good-price", "/list-your-store", ...(creatorsOn() ? ["/creators"] : [])];
   return [
     ...fixed.map((p) => ({ url: `${SITE_URL}${p}`, ...(PROSE_PAGES.has(p) ? {} : { lastModified: at }), changeFrequency: "daily" as const, priority: p === "" ? 1 : 0.8 })),
     // Every game with a product today, and each of its product types with enough products to be a page worth finding.
