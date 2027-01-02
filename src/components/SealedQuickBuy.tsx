@@ -69,8 +69,8 @@ export function SealedQuickBuy({ items, title, from = "set_quickbuy", paidFirst 
               {o?.source === "tcgplayer" ? (
                 <span className="inline-flex items-center gap-1 sm:gap-2">
                   <CartAddButton href={tagged(o.url, subId(o.market, "set_quickbuy_cart", p.id), { checkout: true })} productUrl={o.url} storeName={sourceName(o)} title={p.name} priceCents={o.cents} currency={o.currency} image={p.image} className="text-muted" />
-                  <a href={goHref(o, p.id, from)} rel="sponsored nofollow noopener" target="_blank" aria-label={`${o.preorder ? "Pre-order" : "Buy now"} ${p.name} at ${sourceName(o)}`} className="btn-soft min-h-11 shrink-0 whitespace-nowrap">
-                    {o.preorder ? "Pre-order" : "Buy now"} <span aria-hidden="true">↗</span>
+                  <a href={goHref(o, p.id, from)} rel="sponsored nofollow noopener" target="_blank" aria-label={`View deal: ${p.name} at ${sourceName(o)}`} className="btn-buy min-h-11 shrink-0 whitespace-nowrap">
+                    View deal <span aria-hidden="true">↗</span>
                   </a>
                 </span>
               ) : (
