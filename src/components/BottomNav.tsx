@@ -93,7 +93,8 @@ const tabs = (): Tab[] => [
   { key: "home", label: "Home", href: "/", icon: <svg {...SVG}><path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-5h4v5" /></svg> },
   { key: "sealed", label: "Sealed", href: "/sealed", also: ["/card", "/sets"], icon: <svg {...SVG}><rect x="4" y="7" width="16" height="13" rx="2" /><path d="M4 11h16M12 7v13M8 3l4 4 4-4" /></svg> },
   { key: "search", label: "Search", href: "/search", icon: <Icon name="search" size={22} /> },
-  { key: "watches", label: "Watches", href: "/watches", icon: <svg aria-hidden viewBox="0 0 24 24" width={22} height={22} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x="7" y="3" width="13" height="17" rx="2" /><path d="M4 7v12a2 2 0 0 0 2 2h10" /></svg> },
+  { key: "watches", label: "Watches", href: "/watches", icon: <svg {...SVG}><path d="M18 9a6 6 0 0 0-12 0c0 6-2 7-2 7h16s-2-1-2-7M10 20a2 2 0 0 0 4 0" /></svg> },
+  { key: "collection", label: "Collection", href: "/collection", icon: <svg {...SVG}><rect x="7" y="3" width="13" height="17" rx="2" /><path d="M4 7v12a2 2 0 0 0 2 2h10" /></svg> },
 ];
 
 function narrowNow(): boolean {
