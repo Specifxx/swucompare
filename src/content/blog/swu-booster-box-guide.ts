@@ -51,6 +51,7 @@ export const swuBoosterBoxGuide: Post = {
 
 <h2>How to pay less</h2>
 <p>TCGplayer's market price is a benchmark, not the price you have to pay. On any day some stores sell below it. Every product page here lists each store that has the box in stock in your region (US, UK, Canada or Australia), sorted by price, with delivery where the store publishes it. Set a price alert on the box you want and we will email you when a store drops below your number.</p>
+<p>What a box should cost in the first place: <a href="/blog/star-wars-unlimited-msrp-box-pack-deck-prices">Star Wars: Unlimited MSRP for boxes, packs and decks</a>.</p>
 `,
   faq: [
     { q: "How many packs are in a Star Wars Unlimited booster box?", a: "A standard booster box (booster display) has 24 packs of 16 cards. A Carbonite Edition display has 12 premium packs of 16 cards." },

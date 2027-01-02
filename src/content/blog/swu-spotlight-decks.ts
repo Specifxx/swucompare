@@ -52,6 +52,7 @@ export const swuSpotlightDecks: Post = {
 
 <h2>Where to go next</h2>
 <p>Brand new? Compare Spotlight decks with the Icons starter box in <a href="/blog/best-star-wars-unlimited-product-for-beginners">the best Star Wars Unlimited product for a new player</a>. Ready to open packs? See <a href="/blog/star-wars-unlimited-booster-box-guide">how many packs are in a booster box and which to buy</a>.</p>
+<p>List prices beside today's store prices are on <a href="/blog/star-wars-unlimited-msrp-box-pack-deck-prices">the Star Wars: Unlimited MSRP page</a>.</p>
 `,
   faq: [
     { q: "What comes in a Star Wars Unlimited Spotlight deck?", a: "A 50-card fixed deck, a leader and a base, four exclusive cards (four copies each) that are not in packs, 3 tokens, 31 counters and 1 booster pack." },

@@ -8,11 +8,13 @@
 //   {{card:ID}}              link to a product page with its name
 //   {{study:buy:GAME}}       which product to buy: per kind, the newest in stock (lib/buy-guide.ts)
 //   {{study:boxes}} / {{study:beat}} / {{study:boxbuy}}   per-game tables (lib/game-study.ts); {{fact:KEY}} one figure from them
+//   {{msrp:GROUP}} / {{msrpcount:GROUP}}   published list prices beside today's US shop prices (lib/msrp-table.ts, content/msrp.ts)
 //   {{attrstats:FACET}}      per value of an attribute hub (SITE.cardHubs): cards, median, $10+, most valuable
 import { byValue, priceOf, productById, products, productsInSet, refCents, setById, summaryOf } from "./data";
 import { money, pct } from "./format";
 import { shortName } from "./names";
 import { escapeHtml } from "./html";
+import { msrpCount, msrpTable } from "./msrp-table";
 import type { Product } from "./site-types";
 import { facetStats } from "./hubs";
 import { beatTable, boxBuyTable, boxTable, fact, productFigure, setBoxTable, variantTable } from "./game-study";
@@ -36,6 +38,8 @@ const NOT_STORE = new Set(["tcgplayer", "ebay", "amazon"]);
 export function renderPost(html: string): string {
   return html
     .replace(/\{\{price:(\d+)\}\}/g, (_, id) => money(refCents(Number(id))))
+    .replace(/\{\{msrp:([a-z]+)\}\}/g, (_, g) => msrpTable(g))
+    .replace(/\{\{msrpcount:([a-z]+)\}\}/g, (_, g) => msrpCount(g))
     .replace(/\{\{card:(\d+)\}\}/g, (_, id) => {
       const p = productById(Number(id));
       return p ? `<a href="/card/${p.slug}">${escapeHtml(shortName(p.name))}</a>` : "";
