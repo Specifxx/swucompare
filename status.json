@@ -1,0 +1,48 @@
+{
+ "v": 1,
+ "site": "swucompare.com",
+ "at": "2027-01-02T18:40:54.922Z",
+ "overall": "ok",
+ "checks": [
+  {
+   "name": "Premium tool files",
+   "status": "ok",
+   "detail": "52 US rows, 2027-01-02"
+  },
+  {
+   "name": "Live site",
+   "status": "ok",
+   "detail": "200"
+  },
+  {
+   "name": "The sealed hub",
+   "status": "ok",
+   "detail": "200"
+  },
+  {
+   "name": "Alert feed",
+   "status": "ok",
+   "detail": "200"
+  },
+  {
+   "name": "Sitemap",
+   "status": "ok",
+   "detail": "200"
+  },
+  {
+   "name": "Daily price sync",
+   "status": "ok",
+   "detail": "15.3h old"
+  },
+  {
+   "name": "Bing ping",
+   "status": "ok",
+   "detail": "last accepted 14.7h ago"
+  },
+  {
+   "name": "Catalogue size",
+   "status": "ok",
+   "detail": "102 products, 1885 offers, 18 sets"
+  }
+ ]
+}
